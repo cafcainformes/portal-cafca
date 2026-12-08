@@ -6,11 +6,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
 
 const date = v => v
@@ -18,19 +14,31 @@ const date = v => v
   : "Data a confirmar";
 
 let currentUser = null;
+let siteSettings = {};
+
+const settingFields = [
+  "hero_eyebrow",
+  "hero_title",
+  "hero_description",
+  "hero_button_agenda",
+  "hero_button_about",
+  "intro_eyebrow",
+  "intro_title",
+  "intro_text1",
+  "intro_text2",
+  "footer_title",
+  "footer_description"
+];
 
 // MENU E NAVEGAÇÃO
 $("#menuToggle").onclick = () => $("#mainNav").classList.toggle("open");
-
 $("#openLogin").onclick = () => $("#loginDialog").showModal();
-
 $("#closeLogin").onclick = () => $("#loginDialog").close();
 
 document.querySelectorAll(".admin-tabs button").forEach(b => {
   b.onclick = () => {
     document.querySelectorAll(".admin-tabs button,.admin-tab")
       .forEach(x => x.classList.remove("active"));
-
     b.classList.add("active");
     $("#" + b.dataset.tab).classList.add("active");
   };
@@ -50,12 +58,10 @@ recoveryDialog.innerHTML = `
     <input id="newPassword" type="password" autocomplete="new-password"
       required minlength="6"
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
-
     <label for="confirmPassword">Confirme a nova senha</label>
     <input id="confirmPassword" type="password" autocomplete="new-password"
       required minlength="6"
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
-
     <p id="recoveryStatus" role="status"></p>
     <button type="submit">Salvar nova senha</button>
     <button type="button" id="finishRecovery" style="margin-left:8px;">
@@ -85,7 +91,6 @@ $("#recoveryForm").addEventListener("submit", async e => {
   }
 
   status.textContent = "Salvando nova senha...";
-
   const { error } = await db.auth.updateUser({ password });
 
   if (error) {
@@ -102,6 +107,135 @@ $("#finishRecovery").addEventListener("click", async () => {
   recoveryDialog.close();
   $("#loginStatus").textContent = "Sua senha foi atualizada. Entre com a nova senha.";
   $("#loginDialog").showModal();
+});
+
+// PERSONALIZAÇÃO DO SITE
+
+function applySiteSettings(settings = {}) {
+  siteSettings = settings;
+
+  for (const key of settingFields) {
+    const element = document.querySelector(`[data-setting="${key}"]`);
+    if (element && settings[key] !== undefined && settings[key] !== null) {
+      element.textContent = settings[key];
+    }
+  }
+
+  const hero = $(".hero");
+
+  if (hero && settings.hero_image_url) {
+    const safeUrl = settings.hero_image_url.replace(/["\\\n\r]/g, "");
+    hero.style.backgroundImage =
+      `linear-gradient(90deg, rgba(20,35,30,.88), rgba(20,35,30,.35)), url("${safeUrl}")`;
+    hero.style.backgroundSize = "cover";
+    hero.style.backgroundPosition = "center";
+  }
+}
+
+async function loadSiteSettings() {
+  const { data, error } = await db
+    .from("site_settings")
+    .select("content")
+    .eq("id", true)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erro ao carregar personalização:", error);
+    return {};
+  }
+
+  const settings = data?.content || {};
+  applySiteSettings(settings);
+  return settings;
+}
+
+async function fillSettingsForm() {
+  const form = $("#siteSettingsForm");
+  if (!form) return;
+
+  const settings = await loadSiteSettings();
+
+  for (const key of settingFields) {
+    if (form.elements[key]) {
+      form.elements[key].value = settings[key] ?? "";
+    }
+  }
+}
+
+$("#siteSettingsForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const form = e.currentTarget;
+  const status = $("#siteSettingsStatus");
+  const button = form.querySelector('button[type="submit"]');
+
+  status.textContent = "Salvando personalização...";
+  button.disabled = true;
+
+  try {
+    const settings = { ...siteSettings };
+
+    for (const key of settingFields) {
+      settings[key] = form.elements[key].value.trim();
+    }
+
+    const imageFile = form.elements.hero_image.files[0];
+
+    if (imageFile) {
+      if (!imageFile.type.startsWith("image/")) {
+        throw new Error("Selecione um arquivo de imagem válido.");
+      }
+
+      if (imageFile.size > 5 * 1024 * 1024) {
+        throw new Error("A imagem deve ter no máximo 5 MB.");
+      }
+
+      const extension = imageFile.name.split(".").pop().toLowerCase();
+      const allowed = ["jpg", "jpeg", "png", "webp"];
+
+      if (!allowed.includes(extension)) {
+        throw new Error("Use uma imagem JPG, PNG ou WEBP.");
+      }
+
+      const path = `capa-${Date.now()}.${extension}`;
+
+      const { error: uploadError } = await db.storage
+        .from("cafca-site-assets")
+        .upload(path, imageFile, {
+          cacheControl: "3600",
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicData } = db.storage
+        .from("cafca-site-assets")
+        .getPublicUrl(path);
+
+      settings.hero_image_url = publicData.publicUrl;
+    }
+
+    const { error } = await db
+      .from("site_settings")
+      .upsert({
+        id: true,
+        content: settings,
+        updated_at: new Date().toISOString()
+      }, { onConflict: "id" });
+
+    if (error) throw error;
+
+    siteSettings = settings;
+    applySiteSettings(settings);
+    form.elements.hero_image.value = "";
+
+    status.textContent = "Personalização salva e publicada com sucesso!";
+  } catch (error) {
+    console.error("Erro ao salvar personalização:", error);
+    status.textContent = "Não foi possível salvar: " + (error.message || "Verifique as permissões.");
+  } finally {
+    button.disabled = false;
+  }
 });
 
 // CARDS PÚBLICOS
@@ -121,11 +255,9 @@ function cards(rows, kind) {
             ? x.content
             : x.description || ""
       )}</p>
-
       ${kind === "event" ? `
         <p>${esc(date(x.event_date))} · ${esc(x.location || "Local a confirmar")}</p>
       ` : ""}
-
       ${kind === "book" ? `
         <p>${esc(x.publisher || "")} ${x.publication_year ? "· " + esc(x.publication_year) : ""}</p>
         <p>${esc(x.status || "Disponibilidade a confirmar")}</p>
@@ -136,6 +268,8 @@ function cards(rows, kind) {
 
 // CARREGAMENTO DO SITE
 async function loadPublic() {
+  await loadSiteSettings();
+
   const specs = [
     ["events", "#events", "event", "event_date"],
     ["books", "#books", "book", "title"],
@@ -273,12 +407,12 @@ $("#loginForm").onsubmit = async e => {
   }
 
   currentUser = data.user;
-
   $("#loginDialog").close();
   $("#admin").classList.remove("hidden");
   $("#adminEmail").textContent = data.user.email;
 
   await loadAdmin();
+  await fillSettingsForm();
 };
 
 // SAIR DA ÁREA ADMINISTRATIVA
@@ -390,7 +524,6 @@ async function editRow(table, row) {
   }
 
   alert("Registro atualizado com sucesso!");
-
   await loadAdmin();
   await loadPublic();
 }
@@ -405,12 +538,10 @@ function manage(target, rows, table, titleField, bodyField) {
         <strong>${esc(x[titleField] || "Registro")}</strong>
         <p>${esc(x[bodyField] || "")}</p>
         <small>${esc(date(x.created_at))}</small>
-
         <div class="manage-actions">
           ${editable ? `
             <button type="button" data-edit="${esc(x.id)}">Editar</button>
           ` : ""}
-
           <button type="button" class="danger"
             data-delete="${esc(x.id)}"
             data-table="${table}">
