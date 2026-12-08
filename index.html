@@ -336,23 +336,29 @@
           </label>
 
           <label>Ordem de exibição
-            <input name="display_order" type="number"
-              min="1" step="1" value="1" required>
+            <input name="display_order"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+              required>
           </label>
         </div>
 
         <p class="fineprint">
           Defina a posição em que a atividade aparecerá na agenda pública.
-          Exemplo: 1 para primeira, 2 para segunda, 3 para terceira.
+          Exemplo: 0 para primeira, 1 para segunda, 2 para terceira e assim por diante.
+          Atividades com números menores aparecem primeiro.
         </p>
 
-        <button class="btn btn-primary">Salvar atividade</button>
+        <button type="submit" class="btn btn-primary">Salvar atividade</button>
       </form>
 
       <div>
         <h3>Atividades cadastradas</h3>
         <p class="fineprint">
           Para reorganizar atividades já publicadas, edite o número da ordem de exibição.
+          Use números diferentes para definir uma sequência.
         </p>
         <div id="manageEvents" class="manage-list"></div>
       </div>
