@@ -91,6 +91,7 @@ $("#recoveryForm").addEventListener("submit", async e => {
   }
 
   status.textContent = "Salvando nova senha...";
+
   const { error } = await db.auth.updateUser({ password });
 
   if (error) {
@@ -98,24 +99,27 @@ $("#recoveryForm").addEventListener("submit", async e => {
     return;
   }
 
-  status.textContent = "Senha alterada com sucesso! Clique em Voltar ao login.";
+  status.textContent =
+    "Senha alterada com sucesso! Clique em Voltar ao login.";
+
   $("#recoveryForm button[type=submit]").disabled = true;
 });
 
 $("#finishRecovery").addEventListener("click", async () => {
   await db.auth.signOut();
   recoveryDialog.close();
-  $("#loginStatus").textContent = "Sua senha foi atualizada. Entre com a nova senha.";
+  $("#loginStatus").textContent =
+    "Sua senha foi atualizada. Entre com a nova senha.";
   $("#loginDialog").showModal();
 });
 
 // PERSONALIZAÇÃO DO SITE
-
 function applySiteSettings(settings = {}) {
   siteSettings = settings;
 
   for (const key of settingFields) {
     const element = document.querySelector(`[data-setting="${key}"]`);
+
     if (element && settings[key] !== undefined && settings[key] !== null) {
       element.textContent = settings[key];
     }
@@ -125,8 +129,10 @@ function applySiteSettings(settings = {}) {
 
   if (hero && settings.hero_image_url) {
     const safeUrl = settings.hero_image_url.replace(/["\\\n\r]/g, "");
+
     hero.style.backgroundImage =
       `linear-gradient(90deg, rgba(20,35,30,.88), rgba(20,35,30,.35)), url("${safeUrl}")`;
+
     hero.style.backgroundSize = "cover";
     hero.style.backgroundPosition = "center";
   }
@@ -146,6 +152,7 @@ async function loadSiteSettings() {
 
   const settings = data?.content || {};
   applySiteSettings(settings);
+
   return settings;
 }
 
@@ -229,10 +236,16 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
     applySiteSettings(settings);
     form.elements.hero_image.value = "";
 
-    status.textContent = "Personalização salva e publicada com sucesso!";
+    status.textContent =
+      "Personalização salva e publicada com sucesso!";
+
   } catch (error) {
     console.error("Erro ao salvar personalização:", error);
-    status.textContent = "Não foi possível salvar: " + (error.message || "Verifique as permissões.");
+
+    status.textContent =
+      "Não foi possível salvar: " +
+      (error.message || "Verifique as permissões.");
+
   } finally {
     button.disabled = false;
   }
@@ -255,9 +268,11 @@ function cards(rows, kind) {
             ? x.content
             : x.description || ""
       )}</p>
+
       ${kind === "event" ? `
         <p>${esc(date(x.event_date))} · ${esc(x.location || "Local a confirmar")}</p>
       ` : ""}
+
       ${kind === "book" ? `
         <p>${esc(x.publisher || "")} ${x.publication_year ? "· " + esc(x.publication_year) : ""}</p>
         <p>${esc(x.status || "Disponibilidade a confirmar")}</p>
@@ -291,6 +306,8 @@ async function loadPublic() {
     if (error) {
       $(target).innerHTML =
         '<p class="muted">Não foi possível carregar esta seção no momento.</p>';
+
+      console.error("Erro ao carregar " + table + ":", error);
       continue;
     }
 
@@ -350,7 +367,11 @@ async function publicForm(id, table, required, statusId) {
       ? "Não foi possível enviar agora. Tente novamente mais tarde."
       : "Recebemos sua mensagem. Obrigado por entrar em contato com o CAFCA.";
 
-    if (!error) form.reset();
+    if (error) {
+      console.error("Erro no formulário público:", error);
+    } else {
+      form.reset();
+    }
   });
 }
 
@@ -401,12 +422,14 @@ $("#loginForm").onsubmit = async e => {
 
   if (pe || p?.role !== "admin") {
     await db.auth.signOut();
+
     $("#loginStatus").textContent =
       "Esta conta não possui acesso administrativo.";
     return;
   }
 
   currentUser = data.user;
+
   $("#loginDialog").close();
   $("#admin").classList.remove("hidden");
   $("#adminEmail").textContent = data.user.email;
@@ -418,6 +441,7 @@ $("#loginForm").onsubmit = async e => {
 // SAIR DA ÁREA ADMINISTRATIVA
 $("#logout").onclick = async () => {
   await db.auth.signOut();
+
   currentUser = null;
   $("#admin").classList.add("hidden");
 };
@@ -429,7 +453,8 @@ async function removeRow(table, id) {
   const { error } = await db.from(table).delete().eq("id", id);
 
   if (error) {
-    alert("Não foi possível excluir. Verifique as permissões.");
+    console.error("Erro ao excluir:", error);
+    alert("Não foi possível excluir: " + error.message);
   } else {
     await loadAdmin();
     await loadPublic();
@@ -470,6 +495,7 @@ async function editRow(table, row) {
 
   for (const [key, label] of selectedFields) {
     const current = row[key] ?? "";
+
     const value = prompt(
       "Editar " + label + ":\n\nPara manter o valor atual, não altere o texto.",
       current
@@ -502,15 +528,19 @@ async function editRow(table, row) {
     changes.event_date = null;
   }
 
-  if (table === "books" && changes.publication_year) {
-    const year = Number(changes.publication_year);
+  if (table === "books" && changes.publication_year !== undefined) {
+    if (changes.publication_year === "") {
+      changes.publication_year = null;
+    } else {
+      const year = Number(changes.publication_year);
 
-    if (!Number.isInteger(year)) {
-      alert("Informe um ano válido.");
-      return;
+      if (!Number.isInteger(year) || year < 0) {
+        alert("Informe um ano válido.");
+        return;
+      }
+
+      changes.publication_year = year;
     }
-
-    changes.publication_year = year;
   }
 
   const { error } = await db
@@ -519,11 +549,14 @@ async function editRow(table, row) {
     .eq("id", row.id);
 
   if (error) {
-    alert("Não foi possível salvar as alterações. Verifique as permissões e os campos.");
+    console.error("Erro ao editar registro:", error);
+
+    alert("Não foi possível salvar as alterações: " + error.message);
     return;
   }
 
   alert("Registro atualizado com sucesso!");
+
   await loadAdmin();
   await loadPublic();
 }
@@ -538,10 +571,12 @@ function manage(target, rows, table, titleField, bodyField) {
         <strong>${esc(x[titleField] || "Registro")}</strong>
         <p>${esc(x[bodyField] || "")}</p>
         <small>${esc(date(x.created_at))}</small>
+
         <div class="manage-actions">
           ${editable ? `
             <button type="button" data-edit="${esc(x.id)}">Editar</button>
           ` : ""}
+
           <button type="button" class="danger"
             data-delete="${esc(x.id)}"
             data-table="${table}">
@@ -559,6 +594,7 @@ function manage(target, rows, table, titleField, bodyField) {
   $(target).querySelectorAll("[data-edit]").forEach(b => {
     b.onclick = () => {
       const row = rows.find(x => String(x.id) === b.dataset.edit);
+
       if (row) editRow(table, row);
     };
   });
@@ -572,7 +608,7 @@ async function fetchTable(table, order = "created_at") {
     .order(order, { ascending: false });
 
   if (error) {
-    console.error(table, error);
+    console.error("Erro ao buscar " + table + ":", error);
     return [];
   }
 
@@ -608,31 +644,88 @@ async function insertForm(id, table, transform = {}) {
     const form = e.currentTarget;
     const f = Object.fromEntries(new FormData(form));
 
-    Object.assign(f, transform, { published: true });
+    Object.assign(f, transform);
 
-    if (f.event_date) {
-      const parsedDate = new Date(f.event_date);
+    // EVENTOS E NOTÍCIAS POSSUEM A COLUNA published.
+    // A TABELA BOOKS NÃO RECEBE ESSE CAMPO.
+    if (table === "books") {
+      delete f.published;
+    } else {
+      f.published = true;
+    }
 
-      if (Number.isNaN(parsedDate.getTime())) {
-        alert("Informe uma data válida.");
+    // TRATAR ANO DE PUBLICAÇÃO DOS LIVROS.
+    if (table === "books" && "publication_year" in f) {
+      if (f.publication_year === "") {
+        f.publication_year = null;
+      } else {
+        const year = Number(f.publication_year);
+
+        if (!Number.isInteger(year) || year < 0) {
+          alert("Informe um ano de publicação válido.");
+          return;
+        }
+
+        f.publication_year = year;
+      }
+    }
+
+    // TRATAR DATA DOS EVENTOS.
+    if (table === "events") {
+      if (!f.event_date) {
+        f.event_date = null;
+      } else {
+        const parsedDate = new Date(f.event_date);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+          alert("Informe uma data válida.");
+          return;
+        }
+
+        f.event_date = parsedDate.toISOString();
+      }
+    }
+
+    const button = form.querySelector('button[type="submit"]');
+
+    if (button) button.disabled = true;
+
+    try {
+      const { error } = await db.from(table).insert(f);
+
+      if (error) {
+        console.error("Erro ao cadastrar em " + table + ":", error);
+
+        alert(
+          "Não foi possível salvar.\n\n" +
+          "Detalhe do erro: " + error.message
+        );
+
         return;
       }
 
-      f.event_date = parsedDate.toISOString();
+      form.reset();
+
+      await loadPublic();
+      await loadAdmin();
+
+      alert(
+        table === "books"
+          ? "Exemplar cadastrado com sucesso!"
+          : "Conteúdo salvo e publicado."
+      );
+
+    } catch (error) {
+      console.error("Erro inesperado no cadastro:", error);
+
+      alert(
+        "Ocorreu um erro inesperado: " +
+        (error.message || "Tente novamente.")
+      );
+
+    } finally {
+      if (button) button.disabled = false;
     }
-
-    const { error } = await db.from(table).insert(f);
-
-    if (error) {
-      alert("Não foi possível salvar. Confira os campos e as permissões.");
-      return;
-    }
-
-    form.reset();
-    await loadPublic();
-    await loadAdmin();
-
-    alert("Conteúdo salvo e publicado.");
   };
 }
 
@@ -648,7 +741,10 @@ $("#documentForm").onsubmit = async e => {
   const f = new FormData(form);
   const file = f.get("file");
 
-  if (!file?.size) return;
+  if (!file?.size) {
+    alert("Selecione um arquivo antes de publicar.");
+    return;
+  }
 
   const path =
     `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
@@ -658,7 +754,9 @@ $("#documentForm").onsubmit = async e => {
     .upload(path, file, { upsert: false });
 
   if (up.error) {
-    alert("Falha ao enviar arquivo. Confira se o bucket cafca-documents foi criado.");
+    console.error("Erro ao enviar documento:", up.error);
+
+    alert("Falha ao enviar arquivo: " + up.error.message);
     return;
   }
 
@@ -674,11 +772,18 @@ $("#documentForm").onsubmit = async e => {
   });
 
   if (error) {
-    alert("Arquivo enviado, mas não foi possível registrar o documento.");
+    console.error("Erro ao registrar documento:", error);
+
+    alert(
+      "Arquivo enviado, mas não foi possível registrar o documento: " +
+      error.message
+    );
+
     return;
   }
 
   form.reset();
+
   await loadPublic();
   await loadAdmin();
 
