@@ -6,18 +6,11 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 }[c]));
 
 const date = v => v
-  ? new Date(v).toLocaleString("pt-BR", {
-      dateStyle: "short",
-      timeStyle: "short"
-    })
+  ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
   : "Data a confirmar";
 
 const dateOnly = v => v
@@ -26,9 +19,7 @@ const dateOnly = v => v
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-
   const parsed = new Date(value + "T12:00:00");
-
   return !Number.isNaN(parsed.getTime()) &&
     parsed.toISOString().slice(0, 10) === value;
 }
@@ -38,17 +29,10 @@ let siteSettings = {};
 window.bookRows = [];
 
 const settingFields = [
-  "hero_eyebrow",
-  "hero_title",
-  "hero_description",
-  "hero_button_agenda",
-  "hero_button_about",
-  "intro_eyebrow",
-  "intro_title",
-  "intro_text1",
-  "intro_text2",
-  "footer_title",
-  "footer_description"
+  "hero_eyebrow", "hero_title", "hero_description",
+  "hero_button_agenda", "hero_button_about",
+  "intro_eyebrow", "intro_title", "intro_text1",
+  "intro_text2", "footer_title", "footer_description"
 ];
 
 
@@ -60,29 +44,18 @@ async function sendLoanNotification(loanId, event) {
   try {
     const { data, error } = await db.functions.invoke(
       "enviar-email-cafca",
-      {
-        body: {
-          loanId,
-          event
-        }
-      }
+      { body: { loanId, event } }
     );
 
     if (error) throw error;
-
     if (!data?.success) {
-      throw new Error(
-        data?.error || "O envio não foi confirmado."
-      );
+      throw new Error(data?.error || "O envio não foi confirmado.");
     }
 
     console.info("Notificação de empréstimo enviada:", event);
-
     return true;
-
   } catch (error) {
     console.error("Falha ao enviar notificação de empréstimo:", error);
-
     return false;
   }
 }
@@ -96,29 +69,18 @@ async function sendPublicFormNotification(type, payload) {
   try {
     const { data, error } = await db.functions.invoke(
       "enviar-email-cafca",
-      {
-        body: {
-          type,
-          data: payload
-        }
-      }
+      { body: { type, data: payload } }
     );
 
     if (error) throw error;
-
     if (!data?.success) {
-      throw new Error(
-        data?.error || "O envio da notificação não foi confirmado."
-      );
+      throw new Error(data?.error || "O envio não foi confirmado.");
     }
 
     console.info("Notificação de formulário enviada:", type);
-
     return true;
-
   } catch (error) {
-    console.error("Falha ao notificar o CAFCA sobre formulário:", error);
-
+    console.error("Falha ao notificar o CAFCA:", error);
     return false;
   }
 }
@@ -132,13 +94,8 @@ $("#menuToggle").onclick = () => {
   $("#mainNav").classList.toggle("open");
 };
 
-$("#openLogin").onclick = () => {
-  $("#loginDialog").showModal();
-};
-
-$("#closeLogin").onclick = () => {
-  $("#loginDialog").close();
-};
+$("#openLogin").onclick = () => $("#loginDialog").showModal();
+$("#closeLogin").onclick = () => $("#loginDialog").close();
 
 document.querySelectorAll(".admin-tabs button").forEach(button => {
   button.onclick = () => {
@@ -156,7 +113,6 @@ document.querySelectorAll(".admin-tabs button").forEach(button => {
 // ============================================
 
 const recoveryDialog = document.createElement("dialog");
-
 recoveryDialog.id = "recoveryDialog";
 recoveryDialog.style.cssText =
   "width:min(420px,90%);border:0;border-radius:14px;padding:28px;box-shadow:0 15px 50px #0004;";
@@ -164,30 +120,19 @@ recoveryDialog.style.cssText =
 recoveryDialog.innerHTML = `
   <h2>Crie uma nova senha</h2>
   <p>Digite sua nova senha e confirme abaixo.</p>
-
   <form id="recoveryForm">
     <label for="newPassword">Nova senha</label>
-
-    <input id="newPassword"
-      type="password"
-      autocomplete="new-password"
-      required
-      minlength="6"
+    <input id="newPassword" type="password" autocomplete="new-password"
+      required minlength="6"
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <label for="confirmPassword">Confirme a nova senha</label>
-
-    <input id="confirmPassword"
-      type="password"
-      autocomplete="new-password"
-      required
-      minlength="6"
+    <input id="confirmPassword" type="password" autocomplete="new-password"
+      required minlength="6"
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <p id="recoveryStatus" role="status"></p>
-
     <button type="submit">Salvar nova senha</button>
-
     <button type="button" id="finishRecovery" style="margin-left:8px;">
       Voltar ao login
     </button>
@@ -219,8 +164,7 @@ $("#recoveryForm").addEventListener("submit", async e => {
   const { error } = await db.auth.updateUser({ password });
 
   if (error) {
-    status.textContent =
-      "Não foi possível alterar a senha: " + error.message;
+    status.textContent = "Não foi possível alterar a senha: " + error.message;
     return;
   }
 
@@ -232,7 +176,6 @@ $("#recoveryForm").addEventListener("submit", async e => {
 
 $("#finishRecovery").addEventListener("click", async () => {
   await db.auth.signOut();
-
   recoveryDialog.close();
 
   $("#loginStatus").textContent =
@@ -250,14 +193,9 @@ function applySiteSettings(settings = {}) {
   siteSettings = settings;
 
   for (const key of settingFields) {
-    const element =
-      document.querySelector(`[data-setting="${key}"]`);
+    const element = document.querySelector(`[data-setting="${key}"]`);
 
-    if (
-      element &&
-      settings[key] !== undefined &&
-      settings[key] !== null
-    ) {
+    if (element && settings[key] !== undefined && settings[key] !== null) {
       element.textContent = settings[key];
     }
   }
@@ -265,8 +203,7 @@ function applySiteSettings(settings = {}) {
   const hero = $(".hero");
 
   if (hero && settings.hero_image_url) {
-    const safeUrl =
-      settings.hero_image_url.replace(/["\\\n\r]/g, "");
+    const safeUrl = settings.hero_image_url.replace(/["\\\n\r]/g, "");
 
     hero.style.backgroundImage =
       `linear-gradient(90deg, rgba(20,35,30,.88), rgba(20,35,30,.35)), url("${safeUrl}")`;
@@ -289,15 +226,12 @@ async function loadSiteSettings() {
   }
 
   const settings = data?.content || {};
-
   applySiteSettings(settings);
-
   return settings;
 }
 
 async function fillSettingsForm() {
   const form = $("#siteSettingsForm");
-
   if (!form) return;
 
   const settings = await loadSiteSettings();
@@ -337,9 +271,7 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
         throw new Error("A imagem deve ter no máximo 5 MB.");
       }
 
-      const extension =
-        imageFile.name.split(".").pop().toLowerCase();
-
+      const extension = imageFile.name.split(".").pop().toLowerCase();
       const allowed = ["jpg", "jpeg", "png", "webp"];
 
       if (!allowed.includes(extension)) {
@@ -376,19 +308,13 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
 
     siteSettings = settings;
     applySiteSettings(settings);
-
     form.elements.hero_image.value = "";
 
-    status.textContent =
-      "Personalização salva e publicada com sucesso!";
-
+    status.textContent = "Personalização salva e publicada com sucesso!";
   } catch (error) {
     console.error("Erro ao salvar personalização:", error);
-
     status.textContent =
-      "Não foi possível salvar: " +
-      (error.message || "Verifique as permissões.");
-
+      "Não foi possível salvar: " + (error.message || "Verifique as permissões.");
   } finally {
     button.disabled = false;
   }
@@ -400,9 +326,7 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
 // ============================================
 
 const loanDialog = document.createElement("dialog");
-
 loanDialog.id = "loanDialog";
-
 loanDialog.style.cssText = `
   width:min(480px,92%);
   max-height:90vh;
@@ -415,79 +339,43 @@ loanDialog.style.cssText = `
 
 loanDialog.innerHTML = `
   <form id="publicLoanForm">
-
-    <button type="button"
-      id="closeLoanDialog"
-      style="float:right;">
-      Fechar ×
-    </button>
-
+    <button type="button" id="closeLoanDialog" style="float:right;">Fechar ×</button>
     <p class="eyebrow">BIBLIOTECA DO CAFCA</p>
-
     <h2>Solicitar empréstimo</h2>
-
     <p id="selectedBookTitle"></p>
 
     <input type="hidden" name="book_id" required>
 
     <label for="loanBorrowerName">Nome completo</label>
-
-    <input
-      id="loanBorrowerName"
-      name="borrower_name"
-      type="text"
-      autocomplete="name"
-      minlength="2"
-      maxlength="150"
-      required
+    <input id="loanBorrowerName" name="borrower_name" type="text"
+      autocomplete="name" minlength="2" maxlength="150" required
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <label for="loanBorrowerEmail">E-mail institucional</label>
-
-    <input
-      id="loanBorrowerEmail"
-      name="borrower_email"
-      type="email"
-      autocomplete="email"
-      maxlength="254"
-      required
+    <input id="loanBorrowerEmail" name="borrower_email" type="email"
+      autocomplete="email" maxlength="254" required
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <label for="loanBorrowerRegistration">Número de matrícula</label>
-
-    <input
-      id="loanBorrowerRegistration"
-      name="borrower_registration"
-      type="text"
-      minlength="3"
-      maxlength="40"
-      required
+    <input id="loanBorrowerRegistration" name="borrower_registration"
+      type="text" minlength="3" maxlength="40" required
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <p class="fineprint">
-      O envio deste formulário registra uma solicitação.
-      A aprovação será realizada pela gestão do CAFCA.
-      A retirada e a devolução serão combinadas presencialmente.
+      O envio deste formulário registra uma solicitação. A aprovação será
+      realizada pela gestão do CAFCA. A retirada e a devolução serão
+      combinadas presencialmente.
     </p>
 
-    <button type="submit"
-      class="btn btn-primary"
-      style="width:100%;">
+    <button type="submit" class="btn btn-primary" style="width:100%;">
       Enviar solicitação
     </button>
-
-    <p id="publicLoanStatus"
-      role="status"
-      aria-live="polite"></p>
-
+    <p id="publicLoanStatus" role="status" aria-live="polite"></p>
   </form>
 `;
 
 document.body.appendChild(loanDialog);
-
-$("#closeLoanDialog").onclick = () => {
-  loanDialog.close();
-};
+$("#closeLoanDialog").onclick = () => loanDialog.close();
 
 
 // ============================================
@@ -501,7 +389,6 @@ function cards(rows, kind) {
 
   return rows.map(x => `
     <article class="content-card">
-
       <span class="tag">
         ${esc(kind === "event" ? "Atividade" : x.category || "Acervo")}
       </span>
@@ -527,23 +414,14 @@ function cards(rows, kind) {
       ${kind === "book" ? `
         <p>
           ${esc(x.publisher || "")}
-          ${x.publication_year
-            ? " · " + esc(x.publication_year)
-            : ""}
+          ${x.publication_year ? " · " + esc(x.publication_year) : ""}
         </p>
-
-        <p>
-          ${esc(x.status || "Disponibilidade a confirmar")}
-        </p>
-
-        <button
-          type="button"
-          class="btn btn-primary"
+        <p>${esc(x.status || "Disponibilidade a confirmar")}</p>
+        <button type="button" class="btn btn-primary"
           data-request-loan="${esc(x.id)}">
           Solicitar empréstimo
         </button>
       ` : ""}
-
     </article>
   `).join("");
 }
@@ -570,9 +448,16 @@ async function loadPublic() {
       q = q.eq("published", true);
     }
 
-    q = q.order(order, {
-      ascending: table === "events"
-    });
+    // A agenda pública respeita primeiro a ordem definida pela gestão.
+    if (table === "events") {
+      q = q
+        .order("display_order", { ascending: true })
+        .order("event_date", { ascending: true });
+    } else {
+      q = q.order(order, {
+        ascending: false
+      });
+    }
 
     const { data, error } = await q;
 
@@ -584,11 +469,7 @@ async function loadPublic() {
       continue;
     }
 
-    if (
-      kind === "event" ||
-      kind === "book" ||
-      kind === "news"
-    ) {
+    if (kind === "event" || kind === "book" || kind === "news") {
       $(target).innerHTML = cards(data, kind);
     }
 
@@ -600,10 +481,8 @@ async function loadPublic() {
                 <b>${esc(x.title)}</b>
                 <p>${esc(x.description || "Documento do CAFCA")}</p>
               </div>
-
               <a href="${esc(x.file_url || "#")}"
-                target="_blank"
-                rel="noopener">
+                target="_blank" rel="noopener">
                 Abrir documento ↗
               </a>
             </div>
@@ -626,11 +505,8 @@ $("#bookSearch").addEventListener("input", () => {
   const q = $("#bookSearch").value.toLowerCase();
 
   const filtered = (window.bookRows || []).filter(x =>
-    (
-      (x.title || "") + " " +
-      (x.author || "") + " " +
-      (x.category || "")
-    ).toLowerCase().includes(q)
+    ((x.title || "") + " " + (x.author || "") + " " + (x.category || ""))
+      .toLowerCase().includes(q)
   );
 
   $("#books").innerHTML = cards(filtered, "book");
@@ -643,7 +519,6 @@ $("#bookSearch").addEventListener("input", () => {
 
 $("#books").addEventListener("click", e => {
   const button = e.target.closest("[data-request-loan]");
-
   if (!button) return;
 
   const book = (window.bookRows || []).find(
@@ -656,18 +531,13 @@ $("#books").addEventListener("click", e => {
   }
 
   const form = $("#publicLoanForm");
-
   form.reset();
-
   form.elements.book_id.value = book.id;
 
-  $("#selectedBookTitle").textContent =
-    "Livro escolhido: " + book.title;
-
+  $("#selectedBookTitle").textContent = "Livro escolhido: " + book.title;
   $("#publicLoanStatus").textContent = "";
 
   const submit = form.querySelector('button[type="submit"]');
-
   submit.disabled = false;
   submit.textContent = "Enviar solicitação";
 
@@ -685,14 +555,11 @@ $("#publicLoanForm").addEventListener("submit", async e => {
   const form = e.currentTarget;
   const button = form.querySelector('button[type="submit"]');
   const status = $("#publicLoanStatus");
-
   const payload = Object.fromEntries(new FormData(form));
 
   payload.borrower_name = payload.borrower_name.trim();
   payload.borrower_email = payload.borrower_email.trim();
-  payload.borrower_registration =
-    payload.borrower_registration.trim();
-
+  payload.borrower_registration = payload.borrower_registration.trim();
   payload.status = "Solicitado";
 
   if (
@@ -701,8 +568,7 @@ $("#publicLoanForm").addEventListener("submit", async e => {
     payload.borrower_email.length < 5 ||
     payload.borrower_registration.length < 3
   ) {
-    status.textContent =
-      "Confira os dados preenchidos antes de enviar.";
+    status.textContent = "Confira os dados preenchidos antes de enviar.";
     return;
   }
 
@@ -710,25 +576,18 @@ $("#publicLoanForm").addEventListener("submit", async e => {
   status.textContent = "Enviando solicitação...";
 
   try {
-    const { error } = await db
-      .from("book_loans")
-      .insert(payload);
-
+    const { error } = await db.from("book_loans").insert(payload);
     if (error) throw error;
 
     status.textContent =
       "Solicitação recebida! A gestão do CAFCA fará a avaliação e combinará a retirada.";
 
     form.reset();
-
     button.textContent = "Solicitação enviada";
-
   } catch (error) {
     console.error("Erro ao solicitar empréstimo:", error);
-
     status.textContent =
       "Não foi possível enviar a solicitação. Tente novamente mais tarde.";
-
     button.disabled = false;
   }
 });
@@ -752,11 +611,8 @@ async function publicForm(id, table, required, statusId) {
     const form = e.currentTarget;
     const status = $(statusId);
     const button = form.querySelector('button[type="submit"]');
-
     const formData = new FormData(form);
 
-    // Monta somente os campos que existem nas tabelas.
-    // Isso evita tentar salvar campos auxiliares, como o checkbox de consentimento.
     const payload = {
       name: String(formData.get("name") || "").trim(),
       email: String(formData.get("email") || "").trim(),
@@ -767,38 +623,26 @@ async function publicForm(id, table, required, statusId) {
     const isOccurrence = table === "occurrences";
 
     if (isOccurrence) {
-      payload.location = String(
-        formData.get("location") || ""
-      ).trim();
-
-      payload.description = String(
-        formData.get("description") || ""
-      ).trim();
+      payload.location = String(formData.get("location") || "").trim();
+      payload.description = String(formData.get("description") || "").trim();
     } else {
-      payload.message = String(
-        formData.get("message") || ""
-      ).trim();
+      payload.message = String(formData.get("message") || "").trim();
     }
 
-    const message = isOccurrence
-      ? payload.description
-      : payload.message;
+    const message = isOccurrence ? payload.description : payload.message;
 
     if (!message || message.length < 10) {
-      status.textContent =
-        "Escreva uma mensagem com pelo menos 10 caracteres.";
+      status.textContent = "Escreva uma mensagem com pelo menos 10 caracteres.";
       return;
     }
 
     if (message.length > 15000) {
-      status.textContent =
-        "A mensagem ultrapassa o limite permitido.";
+      status.textContent = "A mensagem ultrapassa o limite permitido.";
       return;
     }
 
     if (!isOccurrence && !payload.email) {
-      status.textContent =
-        "Informe seu e-mail para enviar a mensagem.";
+      status.textContent = "Informe seu e-mail para enviar a mensagem.";
       return;
     }
 
@@ -806,8 +650,7 @@ async function publicForm(id, table, required, statusId) {
       payload.email &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)
     ) {
-      status.textContent =
-        "Informe um endereço de e-mail válido.";
+      status.textContent = "Informe um endereço de e-mail válido.";
       return;
     }
 
@@ -818,18 +661,12 @@ async function publicForm(id, table, required, statusId) {
     }
 
     if (button) button.disabled = true;
-
     status.textContent = "Enviando sua mensagem...";
 
     try {
-      // Primeiro registra a mensagem no banco de dados.
-      const { error: insertError } = await db
-        .from(table)
-        .insert(payload);
-
+      const { error: insertError } = await db.from(table).insert(payload);
       if (insertError) throw insertError;
 
-      // Depois envia a notificação para o e-mail institucional do CAFCA.
       const notificationType = isOccurrence
         ? "new_occurrence"
         : "new_request";
@@ -841,39 +678,21 @@ async function publicForm(id, table, required, statusId) {
 
       form.reset();
 
-      if (emailSent) {
-        status.textContent =
-          "Sua mensagem foi recebida e registrada. A equipe do CAFCA também foi notificada por e-mail. Obrigado por entrar em contato!";
-      } else {
-        status.textContent =
-          "Sua mensagem foi registrada no portal, mas não foi possível confirmar o envio da notificação por e-mail à equipe do CAFCA.";
-      }
-
+      status.textContent = emailSent
+        ? "Sua mensagem foi recebida e registrada. A equipe do CAFCA também foi notificada por e-mail. Obrigado por entrar em contato!"
+        : "Sua mensagem foi registrada no portal, mas não foi possível confirmar o envio da notificação por e-mail à equipe do CAFCA.";
     } catch (error) {
       console.error("Erro ao registrar formulário público:", error);
-
       status.textContent =
         "Não foi possível registrar sua mensagem. Confira os campos e tente novamente.";
-
     } finally {
       if (button) button.disabled = false;
     }
   });
 }
 
-publicForm(
-  "#requestForm",
-  "student_requests",
-  "message",
-  "#requestStatus"
-);
-
-publicForm(
-  "#occurrenceForm",
-  "occurrences",
-  "description",
-  "#occurrenceStatus"
-);
+publicForm("#requestForm", "student_requests", "message", "#requestStatus");
+publicForm("#occurrenceForm", "occurrences", "description", "#occurrenceStatus");
 
 
 // ============================================
@@ -881,8 +700,7 @@ publicForm(
 // ============================================
 
 $("#forgotPassword").onclick = async () => {
-  const email =
-    $("#loginForm").elements.email.value.trim();
+  const email = $("#loginForm").elements.email.value.trim();
 
   if (!email) {
     $("#loginStatus").textContent =
@@ -928,15 +746,12 @@ $("#loginForm").onsubmit = async e => {
 
   if (profileError || profile?.role !== "admin") {
     await db.auth.signOut();
-
     $("#loginStatus").textContent =
       "Esta conta não possui acesso administrativo.";
-
     return;
   }
 
   currentUser = data.user;
-
   $("#loginDialog").close();
   $("#admin").classList.remove("hidden");
   $("#adminEmail").textContent = data.user.email;
@@ -952,9 +767,7 @@ $("#loginForm").onsubmit = async e => {
 
 $("#logout").onclick = async () => {
   await db.auth.signOut();
-
   currentUser = null;
-
   $("#admin").classList.add("hidden");
 };
 
@@ -968,16 +781,11 @@ async function removeRow(table, id) {
     return;
   }
 
-  const { error } = await db
-    .from(table)
-    .delete()
-    .eq("id", id);
+  const { error } = await db.from(table).delete().eq("id", id);
 
   if (error) {
     console.error("Erro ao excluir:", error);
-
     alert("Não foi possível excluir: " + error.message);
-
   } else {
     await loadAdmin();
     await loadPublic();
@@ -995,7 +803,8 @@ async function editRow(table, row) {
       ["title", "Título"],
       ["description", "Descrição"],
       ["event_date", "Data e horário (formato ISO, ou deixe vazio)"],
-      ["location", "Local"]
+      ["location", "Local"],
+      ["display_order", "Ordem de exibição (número inteiro)"]
     ],
 
     books: [
@@ -1016,9 +825,7 @@ async function editRow(table, row) {
   const selectedFields = fields[table];
 
   if (!selectedFields) {
-    alert(
-      "A edição ainda não está disponível para este tipo de registro."
-    );
+    alert("A edição ainda não está disponível para este tipo de registro.");
     return;
   }
 
@@ -1028,8 +835,7 @@ async function editRow(table, row) {
     const current = row[key] ?? "";
 
     const value = prompt(
-      "Editar " + label +
-      ":\n\nPara manter o valor atual, não altere o texto.",
+      "Editar " + label + ":\n\nPara manter o valor atual, não altere o texto.",
       current
     );
 
@@ -1049,9 +855,7 @@ async function editRow(table, row) {
     const parsedDate = new Date(changes.event_date);
 
     if (Number.isNaN(parsedDate.getTime())) {
-      alert(
-        "A data informada não é válida. Nenhuma alteração foi salva."
-      );
+      alert("A data informada não é válida. Nenhuma alteração foi salva.");
       return;
     }
 
@@ -1062,10 +866,19 @@ async function editRow(table, row) {
     changes.event_date = null;
   }
 
-  if (
-    table === "books" &&
-    changes.publication_year !== undefined
-  ) {
+  // Validação da posição manual da atividade.
+  if (table === "events" && changes.display_order !== undefined) {
+    const order = Number(changes.display_order);
+
+    if (!Number.isInteger(order) || order < 1) {
+      alert("Informe uma posição inteira maior que zero.");
+      return;
+    }
+
+    changes.display_order = order;
+  }
+
+  if (table === "books" && changes.publication_year !== undefined) {
     if (changes.publication_year === "") {
       changes.publication_year = null;
     } else {
@@ -1087,16 +900,11 @@ async function editRow(table, row) {
 
   if (error) {
     console.error("Erro ao editar registro:", error);
-
-    alert(
-      "Não foi possível salvar as alterações: " + error.message
-    );
-
+    alert("Não foi possível salvar as alterações: " + error.message);
     return;
   }
 
   alert("Registro atualizado com sucesso!");
-
   await loadAdmin();
   await loadPublic();
 }
@@ -1112,61 +920,43 @@ function manage(target, rows, table, titleField, bodyField) {
   $(target).innerHTML = rows?.length
     ? rows.map(x => {
         const isPublicMessage = [
-          "student_requests",
-          "occurrences"
+          "student_requests", "occurrences"
         ].includes(table);
 
         const contactEmail = x.email || x.contact || "";
 
         const extraDetails = isPublicMessage ? `
           <div class="admin-message-details">
-
-            ${x.name ? `
-              <p><b>Nome:</b> ${esc(x.name)}</p>
-            ` : ""}
-
-            ${contactEmail ? `
-              <p><b>E-mail:</b> ${esc(contactEmail)}</p>
-            ` : ""}
-
-            ${x.phone ? `
-              <p><b>Telefone:</b> ${esc(x.phone)}</p>
-            ` : ""}
-
-            ${x.location ? `
-              <p><b>Local:</b> ${esc(x.location)}</p>
-            ` : ""}
-
+            ${x.name ? `<p><b>Nome:</b> ${esc(x.name)}</p>` : ""}
+            ${contactEmail ? `<p><b>E-mail:</b> ${esc(contactEmail)}</p>` : ""}
+            ${x.phone ? `<p><b>Telefone:</b> ${esc(x.phone)}</p>` : ""}
+            ${x.location ? `<p><b>Local:</b> ${esc(x.location)}</p>` : ""}
           </div>
         ` : "";
 
+        const eventOrder = table === "events"
+          ? `<p><b>Ordem na agenda:</b> ${esc(x.display_order ?? 1)}</p>`
+          : "";
+
         return `
           <article class="manage-item">
-
             <strong>${esc(x[titleField] || "Registro")}</strong>
-
+            ${eventOrder}
             ${extraDetails}
-
             <p style="white-space:pre-wrap">${esc(x[bodyField] || "")}</p>
-
             <small>${esc(date(x.created_at))}</small>
 
             <div class="manage-actions">
-
               ${editable ? `
-                <button type="button"
-                  data-edit="${esc(x.id)}">
+                <button type="button" data-edit="${esc(x.id)}">
                   Editar
                 </button>
               ` : ""}
 
-              <button type="button"
-                class="danger"
-                data-delete="${esc(x.id)}"
-                data-table="${table}">
+              <button type="button" class="danger"
+                data-delete="${esc(x.id)}" data-table="${table}">
                 Excluir
               </button>
-
             </div>
           </article>
         `;
@@ -1175,19 +965,13 @@ function manage(target, rows, table, titleField, bodyField) {
 
   $(target).querySelectorAll("[data-delete]").forEach(button => {
     button.onclick = () => {
-      removeRow(
-        button.dataset.table,
-        button.dataset.delete
-      );
+      removeRow(button.dataset.table, button.dataset.delete);
     };
   });
 
   $(target).querySelectorAll("[data-edit]").forEach(button => {
     button.onclick = () => {
-      const row = rows.find(
-        x => String(x.id) === button.dataset.edit
-      );
-
+      const row = rows.find(x => String(x.id) === button.dataset.edit);
       if (row) editRow(table, row);
     };
   });
@@ -1199,10 +983,18 @@ function manage(target, rows, table, titleField, bodyField) {
 // ============================================
 
 async function fetchTable(table, order = "created_at") {
-  const { data, error } = await db
-    .from(table)
-    .select("*")
-    .order(order, { ascending: false });
+  let query = db.from(table).select("*");
+
+  // No painel administrativo, também listar atividades pela ordem manual.
+  if (table === "events") {
+    query = query
+      .order("display_order", { ascending: true })
+      .order("event_date", { ascending: true });
+  } else {
+    query = query.order(order, { ascending: false });
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     console.error("Erro ao buscar " + table + ":", error);
@@ -1232,24 +1024,16 @@ async function renderLoans() {
   }
 
   target.innerHTML = loans.map(loan => {
-    const book = books.find(
-      b => String(b.id) === String(loan.book_id)
-    );
+    const book = books.find(b => String(b.id) === String(loan.book_id));
 
     let actions = "";
 
     if (loan.status === "Solicitado") {
       actions = `
-        <button type="button"
-          data-loan-action="aprovar"
-          data-loan-id="${esc(loan.id)}">
+        <button type="button" data-loan-action="aprovar" data-loan-id="${esc(loan.id)}">
           Aprovar solicitação
         </button>
-
-        <button type="button"
-          class="danger"
-          data-loan-action="recusar"
-          data-loan-id="${esc(loan.id)}">
+        <button type="button" class="danger" data-loan-action="recusar" data-loan-id="${esc(loan.id)}">
           Recusar
         </button>
       `;
@@ -1257,9 +1041,7 @@ async function renderLoans() {
 
     if (loan.status === "Aprovado") {
       actions = `
-        <button type="button"
-          data-loan-action="retirada"
-          data-loan-id="${esc(loan.id)}">
+        <button type="button" data-loan-action="retirada" data-loan-id="${esc(loan.id)}">
           Registrar retirada
         </button>
       `;
@@ -1267,15 +1049,10 @@ async function renderLoans() {
 
     if (loan.status === "Emprestado") {
       actions = `
-        <button type="button"
-          data-loan-action="renovacao"
-          data-loan-id="${esc(loan.id)}">
+        <button type="button" data-loan-action="renovacao" data-loan-id="${esc(loan.id)}">
           Renovar empréstimo
         </button>
-
-        <button type="button"
-          data-loan-action="devolucao"
-          data-loan-id="${esc(loan.id)}">
+        <button type="button" data-loan-action="devolucao" data-loan-id="${esc(loan.id)}">
           Registrar devolução
         </button>
       `;
@@ -1287,34 +1064,20 @@ async function renderLoans() {
 
     return `
       <article class="manage-item">
-
         <strong>${esc(book?.title || "Livro não localizado")}</strong>
-
         <p><b>Estudante:</b> ${esc(loan.borrower_name)}</p>
-
         <p><b>E-mail:</b> ${esc(loan.borrower_email)}</p>
-
         <p><b>Matrícula:</b> ${esc(loan.borrower_registration)}</p>
-
         <p><b>Situação:</b> ${esc(loan.status)}</p>
 
-        ${loan.loan_date ? `
-          <p><b>Retirada:</b> ${esc(dateOnly(loan.loan_date))}</p>
-        ` : ""}
+        ${loan.loan_date ? `<p><b>Retirada:</b> ${esc(dateOnly(loan.loan_date))}</p>` : ""}
+        ${loan.due_date ? `<p><b>Devolução prevista:</b> ${esc(dateOnly(loan.due_date))}</p>` : ""}
 
-        ${loan.due_date ? `
-          <p><b>Devolução prevista:</b> ${esc(dateOnly(loan.due_date))}</p>
-        ` : ""}
-
-        <p>
-          <b>Renovações realizadas:</b>
-          ${Number(loan.renewal_count || 0)}
-        </p>
+        <p><b>Renovações realizadas:</b> ${Number(loan.renewal_count || 0)}</p>
 
         ${history.length ? `
           <details>
             <summary>Histórico de renovações</summary>
-
             ${history.map((item, index) => `
               <p>
                 <b>Renovação ${index + 1}</b><br>
@@ -1327,16 +1090,10 @@ async function renderLoans() {
           </details>
         ` : ""}
 
-        ${loan.returned_at ? `
-          <p><b>Devolvido em:</b> ${esc(date(loan.returned_at))}</p>
-        ` : ""}
+        ${loan.returned_at ? `<p><b>Devolvido em:</b> ${esc(date(loan.returned_at))}</p>` : ""}
 
         <small>Solicitação recebida: ${esc(date(loan.created_at))}</small>
-
-        <div class="manage-actions">
-          ${actions}
-        </div>
-
+        <div class="manage-actions">${actions}</div>
       </article>
     `;
   }).join("");
@@ -1349,31 +1106,24 @@ async function renderLoans() {
 
 $("#manageLoans").addEventListener("click", async e => {
   const button = e.target.closest("[data-loan-action]");
-
   if (!button) return;
 
   const id = button.dataset.loanId;
   const action = button.dataset.loanAction;
-
   const changes = {};
 
   if (action === "aprovar") {
     if (!confirm("Deseja aprovar esta solicitação?")) return;
-
     changes.status = "Aprovado";
   }
 
   if (action === "recusar") {
     if (!confirm("Deseja recusar esta solicitação?")) return;
-
     changes.status = "Recusado";
   }
 
   if (action === "retirada") {
-    const dueDate = prompt(
-      "Informe a data prevista para devolução (AAAA-MM-DD):"
-    );
-
+    const dueDate = prompt("Informe a data prevista para devolução (AAAA-MM-DD):");
     if (!dueDate) return;
 
     if (!isValidDate(dueDate)) {
@@ -1460,14 +1210,11 @@ $("#manageLoans").addEventListener("click", async e => {
       "Confirmar renovação?\n\n" +
       "Prazo anterior: " + dateOnly(oldDueDate) + "\n" +
       "Novo prazo: " + dateOnly(newDueDate)
-    )) {
-      return;
-    }
+    )) return;
   }
 
   if (action === "devolucao") {
     if (!confirm("Confirmar a devolução deste livro?")) return;
-
     changes.status = "Devolvido";
     changes.returned_at = new Date().toISOString();
   }
@@ -1498,11 +1245,7 @@ $("#manageLoans").addEventListener("click", async e => {
 
       if (bookError) {
         console.error("Erro ao atualizar disponibilidade:", bookError);
-
-        alert(
-          "O empréstimo foi registrado, mas não foi possível atualizar a disponibilidade do livro: " +
-          bookError.message
-        );
+        alert("O empréstimo foi registrado, mas não foi possível atualizar a disponibilidade do livro: " + bookError.message);
       }
     }
 
@@ -1514,15 +1257,10 @@ $("#manageLoans").addEventListener("click", async e => {
 
       if (bookError) {
         console.error("Erro ao atualizar disponibilidade:", bookError);
-
-        alert(
-          "A devolução foi registrada, mas não foi possível atualizar a disponibilidade do livro: " +
-          bookError.message
-        );
+        alert("A devolução foi registrada, mas não foi possível atualizar a disponibilidade do livro: " + bookError.message);
       }
     }
 
-    // Enviar o e-mail somente depois de salvar a alteração.
     const notificationEvents = {
       aprovar: "approved",
       retirada: "pickup",
@@ -1531,7 +1269,6 @@ $("#manageLoans").addEventListener("click", async e => {
     };
 
     const notificationEvent = notificationEvents[action];
-
     let emailSent = null;
 
     if (notificationEvent) {
@@ -1542,35 +1279,27 @@ $("#manageLoans").addEventListener("click", async e => {
     await loadPublic();
 
     if (action === "aprovar") {
-      alert(
-        emailSent
-          ? "Solicitação aprovada! O e-mail de confirmação foi enviado ao estudante."
-          : "Solicitação aprovada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase."
-      );
+      alert(emailSent
+        ? "Solicitação aprovada! O e-mail de confirmação foi enviado ao estudante."
+        : "Solicitação aprovada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase.");
     }
 
     if (action === "retirada") {
-      alert(
-        emailSent
-          ? "Retirada registrada! O e-mail com o prazo de devolução foi enviado ao estudante."
-          : "Retirada registrada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase."
-      );
+      alert(emailSent
+        ? "Retirada registrada! O e-mail com o prazo de devolução foi enviado ao estudante."
+        : "Retirada registrada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase.");
     }
 
     if (action === "renovacao") {
-      alert(
-        emailSent
-          ? "Empréstimo renovado! O histórico foi atualizado e o e-mail com o novo prazo foi enviado."
-          : "Empréstimo renovado e histórico atualizado, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase."
-      );
+      alert(emailSent
+        ? "Empréstimo renovado! O histórico foi atualizado e o e-mail com o novo prazo foi enviado."
+        : "Empréstimo renovado e histórico atualizado, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase.");
     }
 
     if (action === "devolucao") {
-      alert(
-        emailSent
-          ? "Devolução registrada! O e-mail de confirmação foi enviado ao estudante."
-          : "Devolução registrada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase."
-      );
+      alert(emailSent
+        ? "Devolução registrada! O e-mail de confirmação foi enviado ao estudante."
+        : "Devolução registrada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase.");
     }
 
     if (action === "recusar") {
@@ -1579,12 +1308,7 @@ $("#manageLoans").addEventListener("click", async e => {
 
   } catch (error) {
     console.error("Erro ao atualizar empréstimo:", error);
-
-    alert(
-      "Não foi possível atualizar o empréstimo: " +
-      (error.message || "Erro desconhecido.")
-    );
-
+    alert("Não foi possível atualizar o empréstimo: " + (error.message || "Erro desconhecido."));
     button.disabled = false;
   }
 });
@@ -1650,6 +1374,16 @@ async function insertForm(id, table, transform = {}) {
     }
 
     if (table === "events") {
+      // Validação e gravação da posição manual.
+      const order = Number(f.display_order);
+
+      if (!Number.isInteger(order) || order < 1) {
+        alert("Informe uma ordem de exibição válida, começando por 1.");
+        return;
+      }
+
+      f.display_order = order;
+
       if (!f.event_date) {
         f.event_date = null;
       } else {
@@ -1665,22 +1399,14 @@ async function insertForm(id, table, transform = {}) {
     }
 
     const button = form.querySelector('button[type="submit"]');
-
     if (button) button.disabled = true;
 
     try {
-      const { error } = await db
-        .from(table)
-        .insert(f);
+      const { error } = await db.from(table).insert(f);
 
       if (error) {
         console.error("Erro ao cadastrar em " + table + ":", error);
-
-        alert(
-          "Não foi possível salvar.\n\n" +
-          "Detalhe do erro: " + error.message
-        );
-
+        alert("Não foi possível salvar.\n\nDetalhe do erro: " + error.message);
         return;
       }
 
@@ -1694,15 +1420,9 @@ async function insertForm(id, table, transform = {}) {
           ? "Exemplar cadastrado com sucesso!"
           : "Conteúdo salvo e publicado."
       );
-
     } catch (error) {
       console.error("Erro inesperado no cadastro:", error);
-
-      alert(
-        "Ocorreu um erro inesperado: " +
-        (error.message || "Tente novamente.")
-      );
-
+      alert("Ocorreu um erro inesperado: " + (error.message || "Tente novamente."));
     } finally {
       if (button) button.disabled = false;
     }
@@ -1739,7 +1459,6 @@ $("#documentForm").onsubmit = async e => {
 
   if (up.error) {
     console.error("Erro ao enviar documento:", up.error);
-
     alert("Falha ao enviar arquivo: " + up.error.message);
     return;
   }
@@ -1757,20 +1476,13 @@ $("#documentForm").onsubmit = async e => {
 
   if (error) {
     console.error("Erro ao registrar documento:", error);
-
-    alert(
-      "Arquivo enviado, mas não foi possível registrar o documento: " +
-      error.message
-    );
-
+    alert("Arquivo enviado, mas não foi possível registrar o documento: " + error.message);
     return;
   }
 
   form.reset();
-
   await loadPublic();
   await loadAdmin();
-
   alert("Documento publicado.");
 };
 
