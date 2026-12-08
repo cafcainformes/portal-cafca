@@ -141,38 +141,20 @@
   </div>
 
   <form id="requestForm" class="form-card">
-
     <div class="form-grid">
-
       <label>Nome completo (opcional)
-        <input
-          name="name"
-          type="text"
-          autocomplete="name"
-          maxlength="150"
-          placeholder="Como podemos chamar você?"
-        >
+        <input name="name" type="text" autocomplete="name"
+          maxlength="150" placeholder="Como podemos chamar você?">
       </label>
 
       <label>E-mail para retorno
-        <input
-          name="email"
-          type="email"
-          autocomplete="email"
-          maxlength="254"
-          required
-          placeholder="seuemail@exemplo.com"
-        >
+        <input name="email" type="email" autocomplete="email"
+          maxlength="254" required placeholder="seuemail@exemplo.com">
       </label>
 
       <label>Telefone / WhatsApp (opcional)
-        <input
-          name="phone"
-          type="tel"
-          autocomplete="tel"
-          maxlength="30"
-          placeholder="(31) 99999-9999"
-        >
+        <input name="phone" type="tel" autocomplete="tel"
+          maxlength="30" placeholder="(31) 99999-9999">
       </label>
 
       <label>Assunto
@@ -184,40 +166,28 @@
           <option value="Outra">Outra</option>
         </select>
       </label>
-
     </div>
 
     <label>Conte sua mensagem
-      <textarea
-        name="message"
-        rows="8"
-        minlength="10"
-        maxlength="10000"
-        required
-        placeholder="Explique sua ideia, solicitação ou demanda com o máximo de detalhes que considerar necessário. Se houver alguma situação que precise de encaminhamento, conte o que aconteceu e como o CAFCA pode ajudar."
-      ></textarea>
+      <textarea name="message" rows="8" minlength="10"
+        maxlength="10000" required
+        placeholder="Explique sua ideia, solicitação ou demanda com o máximo de detalhes que considerar necessário. Se houver alguma situação que precise de encaminhamento, conte o que aconteceu e como o CAFCA pode ajudar."></textarea>
     </label>
 
     <p class="fineprint">
       Seu e-mail será utilizado para que a gestão do CAFCA possa responder à sua mensagem. O telefone é opcional.
     </p>
 
-    <button type="submit" class="btn btn-primary">
-      Enviar mensagem
-    </button>
-
+    <button type="submit" class="btn btn-primary">Enviar mensagem</button>
     <p id="requestStatus" class="status" aria-live="polite"></p>
-
   </form>
 </section>
 
 <!-- REGISTRO DE OCORRÊNCIA -->
 
 <section class="section occurrence" id="ocorrencia">
-
   <div class="occurrence-copy">
     <p class="eyebrow">ACOLHIMENTO E ENCAMINHAMENTO</p>
-
     <h2>Precisa de ajuda?</h2>
 
     <p>
@@ -238,37 +208,20 @@
   </div>
 
   <form id="occurrenceForm" class="form-card">
-
     <div class="form-grid">
-
       <label>Nome (opcional)
-        <input
-          name="name"
-          type="text"
-          autocomplete="name"
-          maxlength="150"
-          placeholder="Você pode deixar este campo em branco"
-        >
+        <input name="name" type="text" autocomplete="name"
+          maxlength="150" placeholder="Você pode deixar este campo em branco">
       </label>
 
       <label>E-mail seguro para retorno (opcional)
-        <input
-          name="email"
-          type="email"
-          autocomplete="email"
-          maxlength="254"
-          placeholder="E-mail pelo qual podemos entrar em contato"
-        >
+        <input name="email" type="email" autocomplete="email"
+          maxlength="254" placeholder="E-mail pelo qual podemos entrar em contato">
       </label>
 
       <label>Telefone / WhatsApp seguro (opcional)
-        <input
-          name="phone"
-          type="tel"
-          autocomplete="tel"
-          maxlength="30"
-          placeholder="(31) 99999-9999"
-        >
+        <input name="phone" type="tel" autocomplete="tel"
+          maxlength="30" placeholder="(31) 99999-9999">
       </label>
 
       <label>Categoria
@@ -282,25 +235,15 @@
       </label>
 
       <label>Local (opcional)
-        <input
-          name="location"
-          type="text"
-          maxlength="250"
-          placeholder="Onde aconteceu?"
-        >
+        <input name="location" type="text" maxlength="250"
+          placeholder="Onde aconteceu?">
       </label>
-
     </div>
 
     <label>Relato detalhado
-      <textarea
-        name="description"
-        rows="10"
-        minlength="10"
-        maxlength="15000"
-        required
-        placeholder="Conte o que aconteceu, quando ocorreu, onde aconteceu e quais informações considera importantes para que a gestão compreenda a situação. Você também pode informar que tipo de acolhimento ou encaminhamento espera."
-      ></textarea>
+      <textarea name="description" rows="10" minlength="10"
+        maxlength="15000" required
+        placeholder="Conte o que aconteceu, quando ocorreu, onde aconteceu e quais informações considera importantes para que a gestão compreenda a situação. Você também pode informar que tipo de acolhimento ou encaminhamento espera."></textarea>
     </label>
 
     <p class="fineprint">
@@ -312,12 +255,8 @@
       Confirmo que desejo enviar este relato ao CAFCA e estou ciente de que as informações serão acessadas pela gestão para avaliação e possíveis encaminhamentos.
     </label>
 
-    <button type="submit" class="btn btn-danger">
-      Registrar ocorrência
-    </button>
-
+    <button type="submit" class="btn btn-danger">Registrar ocorrência</button>
     <p id="occurrenceStatus" class="status" aria-live="polite"></p>
-
   </form>
 </section>
 
@@ -354,7 +293,6 @@
 </dialog>
 
 <section id="admin" class="admin-area hidden">
-
   <div class="admin-heading">
     <div>
       <p class="eyebrow">GESTÃO DO PORTAL</p>
@@ -379,16 +317,43 @@
     <div class="admin-columns">
       <form id="eventForm" class="form-card">
         <h3>Publicar atividade</h3>
-        <label>Título<input name="title" required></label>
-        <label>Descrição<textarea name="description"></textarea></label>
+
+        <label>Título
+          <input name="title" required>
+        </label>
+
+        <label>Descrição
+          <textarea name="description"></textarea>
+        </label>
+
         <div class="form-grid">
-          <label>Data e hora<input name="event_date" type="datetime-local"></label>
-          <label>Local<input name="location"></label>
+          <label>Data e hora
+            <input name="event_date" type="datetime-local">
+          </label>
+
+          <label>Local
+            <input name="location">
+          </label>
+
+          <label>Ordem de exibição
+            <input name="display_order" type="number"
+              min="1" step="1" value="1" required>
+          </label>
         </div>
+
+        <p class="fineprint">
+          Defina a posição em que a atividade aparecerá na agenda pública.
+          Exemplo: 1 para primeira, 2 para segunda, 3 para terceira.
+        </p>
+
         <button class="btn btn-primary">Salvar atividade</button>
       </form>
+
       <div>
         <h3>Atividades cadastradas</h3>
+        <p class="fineprint">
+          Para reorganizar atividades já publicadas, edite o número da ordem de exibição.
+        </p>
         <div id="manageEvents" class="manage-list"></div>
       </div>
     </div>
@@ -480,16 +445,13 @@
     </p>
 
     <form id="siteSettingsForm" class="form-card">
-
       <h3>Capa do site</h3>
 
       <label>Imagem de capa
         <input name="hero_image" type="file" accept="image/*">
       </label>
 
-      <label>Frase superior
-        <input name="hero_eyebrow">
-      </label>
+      <label>Frase superior<input name="hero_eyebrow"></label>
 
       <label>Título principal
         <textarea name="hero_title" rows="3"></textarea>
@@ -499,50 +461,23 @@
         <textarea name="hero_description" rows="4"></textarea>
       </label>
 
-      <label>Texto do primeiro botão
-        <input name="hero_button_agenda">
-      </label>
-
-      <label>Texto do segundo botão
-        <input name="hero_button_about">
-      </label>
+      <label>Texto do primeiro botão<input name="hero_button_agenda"></label>
+      <label>Texto do segundo botão<input name="hero_button_about"></label>
 
       <h3>Quem somos</h3>
-
-      <label>Frase superior
-        <input name="intro_eyebrow">
-      </label>
-
-      <label>Título
-        <input name="intro_title">
-      </label>
-
-      <label>Primeiro texto
-        <textarea name="intro_text1" rows="4"></textarea>
-      </label>
-
-      <label>Segundo texto
-        <textarea name="intro_text2" rows="4"></textarea>
-      </label>
+      <label>Frase superior<input name="intro_eyebrow"></label>
+      <label>Título<input name="intro_title"></label>
+      <label>Primeiro texto<textarea name="intro_text1" rows="4"></textarea></label>
+      <label>Segundo texto<textarea name="intro_text2" rows="4"></textarea></label>
 
       <h3>Identificação e rodapé</h3>
+      <label>Nome da gestão<input name="footer_title"></label>
+      <label>Descrição do rodapé<input name="footer_description"></label>
 
-      <label>Nome da gestão
-        <input name="footer_title">
-      </label>
-
-      <label>Descrição do rodapé
-        <input name="footer_description">
-      </label>
-
-      <button type="submit" class="btn btn-primary">
-        Salvar personalização
-      </button>
-
+      <button type="submit" class="btn btn-primary">Salvar personalização</button>
       <p id="siteSettingsStatus" class="status" aria-live="polite"></p>
     </form>
   </div>
-
 </section>
 
 <script type="module" src="app.js"></script>
