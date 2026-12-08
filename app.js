@@ -6,11 +6,18 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
 }[c]));
 
 const date = v => v
-  ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+  ? new Date(v).toLocaleString("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short"
+    })
   : "Data a confirmar";
 
 const dateOnly = v => v
@@ -29,15 +36,21 @@ let siteSettings = {};
 window.bookRows = [];
 
 const settingFields = [
-  "hero_eyebrow", "hero_title", "hero_description",
-  "hero_button_agenda", "hero_button_about",
-  "intro_eyebrow", "intro_title", "intro_text1",
-  "intro_text2", "footer_title", "footer_description"
+  "hero_eyebrow",
+  "hero_title",
+  "hero_description",
+  "hero_button_agenda",
+  "hero_button_about",
+  "intro_eyebrow",
+  "intro_title",
+  "intro_text1",
+  "intro_text2",
+  "footer_title",
+  "footer_description"
 ];
 
-
 // ============================================
-// NOTIFICAÇÕES DE EMPRÉSTIMOS POR E-MAIL
+// NOTIFICAÇÕES
 // ============================================
 
 async function sendLoanNotification(loanId, event) {
@@ -60,11 +73,6 @@ async function sendLoanNotification(loanId, event) {
   }
 }
 
-
-// ============================================
-// NOTIFICAÇÕES DOS FORMULÁRIOS PÚBLICOS
-// ============================================
-
 async function sendPublicFormNotification(type, payload) {
   try {
     const { data, error } = await db.functions.invoke(
@@ -85,7 +93,6 @@ async function sendPublicFormNotification(type, payload) {
   }
 }
 
-
 // ============================================
 // MENU E NAVEGAÇÃO
 // ============================================
@@ -94,8 +101,13 @@ $("#menuToggle").onclick = () => {
   $("#mainNav").classList.toggle("open");
 };
 
-$("#openLogin").onclick = () => $("#loginDialog").showModal();
-$("#closeLogin").onclick = () => $("#loginDialog").close();
+$("#openLogin").onclick = () => {
+  $("#loginDialog").showModal();
+};
+
+$("#closeLogin").onclick = () => {
+  $("#loginDialog").close();
+};
 
 document.querySelectorAll(".admin-tabs button").forEach(button => {
   button.onclick = () => {
@@ -107,12 +119,12 @@ document.querySelectorAll(".admin-tabs button").forEach(button => {
   };
 });
 
-
 // ============================================
 // RECUPERAÇÃO E REDEFINIÇÃO DE SENHA
 // ============================================
 
 const recoveryDialog = document.createElement("dialog");
+
 recoveryDialog.id = "recoveryDialog";
 recoveryDialog.style.cssText =
   "width:min(420px,90%);border:0;border-radius:14px;padding:28px;box-shadow:0 15px 50px #0004;";
@@ -120,15 +132,16 @@ recoveryDialog.style.cssText =
 recoveryDialog.innerHTML = `
   <h2>Crie uma nova senha</h2>
   <p>Digite sua nova senha e confirme abaixo.</p>
+
   <form id="recoveryForm">
     <label for="newPassword">Nova senha</label>
-    <input id="newPassword" type="password" autocomplete="new-password"
-      required minlength="6"
+    <input id="newPassword" type="password"
+      autocomplete="new-password" required minlength="6"
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <label for="confirmPassword">Confirme a nova senha</label>
-    <input id="confirmPassword" type="password" autocomplete="new-password"
-      required minlength="6"
+    <input id="confirmPassword" type="password"
+      autocomplete="new-password" required minlength="6"
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <p id="recoveryStatus" role="status"></p>
@@ -183,7 +196,6 @@ $("#finishRecovery").addEventListener("click", async () => {
 
   $("#loginDialog").showModal();
 });
-
 
 // ============================================
 // PERSONALIZAÇÃO DO SITE
@@ -320,12 +332,12 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
   }
 });
 
-
 // ============================================
 // FORMULÁRIO PÚBLICO DE EMPRÉSTIMO
 // ============================================
 
 const loanDialog = document.createElement("dialog");
+
 loanDialog.id = "loanDialog";
 loanDialog.style.cssText = `
   width:min(480px,92%);
@@ -343,7 +355,6 @@ loanDialog.innerHTML = `
     <p class="eyebrow">BIBLIOTECA DO CAFCA</p>
     <h2>Solicitar empréstimo</h2>
     <p id="selectedBookTitle"></p>
-
     <input type="hidden" name="book_id" required>
 
     <label for="loanBorrowerName">Nome completo</label>
@@ -362,21 +373,22 @@ loanDialog.innerHTML = `
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <p class="fineprint">
-      O envio deste formulário registra uma solicitação. A aprovação será
-      realizada pela gestão do CAFCA. A retirada e a devolução serão
-      combinadas presencialmente.
+      O envio deste formulário registra uma solicitação.
+      A aprovação será realizada pela gestão do CAFCA.
+      A retirada e a devolução serão combinadas presencialmente.
     </p>
 
     <button type="submit" class="btn btn-primary" style="width:100%;">
       Enviar solicitação
     </button>
+
     <p id="publicLoanStatus" role="status" aria-live="polite"></p>
   </form>
 `;
 
 document.body.appendChild(loanDialog);
-$("#closeLoanDialog").onclick = () => loanDialog.close();
 
+$("#closeLoanDialog").onclick = () => loanDialog.close();
 
 // ============================================
 // CARDS PÚBLICOS
@@ -416,7 +428,9 @@ function cards(rows, kind) {
           ${esc(x.publisher || "")}
           ${x.publication_year ? " · " + esc(x.publication_year) : ""}
         </p>
+
         <p>${esc(x.status || "Disponibilidade a confirmar")}</p>
+
         <button type="button" class="btn btn-primary"
           data-request-loan="${esc(x.id)}">
           Solicitar empréstimo
@@ -426,7 +440,6 @@ function cards(rows, kind) {
   `).join("");
 }
 
-
 // ============================================
 // CARREGAMENTO DO SITE
 // ============================================
@@ -435,7 +448,7 @@ async function loadPublic() {
   await loadSiteSettings();
 
   const specs = [
-    ["events", "#events", "event", "event_date"],
+    ["events", "#events", "event", "display_order"],
     ["books", "#books", "book", "title"],
     ["documents", "#documents", "doc", "created_at"],
     ["news", "#news", "news", "created_at"]
@@ -448,14 +461,16 @@ async function loadPublic() {
       q = q.eq("published", true);
     }
 
-    // A agenda pública respeita primeiro a ordem definida pela gestão.
     if (table === "events") {
       q = q
         .order("display_order", { ascending: true })
-        .order("event_date", { ascending: true });
+        .order("event_date", {
+          ascending: true,
+          nullsFirst: false
+        });
     } else {
       q = q.order(order, {
-        ascending: false
+        ascending: table === "books"
       });
     }
 
@@ -464,7 +479,6 @@ async function loadPublic() {
     if (error) {
       $(target).innerHTML =
         '<p class="muted">Não foi possível carregar esta seção no momento.</p>';
-
       console.error("Erro ao carregar " + table + ":", error);
       continue;
     }
@@ -481,8 +495,7 @@ async function loadPublic() {
                 <b>${esc(x.title)}</b>
                 <p>${esc(x.description || "Documento do CAFCA")}</p>
               </div>
-              <a href="${esc(x.file_url || "#")}"
-                target="_blank" rel="noopener">
+              <a href="${esc(x.file_url || "#")}" target="_blank" rel="noopener">
                 Abrir documento ↗
               </a>
             </div>
@@ -496,7 +509,6 @@ async function loadPublic() {
   }
 }
 
-
 // ============================================
 // PESQUISA DA BIBLIOTECA
 // ============================================
@@ -505,13 +517,15 @@ $("#bookSearch").addEventListener("input", () => {
   const q = $("#bookSearch").value.toLowerCase();
 
   const filtered = (window.bookRows || []).filter(x =>
-    ((x.title || "") + " " + (x.author || "") + " " + (x.category || ""))
-      .toLowerCase().includes(q)
+    (
+      (x.title || "") + " " +
+      (x.author || "") + " " +
+      (x.category || "")
+    ).toLowerCase().includes(q)
   );
 
   $("#books").innerHTML = cards(filtered, "book");
 });
-
 
 // ============================================
 // ABRIR SOLICITAÇÃO DE EMPRÉSTIMO
@@ -543,7 +557,6 @@ $("#books").addEventListener("click", e => {
 
   loanDialog.showModal();
 });
-
 
 // ============================================
 // ENVIAR SOLICITAÇÃO AO SUPABASE
@@ -591,7 +604,6 @@ $("#publicLoanForm").addEventListener("submit", async e => {
     button.disabled = false;
   }
 });
-
 
 // ============================================
 // FORMULÁRIOS PÚBLICOS E NOTIFICAÇÕES
@@ -694,7 +706,6 @@ async function publicForm(id, table, required, statusId) {
 publicForm("#requestForm", "student_requests", "message", "#requestStatus");
 publicForm("#occurrenceForm", "occurrences", "description", "#occurrenceStatus");
 
-
 // ============================================
 // RECUPERAÇÃO DE SENHA POR E-MAIL
 // ============================================
@@ -716,7 +727,6 @@ $("#forgotPassword").onclick = async () => {
     ? "Não foi possível enviar agora. Aguarde o limite de envio e tente novamente."
     : "Se o e-mail estiver cadastrado, você receberá instruções para redefinir a senha.";
 };
-
 
 // ============================================
 // LOGIN ADMINISTRATIVO
@@ -760,7 +770,6 @@ $("#loginForm").onsubmit = async e => {
   await fillSettingsForm();
 };
 
-
 // ============================================
 // SAIR DA ÁREA ADMINISTRATIVA
 // ============================================
@@ -771,15 +780,12 @@ $("#logout").onclick = async () => {
   $("#admin").classList.add("hidden");
 };
 
-
 // ============================================
 // EXCLUIR REGISTROS
 // ============================================
 
 async function removeRow(table, id) {
-  if (!confirm("Tem certeza de que deseja excluir este registro?")) {
-    return;
-  }
+  if (!confirm("Tem certeza de que deseja excluir este registro?")) return;
 
   const { error } = await db.from(table).delete().eq("id", id);
 
@@ -792,7 +798,6 @@ async function removeRow(table, id) {
   }
 }
 
-
 // ============================================
 // EDITAR REGISTROS
 // ============================================
@@ -804,7 +809,7 @@ async function editRow(table, row) {
       ["description", "Descrição"],
       ["event_date", "Data e horário (formato ISO, ou deixe vazio)"],
       ["location", "Local"],
-      ["display_order", "Ordem de exibição (número inteiro)"]
+      ["display_order", "Ordem de exibição (0 = primeiro)"]
     ],
 
     books: [
@@ -866,12 +871,15 @@ async function editRow(table, row) {
     changes.event_date = null;
   }
 
-  // Validação da posição manual da atividade.
   if (table === "events" && changes.display_order !== undefined) {
     const order = Number(changes.display_order);
 
-    if (!Number.isInteger(order) || order < 1) {
-      alert("Informe uma posição inteira maior que zero.");
+    if (
+      changes.display_order === "" ||
+      !Number.isInteger(order) ||
+      order < 0
+    ) {
+      alert("Informe uma ordem válida, usando número inteiro igual ou maior que zero.");
       return;
     }
 
@@ -909,7 +917,6 @@ async function editRow(table, row) {
   await loadPublic();
 }
 
-
 // ============================================
 // LISTAS ADMINISTRATIVAS
 // ============================================
@@ -920,7 +927,8 @@ function manage(target, rows, table, titleField, bodyField) {
   $(target).innerHTML = rows?.length
     ? rows.map(x => {
         const isPublicMessage = [
-          "student_requests", "occurrences"
+          "student_requests",
+          "occurrences"
         ].includes(table);
 
         const contactEmail = x.email || x.contact || "";
@@ -934,25 +942,20 @@ function manage(target, rows, table, titleField, bodyField) {
           </div>
         ` : "";
 
-        const eventOrder = table === "events"
-          ? `<p><b>Ordem na agenda:</b> ${esc(x.display_order ?? 1)}</p>`
-          : "";
-
         return `
           <article class="manage-item">
             <strong>${esc(x[titleField] || "Registro")}</strong>
-            ${eventOrder}
+            ${table === "events" ? `
+              <p><b>Ordem na agenda:</b> ${Number(x.display_order ?? 0)}</p>
+            ` : ""}
             ${extraDetails}
             <p style="white-space:pre-wrap">${esc(x[bodyField] || "")}</p>
             <small>${esc(date(x.created_at))}</small>
 
             <div class="manage-actions">
               ${editable ? `
-                <button type="button" data-edit="${esc(x.id)}">
-                  Editar
-                </button>
+                <button type="button" data-edit="${esc(x.id)}">Editar</button>
               ` : ""}
-
               <button type="button" class="danger"
                 data-delete="${esc(x.id)}" data-table="${table}">
                 Excluir
@@ -977,24 +980,15 @@ function manage(target, rows, table, titleField, bodyField) {
   });
 }
 
-
 // ============================================
 // BUSCAR DADOS
 // ============================================
 
-async function fetchTable(table, order = "created_at") {
-  let query = db.from(table).select("*");
-
-  // No painel administrativo, também listar atividades pela ordem manual.
-  if (table === "events") {
-    query = query
-      .order("display_order", { ascending: true })
-      .order("event_date", { ascending: true });
-  } else {
-    query = query.order(order, { ascending: false });
-  }
-
-  const { data, error } = await query;
+async function fetchTable(table, order = "created_at", ascending = false) {
+  const { data, error } = await db
+    .from(table)
+    .select("*")
+    .order(order, { ascending });
 
   if (error) {
     console.error("Erro ao buscar " + table + ":", error);
@@ -1003,7 +997,6 @@ async function fetchTable(table, order = "created_at") {
 
   return data || [];
 }
-
 
 // ============================================
 // GERENCIAR EMPRÉSTIMOS
@@ -1030,10 +1023,10 @@ async function renderLoans() {
 
     if (loan.status === "Solicitado") {
       actions = `
-        <button type="button" data-loan-action="aprovar" data-loan-id="${esc(loan.id)}">
-          Aprovar solicitação
-        </button>
-        <button type="button" class="danger" data-loan-action="recusar" data-loan-id="${esc(loan.id)}">
+        <button type="button" data-loan-action="aprovar"
+          data-loan-id="${esc(loan.id)}">Aprovar solicitação</button>
+        <button type="button" class="danger"
+          data-loan-action="recusar" data-loan-id="${esc(loan.id)}">
           Recusar
         </button>
       `;
@@ -1041,20 +1034,17 @@ async function renderLoans() {
 
     if (loan.status === "Aprovado") {
       actions = `
-        <button type="button" data-loan-action="retirada" data-loan-id="${esc(loan.id)}">
-          Registrar retirada
-        </button>
+        <button type="button" data-loan-action="retirada"
+          data-loan-id="${esc(loan.id)}">Registrar retirada</button>
       `;
     }
 
     if (loan.status === "Emprestado") {
       actions = `
-        <button type="button" data-loan-action="renovacao" data-loan-id="${esc(loan.id)}">
-          Renovar empréstimo
-        </button>
-        <button type="button" data-loan-action="devolucao" data-loan-id="${esc(loan.id)}">
-          Registrar devolução
-        </button>
+        <button type="button" data-loan-action="renovacao"
+          data-loan-id="${esc(loan.id)}">Renovar empréstimo</button>
+        <button type="button" data-loan-action="devolucao"
+          data-loan-id="${esc(loan.id)}">Registrar devolução</button>
       `;
     }
 
@@ -1091,14 +1081,12 @@ async function renderLoans() {
         ` : ""}
 
         ${loan.returned_at ? `<p><b>Devolvido em:</b> ${esc(date(loan.returned_at))}</p>` : ""}
-
         <small>Solicitação recebida: ${esc(date(loan.created_at))}</small>
         <div class="manage-actions">${actions}</div>
       </article>
     `;
   }).join("");
 }
-
 
 // ============================================
 // AÇÕES ADMINISTRATIVAS DOS EMPRÉSTIMOS
@@ -1245,7 +1233,7 @@ $("#manageLoans").addEventListener("click", async e => {
 
       if (bookError) {
         console.error("Erro ao atualizar disponibilidade:", bookError);
-        alert("O empréstimo foi registrado, mas não foi possível atualizar a disponibilidade do livro: " + bookError.message);
+        alert("O empréstimo foi registrado, mas não foi possível atualizar a disponibilidade: " + bookError.message);
       }
     }
 
@@ -1257,7 +1245,7 @@ $("#manageLoans").addEventListener("click", async e => {
 
       if (bookError) {
         console.error("Erro ao atualizar disponibilidade:", bookError);
-        alert("A devolução foi registrada, mas não foi possível atualizar a disponibilidade do livro: " + bookError.message);
+        alert("A devolução foi registrada, mas não foi possível atualizar a disponibilidade: " + bookError.message);
       }
     }
 
@@ -1305,7 +1293,6 @@ $("#manageLoans").addEventListener("click", async e => {
     if (action === "recusar") {
       alert("Solicitação recusada.");
     }
-
   } catch (error) {
     console.error("Erro ao atualizar empréstimo:", error);
     alert("Não foi possível atualizar o empréstimo: " + (error.message || "Erro desconhecido."));
@@ -1313,14 +1300,13 @@ $("#manageLoans").addEventListener("click", async e => {
   }
 });
 
-
 // ============================================
 // CARREGAR PAINEL ADMINISTRATIVO
 // ============================================
 
 async function loadAdmin() {
   const [ev, bo, nw, dc, req, occ] = await Promise.all([
-    fetchTable("events", "event_date"),
+    fetchTable("events", "display_order", true),
     fetchTable("books", "title"),
     fetchTable("news"),
     fetchTable("documents"),
@@ -1337,7 +1323,6 @@ async function loadAdmin() {
 
   await renderLoans();
 }
-
 
 // ============================================
 // CADASTRAR EVENTOS, LIVROS E NOTÍCIAS
@@ -1374,11 +1359,10 @@ async function insertForm(id, table, transform = {}) {
     }
 
     if (table === "events") {
-      // Validação e gravação da posição manual.
-      const order = Number(f.display_order);
+      const order = f.display_order === "" ? 0 : Number(f.display_order);
 
-      if (!Number.isInteger(order) || order < 1) {
-        alert("Informe uma ordem de exibição válida, começando por 1.");
+      if (!Number.isInteger(order) || order < 0) {
+        alert("Informe uma ordem válida, usando um número inteiro igual ou maior que zero.");
         return;
       }
 
@@ -1415,11 +1399,9 @@ async function insertForm(id, table, transform = {}) {
       await loadPublic();
       await loadAdmin();
 
-      alert(
-        table === "books"
-          ? "Exemplar cadastrado com sucesso!"
-          : "Conteúdo salvo e publicado."
-      );
+      alert(table === "books"
+        ? "Exemplar cadastrado com sucesso!"
+        : "Conteúdo salvo e publicado.");
     } catch (error) {
       console.error("Erro inesperado no cadastro:", error);
       alert("Ocorreu um erro inesperado: " + (error.message || "Tente novamente."));
@@ -1432,7 +1414,6 @@ async function insertForm(id, table, transform = {}) {
 insertForm("#eventForm", "events");
 insertForm("#bookForm", "books");
 insertForm("#newsForm", "news");
-
 
 // ============================================
 // PUBLICAR DOCUMENTOS
@@ -1483,9 +1464,9 @@ $("#documentForm").onsubmit = async e => {
   form.reset();
   await loadPublic();
   await loadAdmin();
+
   alert("Documento publicado.");
 };
-
 
 // ============================================
 // INICIALIZAÇÃO
