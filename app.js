@@ -76,12 +76,48 @@ async function sendLoanNotification(loanId, event) {
       );
     }
 
-    console.info("Notificação enviada:", event);
+    console.info("Notificação de empréstimo enviada:", event);
 
     return true;
 
   } catch (error) {
-    console.error("Falha ao enviar notificação:", error);
+    console.error("Falha ao enviar notificação de empréstimo:", error);
+
+    return false;
+  }
+}
+
+
+// ============================================
+// NOTIFICAÇÕES DOS FORMULÁRIOS PÚBLICOS
+// ============================================
+
+async function sendPublicFormNotification(type, payload) {
+  try {
+    const { data, error } = await db.functions.invoke(
+      "enviar-email-cafca",
+      {
+        body: {
+          type,
+          data: payload
+        }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success) {
+      throw new Error(
+        data?.error || "O envio da notificação não foi confirmado."
+      );
+    }
+
+    console.info("Notificação de formulário enviada:", type);
+
+    return true;
+
+  } catch (error) {
+    console.error("Falha ao notificar o CAFCA sobre formulário:", error);
 
     return false;
   }
@@ -699,37 +735,129 @@ $("#publicLoanForm").addEventListener("submit", async e => {
 
 
 // ============================================
-// FORMULÁRIOS PÚBLICOS
+// FORMULÁRIOS PÚBLICOS E NOTIFICAÇÕES
 // ============================================
 
 async function publicForm(id, table, required, statusId) {
-  $(id).addEventListener("submit", async e => {
+  const formElement = $(id);
+
+  if (!formElement) {
+    console.warn("Formulário não encontrado:", id);
+    return;
+  }
+
+  formElement.addEventListener("submit", async e => {
     e.preventDefault();
 
     const form = e.currentTarget;
-    const payload = Object.fromEntries(new FormData(form));
-
-    if (!payload[required]?.trim()) return;
-
+    const status = $(statusId);
     const button = form.querySelector('button[type="submit"]');
+
+    const formData = new FormData(form);
+
+    // Monta somente os campos que existem nas tabelas.
+    // Isso evita tentar salvar campos auxiliares, como o checkbox de consentimento.
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      phone: String(formData.get("phone") || "").trim(),
+      category: String(formData.get("category") || "").trim()
+    };
+
+    const isOccurrence = table === "occurrences";
+
+    if (isOccurrence) {
+      payload.location = String(
+        formData.get("location") || ""
+      ).trim();
+
+      payload.description = String(
+        formData.get("description") || ""
+      ).trim();
+    } else {
+      payload.message = String(
+        formData.get("message") || ""
+      ).trim();
+    }
+
+    const message = isOccurrence
+      ? payload.description
+      : payload.message;
+
+    if (!message || message.length < 10) {
+      status.textContent =
+        "Escreva uma mensagem com pelo menos 10 caracteres.";
+      return;
+    }
+
+    if (message.length > 15000) {
+      status.textContent =
+        "A mensagem ultrapassa o limite permitido.";
+      return;
+    }
+
+    if (!isOccurrence && !payload.email) {
+      status.textContent =
+        "Informe seu e-mail para enviar a mensagem.";
+      return;
+    }
+
+    if (
+      payload.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)
+    ) {
+      status.textContent =
+        "Informe um endereço de e-mail válido.";
+      return;
+    }
+
+    if (isOccurrence && !payload.email && !payload.phone) {
+      status.textContent =
+        "Informe um e-mail ou telefone para que o CAFCA possa entrar em contato, se necessário.";
+      return;
+    }
 
     if (button) button.disabled = true;
 
-    const { error } = await db
-      .from(table)
-      .insert(payload);
+    status.textContent = "Enviando sua mensagem...";
 
-    $(statusId).textContent = error
-      ? "Não foi possível enviar agora. Tente novamente mais tarde."
-      : "Recebemos sua mensagem. Obrigado por entrar em contato com o CAFCA.";
+    try {
+      // Primeiro registra a mensagem no banco de dados.
+      const { error: insertError } = await db
+        .from(table)
+        .insert(payload);
 
-    if (error) {
-      console.error("Erro no formulário público:", error);
-    } else {
+      if (insertError) throw insertError;
+
+      // Depois envia a notificação para o e-mail institucional do CAFCA.
+      const notificationType = isOccurrence
+        ? "new_occurrence"
+        : "new_request";
+
+      const emailSent = await sendPublicFormNotification(
+        notificationType,
+        payload
+      );
+
       form.reset();
-    }
 
-    if (button) button.disabled = false;
+      if (emailSent) {
+        status.textContent =
+          "Sua mensagem foi recebida e registrada. A equipe do CAFCA também foi notificada por e-mail. Obrigado por entrar em contato!";
+      } else {
+        status.textContent =
+          "Sua mensagem foi registrada no portal, mas não foi possível confirmar o envio da notificação por e-mail à equipe do CAFCA.";
+      }
+
+    } catch (error) {
+      console.error("Erro ao registrar formulário público:", error);
+
+      status.textContent =
+        "Não foi possível registrar sua mensagem. Confira os campos e tente novamente.";
+
+    } finally {
+      if (button) button.disabled = false;
+    }
   });
 }
 
@@ -982,34 +1110,67 @@ function manage(target, rows, table, titleField, bodyField) {
   const editable = ["events", "books", "news"].includes(table);
 
   $(target).innerHTML = rows?.length
-    ? rows.map(x => `
-        <article class="manage-item">
+    ? rows.map(x => {
+        const isPublicMessage = [
+          "student_requests",
+          "occurrences"
+        ].includes(table);
 
-          <strong>${esc(x[titleField] || "Registro")}</strong>
+        const contactEmail = x.email || x.contact || "";
 
-          <p>${esc(x[bodyField] || "")}</p>
+        const extraDetails = isPublicMessage ? `
+          <div class="admin-message-details">
 
-          <small>${esc(date(x.created_at))}</small>
-
-          <div class="manage-actions">
-
-            ${editable ? `
-              <button type="button"
-                data-edit="${esc(x.id)}">
-                Editar
-              </button>
+            ${x.name ? `
+              <p><b>Nome:</b> ${esc(x.name)}</p>
             ` : ""}
 
-            <button type="button"
-              class="danger"
-              data-delete="${esc(x.id)}"
-              data-table="${table}">
-              Excluir
-            </button>
+            ${contactEmail ? `
+              <p><b>E-mail:</b> ${esc(contactEmail)}</p>
+            ` : ""}
+
+            ${x.phone ? `
+              <p><b>Telefone:</b> ${esc(x.phone)}</p>
+            ` : ""}
+
+            ${x.location ? `
+              <p><b>Local:</b> ${esc(x.location)}</p>
+            ` : ""}
 
           </div>
-        </article>
-      `).join("")
+        ` : "";
+
+        return `
+          <article class="manage-item">
+
+            <strong>${esc(x[titleField] || "Registro")}</strong>
+
+            ${extraDetails}
+
+            <p style="white-space:pre-wrap">${esc(x[bodyField] || "")}</p>
+
+            <small>${esc(date(x.created_at))}</small>
+
+            <div class="manage-actions">
+
+              ${editable ? `
+                <button type="button"
+                  data-edit="${esc(x.id)}">
+                  Editar
+                </button>
+              ` : ""}
+
+              <button type="button"
+                class="danger"
+                data-delete="${esc(x.id)}"
+                data-table="${table}">
+                Excluir
+              </button>
+
+            </div>
+          </article>
+        `;
+      }).join("")
     : '<p class="muted">Nenhum registro.</p>';
 
   $(target).querySelectorAll("[data-delete]").forEach(button => {
