@@ -942,22 +942,71 @@ function manage(target, rows, table, titleField, bodyField) {
           </div>
         ` : "";
 
+        const eventOrderControl = table === "events" ? `
+          <div style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            flex-wrap:wrap;
+            margin:14px 0;
+            padding:12px;
+            background:#f1f5f2;
+            border-radius:10px;
+          ">
+            <label style="font-weight:600;">
+              Ordem na agenda:
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value="${Number(x.display_order ?? 0)}"
+                data-order-input="${esc(x.id)}"
+                style="
+                  width:85px;
+                  padding:9px;
+                  margin-left:6px;
+                  border:1px solid #bbb;
+                  border-radius:6px;
+                "
+              >
+            </label>
+
+            <button
+              type="button"
+              data-save-order="${esc(x.id)}"
+            >
+              Salvar ordem
+            </button>
+          </div>
+        ` : "";
+
         return `
           <article class="manage-item">
             <strong>${esc(x[titleField] || "Registro")}</strong>
-            ${table === "events" ? `
-              <p><b>Ordem na agenda:</b> ${Number(x.display_order ?? 0)}</p>
-            ` : ""}
+
+            ${eventOrderControl}
+
             ${extraDetails}
-            <p style="white-space:pre-wrap">${esc(x[bodyField] || "")}</p>
+
+            <p style="white-space:pre-wrap">
+              ${esc(x[bodyField] || "")}
+            </p>
+
             <small>${esc(date(x.created_at))}</small>
 
             <div class="manage-actions">
               ${editable ? `
-                <button type="button" data-edit="${esc(x.id)}">Editar</button>
+                <button type="button" data-edit="${esc(x.id)}">
+                  Editar
+                </button>
               ` : ""}
-              <button type="button" class="danger"
-                data-delete="${esc(x.id)}" data-table="${table}">
+
+              <button
+                type="button"
+                class="danger"
+                data-delete="${esc(x.id)}"
+                data-table="${table}"
+              >
                 Excluir
               </button>
             </div>
@@ -966,16 +1015,64 @@ function manage(target, rows, table, titleField, bodyField) {
       }).join("")
     : '<p class="muted">Nenhum registro.</p>';
 
+  // Excluir registros
   $(target).querySelectorAll("[data-delete]").forEach(button => {
     button.onclick = () => {
       removeRow(button.dataset.table, button.dataset.delete);
     };
   });
 
+  // Editar registros
   $(target).querySelectorAll("[data-edit]").forEach(button => {
     button.onclick = () => {
       const row = rows.find(x => String(x.id) === button.dataset.edit);
       if (row) editRow(table, row);
+    };
+  });
+
+  // Salvar diretamente a ordem da atividade
+  $(target).querySelectorAll("[data-save-order]").forEach(button => {
+    button.onclick = async () => {
+      const id = button.dataset.saveOrder;
+
+      const input = $(target).querySelector(
+        `[data-order-input="${CSS.escape(id)}"]`
+      );
+
+      const value = input?.value.trim();
+
+      if (
+        value === "" ||
+        !Number.isInteger(Number(value)) ||
+        Number(value) < 0
+      ) {
+        alert("Informe um número inteiro igual ou maior que zero.");
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Salvando...";
+
+      try {
+        const { error } = await db
+          .from("events")
+          .update({ display_order: Number(value) })
+          .eq("id", id);
+
+        if (error) throw error;
+
+        alert("Ordem da atividade atualizada com sucesso!");
+
+        await loadAdmin();
+        await loadPublic();
+
+      } catch (error) {
+        console.error("Erro ao atualizar ordem:", error);
+        alert("Não foi possível salvar a ordem: " + error.message);
+
+        button.disabled = false;
+        button.textContent = "Salvar ordem";
+      }
     };
   });
 }
