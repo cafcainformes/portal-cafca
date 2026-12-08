@@ -24,6 +24,15 @@ const dateOnly = v => v
   ? new Date(v + "T12:00:00").toLocaleDateString("pt-BR")
   : "Não informada";
 
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+  const parsed = new Date(value + "T12:00:00");
+
+  return !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === value;
+}
+
 let currentUser = null;
 let siteSettings = {};
 window.bookRows = [];
@@ -1062,12 +1071,22 @@ async function renderLoans() {
     if (loan.status === "Emprestado") {
       actions = `
         <button type="button"
+          data-loan-action="renovacao"
+          data-loan-id="${esc(loan.id)}">
+          Renovar empréstimo
+        </button>
+
+        <button type="button"
           data-loan-action="devolucao"
           data-loan-id="${esc(loan.id)}">
           Registrar devolução
         </button>
       `;
     }
+
+    const history = Array.isArray(loan.renewal_history)
+      ? loan.renewal_history
+      : [];
 
     return `
       <article class="manage-item">
@@ -1088,6 +1107,27 @@ async function renderLoans() {
 
         ${loan.due_date ? `
           <p><b>Devolução prevista:</b> ${esc(dateOnly(loan.due_date))}</p>
+        ` : ""}
+
+        <p>
+          <b>Renovações realizadas:</b>
+          ${Number(loan.renewal_count || 0)}
+        </p>
+
+        ${history.length ? `
+          <details>
+            <summary>Histórico de renovações</summary>
+
+            ${history.map((item, index) => `
+              <p>
+                <b>Renovação ${index + 1}</b><br>
+                Prazo anterior: ${esc(dateOnly(item.previous_due_date))}<br>
+                Novo prazo: ${esc(dateOnly(item.new_due_date))}<br>
+                Realizada em: ${esc(date(item.renewed_at))}<br>
+                Responsável: ${esc(item.renewed_by || "Gestão do CAFCA")}
+              </p>
+            `).join("")}
+          </details>
         ` : ""}
 
         ${loan.returned_at ? `
@@ -1139,24 +1179,93 @@ $("#manageLoans").addEventListener("click", async e => {
 
     if (!dueDate) return;
 
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
-      alert("Use o formato AAAA-MM-DD.");
+    if (!isValidDate(dueDate)) {
+      alert("Informe uma data válida no formato AAAA-MM-DD.");
       return;
     }
 
-    const parsedDueDate = new Date(dueDate + "T12:00:00");
+    const today = new Date().toISOString().slice(0, 10);
 
-    if (
-      Number.isNaN(parsedDueDate.getTime()) ||
-      parsedDueDate.toISOString().slice(0, 10) !== dueDate
-    ) {
-      alert("Informe uma data válida.");
+    if (dueDate <= today) {
+      alert("A data prevista deve ser posterior à data de hoje.");
       return;
     }
 
     changes.status = "Emprestado";
-    changes.loan_date = new Date().toISOString().slice(0, 10);
+    changes.loan_date = today;
     changes.due_date = dueDate;
+  }
+
+  if (action === "renovacao") {
+    const { data: currentLoan, error: fetchError } = await db
+      .from("book_loans")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (fetchError) {
+      alert("Não foi possível consultar o empréstimo: " + fetchError.message);
+      return;
+    }
+
+    if (currentLoan.status !== "Emprestado") {
+      alert("Somente empréstimos em andamento podem ser renovados.");
+      return;
+    }
+
+    const oldDueDate = currentLoan.due_date;
+
+    if (!oldDueDate) {
+      alert("Este empréstimo não possui uma data de devolução registrada.");
+      return;
+    }
+
+    const newDueDate = prompt(
+      "Data atual de devolução: " + dateOnly(oldDueDate) +
+      "\n\nInforme a nova data de devolução (AAAA-MM-DD):"
+    );
+
+    if (!newDueDate) return;
+
+    if (!isValidDate(newDueDate)) {
+      alert("Informe uma data válida no formato AAAA-MM-DD.");
+      return;
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    if (newDueDate <= today) {
+      alert("A nova data precisa ser posterior à data de hoje.");
+      return;
+    }
+
+    if (newDueDate <= oldDueDate) {
+      alert("A nova data precisa ser posterior ao prazo atual.");
+      return;
+    }
+
+    const history = Array.isArray(currentLoan.renewal_history)
+      ? currentLoan.renewal_history
+      : [];
+
+    const renewalRecord = {
+      previous_due_date: oldDueDate,
+      new_due_date: newDueDate,
+      renewed_at: new Date().toISOString(),
+      renewed_by: currentUser?.email || "Gestão do CAFCA"
+    };
+
+    changes.due_date = newDueDate;
+    changes.renewal_count = Number(currentLoan.renewal_count || 0) + 1;
+    changes.renewal_history = [...history, renewalRecord];
+
+    if (!confirm(
+      "Confirmar renovação?\n\n" +
+      "Prazo anterior: " + dateOnly(oldDueDate) + "\n" +
+      "Novo prazo: " + dateOnly(newDueDate)
+    )) {
+      return;
+    }
   }
 
   if (action === "devolucao") {
@@ -1184,7 +1293,6 @@ $("#manageLoans").addEventListener("click", async e => {
 
     if (error) throw error;
 
-    // Atualiza a disponibilidade do livro na retirada e na devolução.
     if (action === "retirada" && loan.book_id) {
       const { error: bookError } = await db
         .from("books")
@@ -1219,6 +1327,14 @@ $("#manageLoans").addEventListener("click", async e => {
 
     await renderLoans();
     await loadPublic();
+
+    if (action === "renovacao") {
+      alert("Empréstimo renovado com sucesso! O histórico foi atualizado.");
+    }
+
+    if (action === "devolucao") {
+      alert("Devolução registrada com sucesso!");
+    }
 
   } catch (error) {
     console.error("Erro ao atualizar empréstimo:", error);
