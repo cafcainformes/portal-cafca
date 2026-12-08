@@ -1,0 +1,30 @@
+PORTAL CAFCA — GESTÃO LÉLIA GONZALEZ | VERSÃO 2
+
+O QUE ESTA VERSÃO ENTREGA
+- Site público responsivo: apresentação, agenda, acervo, documentos, notícias e formulários.
+- Login administrativo Supabase.
+- Painel para cadastrar e excluir eventos, livros e notícias.
+- Upload e listagem de documentos (Storage).
+- Visualização administrativa de mensagens e ocorrências.
+- Listagem administrativa de empréstimos já registrados no banco.
+- RLS: leitura pública de conteúdo publicado, submissões públicas de formulários e acesso administrativo a dados privados.
+
+ATENÇÃO: NÃO É POSSÍVEL GARANTIR A SEGURANÇA OU FUNCIONAMENTO NO PROJETO ANTES DE EXECUTAR E TESTAR A MIGRAÇÃO.
+1. No Supabase > SQL Editor, abra supabase-migration.sql, copie todo o conteúdo e execute.
+2. Verifique em Authentication > Users se o usuário administrador existe.
+3. Confirme em Table Editor > profiles que o role do usuário administrador está como admin. Não promova usuários desconhecidos.
+4. Teste o login, envio de mensagem, envio de ocorrência e upload de documento.
+5. Somente após validar, publique a pasta/ZIP na Vercel usando Vercel Drop. O projeto existente será atualizado se o nome portal-cafca for selecionado.
+6. Abra https://portal-cafca.vercel.app e teste em janela anônima e em dispositivo móvel.
+
+CREDENCIAIS
+- config.js contém Project URL e publishable key (chave pública própria para frontend).
+- Nunca coloque service_role, secret key ou senha do banco em arquivos públicos.
+- A publishable key já foi compartilhada nesta conversa. Por segurança, se você não pretendia compartilhá-la, gere outra no painel Supabase.
+
+LIMITAÇÕES QUE AINDA EXIGEM TRABALHO
+- O painel permite criar e excluir conteúdos principais, mas edição de registros ainda não está implementada.
+- O módulo de empréstimos é uma listagem administrativa; fluxos de reserva, aprovação, renovação, retirada e devolução ainda precisam de implementação específica.
+- Ocorrências têm acesso privado no banco, mas o procedimento de atendimento, retenção e proteção de dados precisa ser definido pelo CAFCA.
+- O portal não substitui serviço institucional de acolhimento ou emergência.
+- Recomenda-se revisar políticas RLS com responsável técnico antes de divulgar o canal de ocorrências amplamente.
