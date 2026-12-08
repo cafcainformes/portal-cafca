@@ -94,6 +94,52 @@ async function sendPublicFormNotification(type, payload) {
 }
 
 // ============================================
+// ENVIO DE IMAGENS PARA NOTÍCIAS E AGENDA
+// ============================================
+
+async function uploadContentImage(file) {
+  if (!file || !file.size) return null;
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    throw new Error("Use uma imagem JPG, PNG ou WEBP.");
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error("A imagem deve ter no máximo 5 MB.");
+  }
+
+  const extensions = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  };
+
+  const extension = extensions[file.type];
+  const path = `publicacoes/${crypto.randomUUID()}.${extension}`;
+
+  const { error } = await db.storage
+    .from("imagens-cafca")
+    .upload(path, file, {
+      cacheControl: "3600",
+      upsert: false
+    });
+
+  if (error) throw error;
+
+  const { data } = db.storage
+    .from("imagens-cafca")
+    .getPublicUrl(path);
+
+  return data.publicUrl;
+}
+
+// ============================================
 // MENU E NAVEGAÇÃO
 // ============================================
 
@@ -401,9 +447,25 @@ function cards(rows, kind) {
 
   return rows.map(x => `
     <article class="content-card">
+
       <span class="tag">
         ${esc(kind === "event" ? "Atividade" : x.category || "Acervo")}
       </span>
+
+      ${x.image_url ? `
+        <img
+          src="${esc(x.image_url)}"
+          alt="${esc(x.title)}"
+          loading="lazy"
+          style="
+            width:100%;
+            height:220px;
+            object-fit:cover;
+            border-radius:12px;
+            margin:12px 0;
+          "
+        >
+      ` : ""}
 
       <h3>${esc(x.title)}</h3>
 
@@ -980,11 +1042,62 @@ function manage(target, rows, table, titleField, bodyField) {
           </div>
         ` : "";
 
+        const imageControl = ["events", "news"].includes(table) ? `
+          <div style="
+            margin:14px 0;
+            padding:12px;
+            background:#f1f5f2;
+            border-radius:10px;
+          ">
+            <strong>Imagem da publicação</strong>
+
+            ${x.image_url ? `
+              <img
+                src="${esc(x.image_url)}"
+                alt="Imagem atual de ${esc(x[titleField])}"
+                loading="lazy"
+                style="
+                  display:block;
+                  width:100%;
+                  max-width:360px;
+                  max-height:200px;
+                  object-fit:cover;
+                  border-radius:10px;
+                  margin:10px 0;
+                "
+              >
+              <button
+                type="button"
+                class="danger"
+                data-remove-image="${esc(x.id)}"
+              >
+                Retirar imagem
+              </button>
+            ` : `
+              <p class="muted">Nenhuma imagem cadastrada.</p>
+            `}
+
+            <label style="display:block;margin-top:10px;">
+              ${x.image_url ? "Substituir imagem:" : "Adicionar imagem:"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                data-image-upload="${esc(x.id)}"
+                style="display:block;margin-top:8px;"
+              >
+            </label>
+
+            <small>JPG, PNG ou WEBP. Tamanho máximo: 5 MB.</small>
+          </div>
+        ` : "";
+
         return `
           <article class="manage-item">
             <strong>${esc(x[titleField] || "Registro")}</strong>
 
             ${eventOrderControl}
+
+            ${imageControl}
 
             ${extraDetails}
 
@@ -1072,6 +1185,69 @@ function manage(target, rows, table, titleField, bodyField) {
 
         button.disabled = false;
         button.textContent = "Salvar ordem";
+      }
+    };
+  });
+
+  // Adicionar ou substituir imagem
+  $(target).querySelectorAll("[data-image-upload]").forEach(input => {
+    input.addEventListener("change", async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+
+      const id = input.dataset.imageUpload;
+
+      input.disabled = true;
+
+      try {
+        const imageUrl = await uploadContentImage(file);
+
+        const { error } = await db
+          .from(table)
+          .update({ image_url: imageUrl })
+          .eq("id", id);
+
+        if (error) throw error;
+
+        alert("Imagem salva com sucesso!");
+
+        await loadAdmin();
+        await loadPublic();
+
+      } catch (error) {
+        console.error("Erro ao enviar imagem:", error);
+        alert("Não foi possível salvar a imagem: " + error.message);
+        input.disabled = false;
+      }
+    });
+  });
+
+  // Retirar imagem da publicação
+  $(target).querySelectorAll("[data-remove-image]").forEach(button => {
+    button.onclick = async () => {
+      const id = button.dataset.removeImage;
+
+      if (!confirm("Deseja retirar a imagem desta publicação?")) return;
+
+      button.disabled = true;
+
+      try {
+        const { error } = await db
+          .from(table)
+          .update({ image_url: null })
+          .eq("id", id);
+
+        if (error) throw error;
+
+        alert("Imagem retirada da publicação.");
+
+        await loadAdmin();
+        await loadPublic();
+
+      } catch (error) {
+        console.error("Erro ao retirar imagem:", error);
+        alert("Não foi possível retirar a imagem: " + error.message);
+        button.disabled = false;
       }
     };
   });
@@ -1430,7 +1606,11 @@ async function insertForm(id, table, transform = {}) {
     e.preventDefault();
 
     const form = e.currentTarget;
-    const f = Object.fromEntries(new FormData(form));
+    const formData = new FormData(form);
+    const f = Object.fromEntries(formData);
+
+    const imageFile = formData.get("image");
+    delete f.image;
 
     Object.assign(f, transform);
 
@@ -1483,6 +1663,15 @@ async function insertForm(id, table, transform = {}) {
     if (button) button.disabled = true;
 
     try {
+      // Envia a imagem antes de cadastrar o conteúdo
+      if (
+        ["events", "news"].includes(table) &&
+        imageFile &&
+        imageFile.size
+      ) {
+        f.image_url = await uploadContentImage(imageFile);
+      }
+
       const { error } = await db.from(table).insert(f);
 
       if (error) {
@@ -1501,7 +1690,7 @@ async function insertForm(id, table, transform = {}) {
         : "Conteúdo salvo e publicado.");
     } catch (error) {
       console.error("Erro inesperado no cadastro:", error);
-      alert("Ocorreu um erro inesperado: " + (error.message || "Tente novamente."));
+      alert("Ocorreu um erro: " + (error.message || "Tente novamente."));
     } finally {
       if (button) button.disabled = false;
     }
