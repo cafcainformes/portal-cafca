@@ -129,8 +129,6 @@
   </div>
 </section>
 
-<!-- FALAR COM O CAFCA -->
-
 <section class="section" id="participar">
   <div class="section-title">
     <div>
@@ -182,8 +180,6 @@
     <p id="requestStatus" class="status" aria-live="polite"></p>
   </form>
 </section>
-
-<!-- REGISTRO DE OCORRÊNCIA -->
 
 <section class="section occurrence" id="ocorrencia">
   <div class="occurrence-copy">
@@ -345,10 +341,16 @@
           </label>
         </div>
 
+        <label>Imagem da atividade
+          <input name="image" type="file"
+            accept="image/jpeg,image/png,image/webp">
+        </label>
+
         <p class="fineprint">
           Defina a posição em que a atividade aparecerá na agenda pública.
           Exemplo: 0 para primeira, 1 para segunda, 2 para terceira e assim por diante.
           Atividades com números menores aparecem primeiro.
+          A imagem é opcional e deve ter no máximo 5 MB.
         </p>
 
         <button type="submit" class="btn btn-primary">Salvar atividade</button>
@@ -395,6 +397,16 @@
         <label>Título<input name="title" required></label>
         <label>Categoria<input name="category"></label>
         <label>Texto<textarea name="content" rows="5" required></textarea></label>
+
+        <label>Imagem da notícia
+          <input name="image" type="file"
+            accept="image/jpeg,image/png,image/webp">
+        </label>
+
+        <p class="fineprint">
+          A imagem é opcional. Formatos aceitos: JPG, PNG e WEBP. Tamanho máximo: 5 MB.
+        </p>
+
         <button class="btn btn-primary">Publicar notícia</button>
       </form>
       <div>
