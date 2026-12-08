@@ -53,6 +53,42 @@ const settingFields = [
 
 
 // ============================================
+// NOTIFICAÇÕES DE EMPRÉSTIMOS POR E-MAIL
+// ============================================
+
+async function sendLoanNotification(loanId, event) {
+  try {
+    const { data, error } = await db.functions.invoke(
+      "enviar-email-cafca",
+      {
+        body: {
+          loanId,
+          event
+        }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success) {
+      throw new Error(
+        data?.error || "O envio não foi confirmado."
+      );
+    }
+
+    console.info("Notificação enviada:", event);
+
+    return true;
+
+  } catch (error) {
+    console.error("Falha ao enviar notificação:", error);
+
+    return false;
+  }
+}
+
+
+// ============================================
 // MENU E NAVEGAÇÃO
 // ============================================
 
@@ -1325,15 +1361,59 @@ $("#manageLoans").addEventListener("click", async e => {
       }
     }
 
+    // Enviar o e-mail somente depois de salvar a alteração.
+    const notificationEvents = {
+      aprovar: "approved",
+      retirada: "pickup",
+      renovacao: "renewed",
+      devolucao: "returned"
+    };
+
+    const notificationEvent = notificationEvents[action];
+
+    let emailSent = null;
+
+    if (notificationEvent) {
+      emailSent = await sendLoanNotification(id, notificationEvent);
+    }
+
     await renderLoans();
     await loadPublic();
 
+    if (action === "aprovar") {
+      alert(
+        emailSent
+          ? "Solicitação aprovada! O e-mail de confirmação foi enviado ao estudante."
+          : "Solicitação aprovada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase."
+      );
+    }
+
+    if (action === "retirada") {
+      alert(
+        emailSent
+          ? "Retirada registrada! O e-mail com o prazo de devolução foi enviado ao estudante."
+          : "Retirada registrada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase."
+      );
+    }
+
     if (action === "renovacao") {
-      alert("Empréstimo renovado com sucesso! O histórico foi atualizado.");
+      alert(
+        emailSent
+          ? "Empréstimo renovado! O histórico foi atualizado e o e-mail com o novo prazo foi enviado."
+          : "Empréstimo renovado e histórico atualizado, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase."
+      );
     }
 
     if (action === "devolucao") {
-      alert("Devolução registrada com sucesso!");
+      alert(
+        emailSent
+          ? "Devolução registrada! O e-mail de confirmação foi enviado ao estudante."
+          : "Devolução registrada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase."
+      );
+    }
+
+    if (action === "recusar") {
+      alert("Solicitação recusada.");
     }
 
   } catch (error) {
