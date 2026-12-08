@@ -1,7 +1,62 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 const db=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s); 
+// Recuperação e redefinição de senha
+const recoveryDialog = document.createElement("dialog");
+recoveryDialog.id = "recoveryDialog";
+recoveryDialog.style.cssText = "width:min(420px,90%);border:0;border-radius:14px;padding:28px;box-shadow:0 15px 50px #0004;";
+recoveryDialog.innerHTML = `
+  <h2>Crie uma nova senha</h2>
+  <p>Digite sua nova senha e confirme abaixo.</p>
+  <form id="recoveryForm">
+    <label for="newPassword">Nova senha</label>
+    <input id="newPassword" type="password" autocomplete="new-password" required minlength="6" style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+    <label for="confirmPassword">Confirme a nova senha</label>
+    <input id="confirmPassword" type="password" autocomplete="new-password" required minlength="6" style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+    <p id="recoveryStatus" role="status"></p>
+    <button type="submit">Salvar nova senha</button>
+    <button type="button" id="finishRecovery" style="margin-left:8px;">Voltar ao login</button>
+  </form>
+`;
+document.body.appendChild(recoveryDialog);
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY" && session) {
+    recoveryDialog.showModal();
+  }
+});
+
+$("#recoveryForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const password = $("#newPassword").value;
+  const confirmation = $("#confirmPassword").value;
+  const status = $("#recoveryStatus");
+
+  if (password !== confirmation) {
+    status.textContent = "As senhas não coincidem.";
+    return;
+  }
+
+  status.textContent = "Salvando nova senha...";
+  const { error } = await db.auth.updateUser({ password });
+
+  if (error) {
+    status.textContent = "Não foi possível alterar a senha: " + error.message;
+    return;
+  }
+
+  status.textContent = "Senha alterada com sucesso! Clique em Voltar ao login.";
+  $("#recoveryForm button[type=submit]").disabled = true;
+});
+
+$("#finishRecovery").addEventListener("click", async () => {
+  await db.auth.signOut();
+  recoveryDialog.close();
+  $("#loginStatus").textContent = "Sua senha foi atualizada. Entre com a nova senha.";
+  $("#loginDialog").showModal();
+});
+
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=v=>v?new Date(v).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Data a confirmar";
 let currentUser=null;
