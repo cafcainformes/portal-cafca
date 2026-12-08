@@ -6,15 +6,27 @@ const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = s => document.querySelector(s);
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
 }[c]));
 
 const date = v => v
-  ? new Date(v).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+  ? new Date(v).toLocaleString("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short"
+    })
   : "Data a confirmar";
+
+const dateOnly = v => v
+  ? new Date(v + "T12:00:00").toLocaleDateString("pt-BR")
+  : "Não informada";
 
 let currentUser = null;
 let siteSettings = {};
+window.bookRows = [];
 
 const settingFields = [
   "hero_eyebrow",
@@ -30,22 +42,40 @@ const settingFields = [
   "footer_description"
 ];
 
-// MENU E NAVEGAÇÃO
-$("#menuToggle").onclick = () => $("#mainNav").classList.toggle("open");
-$("#openLogin").onclick = () => $("#loginDialog").showModal();
-$("#closeLogin").onclick = () => $("#loginDialog").close();
 
-document.querySelectorAll(".admin-tabs button").forEach(b => {
-  b.onclick = () => {
+// ============================================
+// MENU E NAVEGAÇÃO
+// ============================================
+
+$("#menuToggle").onclick = () => {
+  $("#mainNav").classList.toggle("open");
+};
+
+$("#openLogin").onclick = () => {
+  $("#loginDialog").showModal();
+};
+
+$("#closeLogin").onclick = () => {
+  $("#loginDialog").close();
+};
+
+document.querySelectorAll(".admin-tabs button").forEach(button => {
+  button.onclick = () => {
     document.querySelectorAll(".admin-tabs button,.admin-tab")
-      .forEach(x => x.classList.remove("active"));
-    b.classList.add("active");
-    $("#" + b.dataset.tab).classList.add("active");
+      .forEach(element => element.classList.remove("active"));
+
+    button.classList.add("active");
+    $("#" + button.dataset.tab).classList.add("active");
   };
 });
 
+
+// ============================================
 // RECUPERAÇÃO E REDEFINIÇÃO DE SENHA
+// ============================================
+
 const recoveryDialog = document.createElement("dialog");
+
 recoveryDialog.id = "recoveryDialog";
 recoveryDialog.style.cssText =
   "width:min(420px,90%);border:0;border-radius:14px;padding:28px;box-shadow:0 15px 50px #0004;";
@@ -53,17 +83,30 @@ recoveryDialog.style.cssText =
 recoveryDialog.innerHTML = `
   <h2>Crie uma nova senha</h2>
   <p>Digite sua nova senha e confirme abaixo.</p>
+
   <form id="recoveryForm">
     <label for="newPassword">Nova senha</label>
-    <input id="newPassword" type="password" autocomplete="new-password"
-      required minlength="6"
+
+    <input id="newPassword"
+      type="password"
+      autocomplete="new-password"
+      required
+      minlength="6"
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
     <label for="confirmPassword">Confirme a nova senha</label>
-    <input id="confirmPassword" type="password" autocomplete="new-password"
-      required minlength="6"
+
+    <input id="confirmPassword"
+      type="password"
+      autocomplete="new-password"
+      required
+      minlength="6"
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
     <p id="recoveryStatus" role="status"></p>
+
     <button type="submit">Salvar nova senha</button>
+
     <button type="button" id="finishRecovery" style="margin-left:8px;">
       Voltar ao login
     </button>
@@ -95,7 +138,8 @@ $("#recoveryForm").addEventListener("submit", async e => {
   const { error } = await db.auth.updateUser({ password });
 
   if (error) {
-    status.textContent = "Não foi possível alterar a senha: " + error.message;
+    status.textContent =
+      "Não foi possível alterar a senha: " + error.message;
     return;
   }
 
@@ -107,20 +151,32 @@ $("#recoveryForm").addEventListener("submit", async e => {
 
 $("#finishRecovery").addEventListener("click", async () => {
   await db.auth.signOut();
+
   recoveryDialog.close();
+
   $("#loginStatus").textContent =
     "Sua senha foi atualizada. Entre com a nova senha.";
+
   $("#loginDialog").showModal();
 });
 
+
+// ============================================
 // PERSONALIZAÇÃO DO SITE
+// ============================================
+
 function applySiteSettings(settings = {}) {
   siteSettings = settings;
 
   for (const key of settingFields) {
-    const element = document.querySelector(`[data-setting="${key}"]`);
+    const element =
+      document.querySelector(`[data-setting="${key}"]`);
 
-    if (element && settings[key] !== undefined && settings[key] !== null) {
+    if (
+      element &&
+      settings[key] !== undefined &&
+      settings[key] !== null
+    ) {
       element.textContent = settings[key];
     }
   }
@@ -128,7 +184,8 @@ function applySiteSettings(settings = {}) {
   const hero = $(".hero");
 
   if (hero && settings.hero_image_url) {
-    const safeUrl = settings.hero_image_url.replace(/["\\\n\r]/g, "");
+    const safeUrl =
+      settings.hero_image_url.replace(/["\\\n\r]/g, "");
 
     hero.style.backgroundImage =
       `linear-gradient(90deg, rgba(20,35,30,.88), rgba(20,35,30,.35)), url("${safeUrl}")`;
@@ -151,6 +208,7 @@ async function loadSiteSettings() {
   }
 
   const settings = data?.content || {};
+
   applySiteSettings(settings);
 
   return settings;
@@ -158,6 +216,7 @@ async function loadSiteSettings() {
 
 async function fillSettingsForm() {
   const form = $("#siteSettingsForm");
+
   if (!form) return;
 
   const settings = await loadSiteSettings();
@@ -197,7 +256,9 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
         throw new Error("A imagem deve ter no máximo 5 MB.");
       }
 
-      const extension = imageFile.name.split(".").pop().toLowerCase();
+      const extension =
+        imageFile.name.split(".").pop().toLowerCase();
+
       const allowed = ["jpg", "jpeg", "png", "webp"];
 
       if (!allowed.includes(extension)) {
@@ -234,6 +295,7 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
 
     siteSettings = settings;
     applySiteSettings(settings);
+
     form.elements.hero_image.value = "";
 
     status.textContent =
@@ -251,7 +313,106 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
   }
 });
 
+
+// ============================================
+// FORMULÁRIO PÚBLICO DE EMPRÉSTIMO
+// ============================================
+
+const loanDialog = document.createElement("dialog");
+
+loanDialog.id = "loanDialog";
+
+loanDialog.style.cssText = `
+  width:min(480px,92%);
+  max-height:90vh;
+  overflow-y:auto;
+  border:0;
+  border-radius:16px;
+  padding:28px;
+  box-shadow:0 15px 50px #0004;
+`;
+
+loanDialog.innerHTML = `
+  <form id="publicLoanForm">
+
+    <button type="button"
+      id="closeLoanDialog"
+      style="float:right;">
+      Fechar ×
+    </button>
+
+    <p class="eyebrow">BIBLIOTECA DO CAFCA</p>
+
+    <h2>Solicitar empréstimo</h2>
+
+    <p id="selectedBookTitle"></p>
+
+    <input type="hidden" name="book_id" required>
+
+    <label for="loanBorrowerName">Nome completo</label>
+
+    <input
+      id="loanBorrowerName"
+      name="borrower_name"
+      type="text"
+      autocomplete="name"
+      minlength="2"
+      maxlength="150"
+      required
+      style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <label for="loanBorrowerEmail">E-mail institucional</label>
+
+    <input
+      id="loanBorrowerEmail"
+      name="borrower_email"
+      type="email"
+      autocomplete="email"
+      maxlength="254"
+      required
+      style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <label for="loanBorrowerRegistration">Número de matrícula</label>
+
+    <input
+      id="loanBorrowerRegistration"
+      name="borrower_registration"
+      type="text"
+      minlength="3"
+      maxlength="40"
+      required
+      style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <p class="fineprint">
+      O envio deste formulário registra uma solicitação.
+      A aprovação será realizada pela gestão do CAFCA.
+      A retirada e a devolução serão combinadas presencialmente.
+    </p>
+
+    <button type="submit"
+      class="btn btn-primary"
+      style="width:100%;">
+      Enviar solicitação
+    </button>
+
+    <p id="publicLoanStatus"
+      role="status"
+      aria-live="polite"></p>
+
+  </form>
+`;
+
+document.body.appendChild(loanDialog);
+
+$("#closeLoanDialog").onclick = () => {
+  loanDialog.close();
+};
+
+
+// ============================================
 // CARDS PÚBLICOS
+// ============================================
+
 function cards(rows, kind) {
   if (!rows?.length) {
     return '<p class="muted">Nenhum conteúdo publicado nesta seção.</p>';
@@ -259,8 +420,13 @@ function cards(rows, kind) {
 
   return rows.map(x => `
     <article class="content-card">
-      <span class="tag">${esc(kind === "event" ? "Atividade" : x.category || "Acervo")}</span>
+
+      <span class="tag">
+        ${esc(kind === "event" ? "Atividade" : x.category || "Acervo")}
+      </span>
+
       <h3>${esc(x.title)}</h3>
+
       <p>${esc(
         kind === "book"
           ? x.author || "Autoria não informada"
@@ -270,18 +436,42 @@ function cards(rows, kind) {
       )}</p>
 
       ${kind === "event" ? `
-        <p>${esc(date(x.event_date))} · ${esc(x.location || "Local a confirmar")}</p>
+        <p>
+          ${esc(date(x.event_date))}
+          ·
+          ${esc(x.location || "Local a confirmar")}
+        </p>
       ` : ""}
 
       ${kind === "book" ? `
-        <p>${esc(x.publisher || "")} ${x.publication_year ? "· " + esc(x.publication_year) : ""}</p>
-        <p>${esc(x.status || "Disponibilidade a confirmar")}</p>
+        <p>
+          ${esc(x.publisher || "")}
+          ${x.publication_year
+            ? " · " + esc(x.publication_year)
+            : ""}
+        </p>
+
+        <p>
+          ${esc(x.status || "Disponibilidade a confirmar")}
+        </p>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-request-loan="${esc(x.id)}">
+          Solicitar empréstimo
+        </button>
       ` : ""}
+
     </article>
   `).join("");
 }
 
+
+// ============================================
 // CARREGAMENTO DO SITE
+// ============================================
+
 async function loadPublic() {
   await loadSiteSettings();
 
@@ -299,7 +489,9 @@ async function loadPublic() {
       q = q.eq("published", true);
     }
 
-    q = q.order(order, { ascending: table === "events" });
+    q = q.order(order, {
+      ascending: table === "events"
+    });
 
     const { data, error } = await q;
 
@@ -311,23 +503,30 @@ async function loadPublic() {
       continue;
     }
 
-    if (kind === "event" || kind === "book" || kind === "news") {
+    if (
+      kind === "event" ||
+      kind === "book" ||
+      kind === "news"
+    ) {
       $(target).innerHTML = cards(data, kind);
     }
 
     if (kind === "doc") {
       $(target).innerHTML = data?.length
         ? data.map(x => `
-          <div class="document-row">
-            <div>
-              <b>${esc(x.title)}</b>
-              <p>${esc(x.description || "Documento do CAFCA")}</p>
+            <div class="document-row">
+              <div>
+                <b>${esc(x.title)}</b>
+                <p>${esc(x.description || "Documento do CAFCA")}</p>
+              </div>
+
+              <a href="${esc(x.file_url || "#")}"
+                target="_blank"
+                rel="noopener">
+                Abrir documento ↗
+              </a>
             </div>
-            <a href="${esc(x.file_url || "#")}" target="_blank" rel="noopener">
-              Abrir documento ↗
-            </a>
-          </div>
-        `).join("")
+          `).join("")
         : '<p class="muted">Nenhum documento publicado.</p>';
     }
 
@@ -337,21 +536,127 @@ async function loadPublic() {
   }
 }
 
+
+// ============================================
 // PESQUISA DA BIBLIOTECA
+// ============================================
+
 $("#bookSearch").addEventListener("input", () => {
   const q = $("#bookSearch").value.toLowerCase();
 
-  $("#books").innerHTML = cards(
-    (window.bookRows || []).filter(x =>
-      (x.title + " " + (x.author || "") + " " + (x.category || ""))
-        .toLowerCase()
-        .includes(q)
-    ),
-    "book"
+  const filtered = (window.bookRows || []).filter(x =>
+    (
+      (x.title || "") + " " +
+      (x.author || "") + " " +
+      (x.category || "")
+    ).toLowerCase().includes(q)
   );
+
+  $("#books").innerHTML = cards(filtered, "book");
 });
 
+
+// ============================================
+// ABRIR SOLICITAÇÃO DE EMPRÉSTIMO
+// ============================================
+
+$("#books").addEventListener("click", e => {
+  const button = e.target.closest("[data-request-loan]");
+
+  if (!button) return;
+
+  const book = (window.bookRows || []).find(
+    x => String(x.id) === button.dataset.requestLoan
+  );
+
+  if (!book) {
+    alert("Não foi possível localizar este livro.");
+    return;
+  }
+
+  const form = $("#publicLoanForm");
+
+  form.reset();
+
+  form.elements.book_id.value = book.id;
+
+  $("#selectedBookTitle").textContent =
+    "Livro escolhido: " + book.title;
+
+  $("#publicLoanStatus").textContent = "";
+
+  const submit = form.querySelector('button[type="submit"]');
+
+  submit.disabled = false;
+  submit.textContent = "Enviar solicitação";
+
+  loanDialog.showModal();
+});
+
+
+// ============================================
+// ENVIAR SOLICITAÇÃO AO SUPABASE
+// ============================================
+
+$("#publicLoanForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const form = e.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const status = $("#publicLoanStatus");
+
+  const payload = Object.fromEntries(new FormData(form));
+
+  payload.borrower_name = payload.borrower_name.trim();
+  payload.borrower_email = payload.borrower_email.trim();
+  payload.borrower_registration =
+    payload.borrower_registration.trim();
+
+  payload.status = "Solicitado";
+
+  if (
+    !payload.book_id ||
+    payload.borrower_name.length < 2 ||
+    payload.borrower_email.length < 5 ||
+    payload.borrower_registration.length < 3
+  ) {
+    status.textContent =
+      "Confira os dados preenchidos antes de enviar.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Enviando solicitação...";
+
+  try {
+    const { error } = await db
+      .from("book_loans")
+      .insert(payload);
+
+    if (error) throw error;
+
+    status.textContent =
+      "Solicitação recebida! A gestão do CAFCA fará a avaliação e combinará a retirada.";
+
+    form.reset();
+
+    button.textContent = "Solicitação enviada";
+
+  } catch (error) {
+    console.error("Erro ao solicitar empréstimo:", error);
+
+    status.textContent =
+      "Não foi possível enviar a solicitação. Tente novamente mais tarde.";
+
+    button.disabled = false;
+  }
+});
+
+
+// ============================================
 // FORMULÁRIOS PÚBLICOS
+// ============================================
+
 async function publicForm(id, table, required, statusId) {
   $(id).addEventListener("submit", async e => {
     e.preventDefault();
@@ -361,7 +666,13 @@ async function publicForm(id, table, required, statusId) {
 
     if (!payload[required]?.trim()) return;
 
-    const { error } = await db.from(table).insert(payload);
+    const button = form.querySelector('button[type="submit"]');
+
+    if (button) button.disabled = true;
+
+    const { error } = await db
+      .from(table)
+      .insert(payload);
 
     $(statusId).textContent = error
       ? "Não foi possível enviar agora. Tente novamente mais tarde."
@@ -372,15 +683,33 @@ async function publicForm(id, table, required, statusId) {
     } else {
       form.reset();
     }
+
+    if (button) button.disabled = false;
   });
 }
 
-publicForm("#requestForm", "student_requests", "message", "#requestStatus");
-publicForm("#occurrenceForm", "occurrences", "description", "#occurrenceStatus");
+publicForm(
+  "#requestForm",
+  "student_requests",
+  "message",
+  "#requestStatus"
+);
 
+publicForm(
+  "#occurrenceForm",
+  "occurrences",
+  "description",
+  "#occurrenceStatus"
+);
+
+
+// ============================================
 // RECUPERAÇÃO DE SENHA POR E-MAIL
+// ============================================
+
 $("#forgotPassword").onclick = async () => {
-  const email = $("#loginForm").elements.email.value.trim();
+  const email =
+    $("#loginForm").elements.email.value.trim();
 
   if (!email) {
     $("#loginStatus").textContent =
@@ -397,7 +726,11 @@ $("#forgotPassword").onclick = async () => {
     : "Se o e-mail estiver cadastrado, você receberá instruções para redefinir a senha.";
 };
 
+
+// ============================================
 // LOGIN ADMINISTRATIVO
+// ============================================
+
 $("#loginForm").onsubmit = async e => {
   e.preventDefault();
 
@@ -414,17 +747,18 @@ $("#loginForm").onsubmit = async e => {
     return;
   }
 
-  const { data: p, error: pe } = await db
+  const { data: profile, error: profileError } = await db
     .from("profiles")
     .select("role,full_name")
     .eq("id", data.user.id)
     .single();
 
-  if (pe || p?.role !== "admin") {
+  if (profileError || profile?.role !== "admin") {
     await db.auth.signOut();
 
     $("#loginStatus").textContent =
       "Esta conta não possui acesso administrativo.";
+
     return;
   }
 
@@ -438,30 +772,50 @@ $("#loginForm").onsubmit = async e => {
   await fillSettingsForm();
 };
 
+
+// ============================================
 // SAIR DA ÁREA ADMINISTRATIVA
+// ============================================
+
 $("#logout").onclick = async () => {
   await db.auth.signOut();
 
   currentUser = null;
+
   $("#admin").classList.add("hidden");
 };
 
-// EXCLUIR REGISTROS
-async function removeRow(table, id) {
-  if (!confirm("Tem certeza de que deseja excluir este registro?")) return;
 
-  const { error } = await db.from(table).delete().eq("id", id);
+// ============================================
+// EXCLUIR REGISTROS
+// ============================================
+
+async function removeRow(table, id) {
+  if (!confirm("Tem certeza de que deseja excluir este registro?")) {
+    return;
+  }
+
+  const { error } = await db
+    .from(table)
+    .delete()
+    .eq("id", id);
 
   if (error) {
     console.error("Erro ao excluir:", error);
+
     alert("Não foi possível excluir: " + error.message);
+
   } else {
     await loadAdmin();
     await loadPublic();
   }
 }
 
+
+// ============================================
 // EDITAR REGISTROS
+// ============================================
+
 async function editRow(table, row) {
   const fields = {
     events: [
@@ -470,6 +824,7 @@ async function editRow(table, row) {
       ["event_date", "Data e horário (formato ISO, ou deixe vazio)"],
       ["location", "Local"]
     ],
+
     books: [
       ["title", "Título"],
       ["author", "Autor"],
@@ -478,6 +833,7 @@ async function editRow(table, row) {
       ["category", "Categoria"],
       ["status", "Disponibilidade"]
     ],
+
     news: [
       ["title", "Título"],
       ["content", "Conteúdo"]
@@ -487,7 +843,9 @@ async function editRow(table, row) {
   const selectedFields = fields[table];
 
   if (!selectedFields) {
-    alert("A edição ainda não está disponível para este tipo de registro.");
+    alert(
+      "A edição ainda não está disponível para este tipo de registro."
+    );
     return;
   }
 
@@ -497,7 +855,8 @@ async function editRow(table, row) {
     const current = row[key] ?? "";
 
     const value = prompt(
-      "Editar " + label + ":\n\nPara manter o valor atual, não altere o texto.",
+      "Editar " + label +
+      ":\n\nPara manter o valor atual, não altere o texto.",
       current
     );
 
@@ -517,7 +876,9 @@ async function editRow(table, row) {
     const parsedDate = new Date(changes.event_date);
 
     if (Number.isNaN(parsedDate.getTime())) {
-      alert("A data informada não é válida. Nenhuma alteração foi salva.");
+      alert(
+        "A data informada não é válida. Nenhuma alteração foi salva."
+      );
       return;
     }
 
@@ -528,7 +889,10 @@ async function editRow(table, row) {
     changes.event_date = null;
   }
 
-  if (table === "books" && changes.publication_year !== undefined) {
+  if (
+    table === "books" &&
+    changes.publication_year !== undefined
+  ) {
     if (changes.publication_year === "") {
       changes.publication_year = null;
     } else {
@@ -551,7 +915,10 @@ async function editRow(table, row) {
   if (error) {
     console.error("Erro ao editar registro:", error);
 
-    alert("Não foi possível salvar as alterações: " + error.message);
+    alert(
+      "Não foi possível salvar as alterações: " + error.message
+    );
+
     return;
   }
 
@@ -561,46 +928,70 @@ async function editRow(table, row) {
   await loadPublic();
 }
 
+
+// ============================================
 // LISTAS ADMINISTRATIVAS
+// ============================================
+
 function manage(target, rows, table, titleField, bodyField) {
   const editable = ["events", "books", "news"].includes(table);
 
   $(target).innerHTML = rows?.length
     ? rows.map(x => `
-      <article class="manage-item">
-        <strong>${esc(x[titleField] || "Registro")}</strong>
-        <p>${esc(x[bodyField] || "")}</p>
-        <small>${esc(date(x.created_at))}</small>
+        <article class="manage-item">
 
-        <div class="manage-actions">
-          ${editable ? `
-            <button type="button" data-edit="${esc(x.id)}">Editar</button>
-          ` : ""}
+          <strong>${esc(x[titleField] || "Registro")}</strong>
 
-          <button type="button" class="danger"
-            data-delete="${esc(x.id)}"
-            data-table="${table}">
-            Excluir
-          </button>
-        </div>
-      </article>
-    `).join("")
+          <p>${esc(x[bodyField] || "")}</p>
+
+          <small>${esc(date(x.created_at))}</small>
+
+          <div class="manage-actions">
+
+            ${editable ? `
+              <button type="button"
+                data-edit="${esc(x.id)}">
+                Editar
+              </button>
+            ` : ""}
+
+            <button type="button"
+              class="danger"
+              data-delete="${esc(x.id)}"
+              data-table="${table}">
+              Excluir
+            </button>
+
+          </div>
+        </article>
+      `).join("")
     : '<p class="muted">Nenhum registro.</p>';
 
-  $(target).querySelectorAll("[data-delete]").forEach(b => {
-    b.onclick = () => removeRow(b.dataset.table, b.dataset.delete);
+  $(target).querySelectorAll("[data-delete]").forEach(button => {
+    button.onclick = () => {
+      removeRow(
+        button.dataset.table,
+        button.dataset.delete
+      );
+    };
   });
 
-  $(target).querySelectorAll("[data-edit]").forEach(b => {
-    b.onclick = () => {
-      const row = rows.find(x => String(x.id) === b.dataset.edit);
+  $(target).querySelectorAll("[data-edit]").forEach(button => {
+    button.onclick = () => {
+      const row = rows.find(
+        x => String(x.id) === button.dataset.edit
+      );
 
       if (row) editRow(table, row);
     };
   });
 }
 
+
+// ============================================
 // BUSCAR DADOS
+// ============================================
+
 async function fetchTable(table, order = "created_at") {
   const { data, error } = await db
     .from(table)
@@ -615,16 +1006,245 @@ async function fetchTable(table, order = "created_at") {
   return data || [];
 }
 
+
+// ============================================
+// GERENCIAR EMPRÉSTIMOS
+// ============================================
+
+async function renderLoans() {
+  const target = $("#manageLoans");
+
+  const [loans, books] = await Promise.all([
+    fetchTable("book_loans"),
+    fetchTable("books", "title")
+  ]);
+
+  if (!loans.length) {
+    target.innerHTML =
+      '<p class="muted">Nenhuma solicitação ou empréstimo registrado.</p>';
+    return;
+  }
+
+  target.innerHTML = loans.map(loan => {
+    const book = books.find(
+      b => String(b.id) === String(loan.book_id)
+    );
+
+    let actions = "";
+
+    if (loan.status === "Solicitado") {
+      actions = `
+        <button type="button"
+          data-loan-action="aprovar"
+          data-loan-id="${esc(loan.id)}">
+          Aprovar solicitação
+        </button>
+
+        <button type="button"
+          class="danger"
+          data-loan-action="recusar"
+          data-loan-id="${esc(loan.id)}">
+          Recusar
+        </button>
+      `;
+    }
+
+    if (loan.status === "Aprovado") {
+      actions = `
+        <button type="button"
+          data-loan-action="retirada"
+          data-loan-id="${esc(loan.id)}">
+          Registrar retirada
+        </button>
+      `;
+    }
+
+    if (loan.status === "Emprestado") {
+      actions = `
+        <button type="button"
+          data-loan-action="devolucao"
+          data-loan-id="${esc(loan.id)}">
+          Registrar devolução
+        </button>
+      `;
+    }
+
+    return `
+      <article class="manage-item">
+
+        <strong>${esc(book?.title || "Livro não localizado")}</strong>
+
+        <p><b>Estudante:</b> ${esc(loan.borrower_name)}</p>
+
+        <p><b>E-mail:</b> ${esc(loan.borrower_email)}</p>
+
+        <p><b>Matrícula:</b> ${esc(loan.borrower_registration)}</p>
+
+        <p><b>Situação:</b> ${esc(loan.status)}</p>
+
+        ${loan.loan_date ? `
+          <p><b>Retirada:</b> ${esc(dateOnly(loan.loan_date))}</p>
+        ` : ""}
+
+        ${loan.due_date ? `
+          <p><b>Devolução prevista:</b> ${esc(dateOnly(loan.due_date))}</p>
+        ` : ""}
+
+        ${loan.returned_at ? `
+          <p><b>Devolvido em:</b> ${esc(date(loan.returned_at))}</p>
+        ` : ""}
+
+        <small>Solicitação recebida: ${esc(date(loan.created_at))}</small>
+
+        <div class="manage-actions">
+          ${actions}
+        </div>
+
+      </article>
+    `;
+  }).join("");
+}
+
+
+// ============================================
+// AÇÕES ADMINISTRATIVAS DOS EMPRÉSTIMOS
+// ============================================
+
+$("#manageLoans").addEventListener("click", async e => {
+  const button = e.target.closest("[data-loan-action]");
+
+  if (!button) return;
+
+  const id = button.dataset.loanId;
+  const action = button.dataset.loanAction;
+
+  const changes = {};
+
+  if (action === "aprovar") {
+    if (!confirm("Deseja aprovar esta solicitação?")) return;
+
+    changes.status = "Aprovado";
+  }
+
+  if (action === "recusar") {
+    if (!confirm("Deseja recusar esta solicitação?")) return;
+
+    changes.status = "Recusado";
+  }
+
+  if (action === "retirada") {
+    const dueDate = prompt(
+      "Informe a data prevista para devolução (AAAA-MM-DD):"
+    );
+
+    if (!dueDate) return;
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+      alert("Use o formato AAAA-MM-DD.");
+      return;
+    }
+
+    const parsedDueDate = new Date(dueDate + "T12:00:00");
+
+    if (
+      Number.isNaN(parsedDueDate.getTime()) ||
+      parsedDueDate.toISOString().slice(0, 10) !== dueDate
+    ) {
+      alert("Informe uma data válida.");
+      return;
+    }
+
+    changes.status = "Emprestado";
+    changes.loan_date = new Date().toISOString().slice(0, 10);
+    changes.due_date = dueDate;
+  }
+
+  if (action === "devolucao") {
+    if (!confirm("Confirmar a devolução deste livro?")) return;
+
+    changes.status = "Devolvido";
+    changes.returned_at = new Date().toISOString();
+  }
+
+  button.disabled = true;
+
+  try {
+    const { data: loan, error: loanError } = await db
+      .from("book_loans")
+      .select("book_id")
+      .eq("id", id)
+      .single();
+
+    if (loanError) throw loanError;
+
+    const { error } = await db
+      .from("book_loans")
+      .update(changes)
+      .eq("id", id);
+
+    if (error) throw error;
+
+    // Atualiza a disponibilidade do livro na retirada e na devolução.
+    if (action === "retirada" && loan.book_id) {
+      const { error: bookError } = await db
+        .from("books")
+        .update({ status: "Emprestado" })
+        .eq("id", loan.book_id);
+
+      if (bookError) {
+        console.error("Erro ao atualizar disponibilidade:", bookError);
+
+        alert(
+          "O empréstimo foi registrado, mas não foi possível atualizar a disponibilidade do livro: " +
+          bookError.message
+        );
+      }
+    }
+
+    if (action === "devolucao" && loan.book_id) {
+      const { error: bookError } = await db
+        .from("books")
+        .update({ status: "Disponível" })
+        .eq("id", loan.book_id);
+
+      if (bookError) {
+        console.error("Erro ao atualizar disponibilidade:", bookError);
+
+        alert(
+          "A devolução foi registrada, mas não foi possível atualizar a disponibilidade do livro: " +
+          bookError.message
+        );
+      }
+    }
+
+    await renderLoans();
+    await loadPublic();
+
+  } catch (error) {
+    console.error("Erro ao atualizar empréstimo:", error);
+
+    alert(
+      "Não foi possível atualizar o empréstimo: " +
+      (error.message || "Erro desconhecido.")
+    );
+
+    button.disabled = false;
+  }
+});
+
+
+// ============================================
 // CARREGAR PAINEL ADMINISTRATIVO
+// ============================================
+
 async function loadAdmin() {
-  const [ev, bo, nw, dc, req, occ, loans] = await Promise.all([
+  const [ev, bo, nw, dc, req, occ] = await Promise.all([
     fetchTable("events", "event_date"),
     fetchTable("books", "title"),
     fetchTable("news"),
     fetchTable("documents"),
     fetchTable("student_requests"),
-    fetchTable("occurrences"),
-    fetchTable("book_loans")
+    fetchTable("occurrences")
   ]);
 
   manage("#manageEvents", ev, "events", "title", "description");
@@ -633,10 +1253,15 @@ async function loadAdmin() {
   manage("#manageDocs", dc, "documents", "title", "description");
   manage("#manageRequests", req, "student_requests", "category", "message");
   manage("#manageOccurrences", occ, "occurrences", "category", "description");
-  manage("#manageLoans", loans, "book_loans", "status", "borrower_name");
+
+  await renderLoans();
 }
 
+
+// ============================================
 // CADASTRAR EVENTOS, LIVROS E NOTÍCIAS
+// ============================================
+
 async function insertForm(id, table, transform = {}) {
   $(id).onsubmit = async e => {
     e.preventDefault();
@@ -646,15 +1271,12 @@ async function insertForm(id, table, transform = {}) {
 
     Object.assign(f, transform);
 
-    // EVENTOS E NOTÍCIAS POSSUEM A COLUNA published.
-    // A TABELA BOOKS NÃO RECEBE ESSE CAMPO.
     if (table === "books") {
       delete f.published;
     } else {
       f.published = true;
     }
 
-    // TRATAR ANO DE PUBLICAÇÃO DOS LIVROS.
     if (table === "books" && "publication_year" in f) {
       if (f.publication_year === "") {
         f.publication_year = null;
@@ -670,7 +1292,6 @@ async function insertForm(id, table, transform = {}) {
       }
     }
 
-    // TRATAR DATA DOS EVENTOS.
     if (table === "events") {
       if (!f.event_date) {
         f.event_date = null;
@@ -691,7 +1312,9 @@ async function insertForm(id, table, transform = {}) {
     if (button) button.disabled = true;
 
     try {
-      const { error } = await db.from(table).insert(f);
+      const { error } = await db
+        .from(table)
+        .insert(f);
 
       if (error) {
         console.error("Erro ao cadastrar em " + table + ":", error);
@@ -733,7 +1356,11 @@ insertForm("#eventForm", "events");
 insertForm("#bookForm", "books");
 insertForm("#newsForm", "news");
 
+
+// ============================================
 // PUBLICAR DOCUMENTOS
+// ============================================
+
 $("#documentForm").onsubmit = async e => {
   e.preventDefault();
 
@@ -790,5 +1417,9 @@ $("#documentForm").onsubmit = async e => {
   alert("Documento publicado.");
 };
 
+
+// ============================================
 // INICIALIZAÇÃO
+// ============================================
+
 loadPublic();
