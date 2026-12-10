@@ -1,218 +1,610 @@
-C CAFCA GESTÃO LÉLIA GONZALEZ · 2026/2027 ☰
-Quem somos Agenda Biblioteca Documentos Produção estudantil Informações UFMG Memória do CAFCA Espaço dos calouros Notícias Participar Registrar ocorrência Área administrativa
-CENTRO ACADÊMICO DE FILOSOFIA · UFMG
 
-Um centro acadêmico plural, diverso e democrático, construído para e com estudantes.
-Um espaço de encontro, acolhimento, formação, cultura e organização estudantil. A Filosofia também acontece na vida, nas relações e na construção coletiva.
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#263d36">
+<meta name="description" content="Portal do Centro Acadêmico de Filosofia da UFMG — Gestão Lélia Gonzalez.">
+<title>CAFCA — Gestão Lélia Gonzalez</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
 
-Acompanhe a agenda Conheça o CAFCA
-NOSSO CENTRO ACADÊMICO
+<header class="topbar">
+  <a class="brand" href="#inicio">
+    <span class="brandmark">C</span>
+    <span>
+      <b>CAFCA</b>
+      <small>GESTÃO LÉLIA GONZALEZ · 2026/2027</small>
+    </span>
+  </a>
 
-Política, cuidado e construção coletiva.
-O CAFCA é a entidade de representação das e dos estudantes de Filosofia da UFMG. Queremos fortalecer a participação estudantil, defender a universidade pública e fazer do Centro Acadêmico um espaço vivo, aberto e acolhedor.
+  <button id="menuToggle" class="menu" aria-label="Abrir menu">☰</button>
 
-Este portal reúne informações, atividades, documentos, acervo e canais de diálogo com a gestão.
+  <nav id="mainNav">
+    <a href="#quem-somos">Quem somos</a>
+    <a href="#agenda">Agenda</a>
+    <a href="#biblioteca">Biblioteca</a>
+    <a href="#documentos">Documentos</a>
+    <a href="#producao">Produção estudantil</a>
+    <a href="#ufmg">Informações UFMG</a>
+    <a href="#memoria">Memória do CAFCA</a>
+    <a href="#calouros">Espaço dos calouros</a>
+    <a href="#noticias">Notícias</a>
+    <a href="#participar">Participar</a>
+    <a class="nav-alert" href="#ocorrencia">Registrar ocorrência</a>
+    <button id="openLogin" class="nav-admin">Área administrativa</button>
+  </nav>
+</header>
 
-FIQUE POR DENTRO
+<main>
 
-Agenda
-Encontros, atividades e mobilizações.
+<section class="hero" id="inicio">
+  <div class="hero-copy">
+    <p class="eyebrow" data-setting="hero_eyebrow">
+      CENTRO ACADÊMICO DE FILOSOFIA · UFMG
+    </p>
 
-Carregando agenda…
+    <h1 data-setting="hero_title">
+      Um centro acadêmico plural, diverso e democrático, construído para e com estudantes.
+    </h1>
 
-LEITURA E PARTILHA
+    <p data-setting="hero_description">
+      Um espaço de encontro, acolhimento, formação, cultura e organização estudantil. A Filosofia também acontece na vida, nas relações e na construção coletiva.
+    </p>
 
-Biblioteca do CAFCA
-Buscar por título ou autoria
-Carregando acervo…
+    <div class="hero-actions">
+      <a class="btn btn-light" href="#agenda" data-setting="hero_button_agenda">
+        Acompanhe a agenda
+      </a>
+      <a class="btn btn-ghost" href="#quem-somos" data-setting="hero_button_about">
+        Conheça o CAFCA
+      </a>
+    </div>
+  </div>
+</section>
 
-TRANSPARÊNCIA
+<section class="intro section" id="quem-somos">
+  <div>
+    <p class="eyebrow" data-setting="intro_eyebrow">NOSSO CENTRO ACADÊMICO</p>
+    <h2 data-setting="intro_title">Política, cuidado e construção coletiva.</h2>
+  </div>
 
-Documentos
-Atas, comunicados, editais e materiais públicos.
+  <div>
+    <p data-setting="intro_text1">
+      O CAFCA é a entidade de representação das e dos estudantes de Filosofia da UFMG. Queremos fortalecer a participação estudantil, defender a universidade pública e fazer do Centro Acadêmico um espaço vivo, aberto e acolhedor.
+    </p>
 
-Carregando documentos…
+    <p data-setting="intro_text2">
+      Este portal reúne informações, atividades, documentos, acervo e canais de diálogo com a gestão.
+    </p>
+  </div>
+</section>
 
-INFORMES DO CAFCA
+<section class="section" id="agenda">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">FIQUE POR DENTRO</p>
+      <h2>Agenda</h2>
+    </div>
+    <p>Encontros, atividades e mobilizações.</p>
+  </div>
+  <div id="events" class="card-grid">
+    <p class="muted">Carregando agenda…</p>
+  </div>
+</section>
 
-Notícias e comunicados
-Carregando notícias…
+<section class="section sand" id="biblioteca">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">LEITURA E PARTILHA</p>
+      <h2>Biblioteca do CAFCA</h2>
+    </div>
+    <input id="bookSearch" class="search" placeholder="Buscar por título ou autoria">
+  </div>
+  <div id="books" class="card-grid">
+    <p class="muted">Carregando acervo…</p>
+  </div>
+</section>
 
-Carregando notícias e divulgações…
+<section class="section" id="documentos">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">TRANSPARÊNCIA</p>
+      <h2>Documentos</h2>
+    </div>
+    <p>Atas, comunicados, editais e materiais públicos.</p>
+  </div>
+  <div id="documents" class="document-list">
+    <p class="muted">Carregando documentos…</p>
+  </div>
+</section>
 
-PESQUISA, ESCRITA E PARTILHA
+<section class="section sand" id="noticias">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">INFORMES DO CAFCA</p>
+      <h2>Notícias e comunicados</h2>
+    </div>
+  </div>
+  <div id="news" class="card-grid">
+    <p class="muted">Carregando notícias…</p>
+  </div>
+  <div id="portalNews" class="card-grid">
+    <p class="muted">Carregando notícias e divulgações…</p>
+  </div>
+</section>
 
-Produção estudantil
-Um espaço para compartilhar trabalhos, pesquisas, ensaios, resenhas e reflexões filosóficas produzidas por estudantes da graduação.
+<section class="section" id="producao">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">PESQUISA, ESCRITA E PARTILHA</p>
+      <h2>Produção estudantil</h2>
+    </div>
+    <p>Um espaço para compartilhar trabalhos, pesquisas, ensaios, resenhas e reflexões filosóficas produzidas por estudantes da graduação.</p>
+  </div>
 
-Carregando produções estudantis…
+  <div id="portalProducao" class="card-grid">
+    <p class="muted">Carregando produções estudantis…</p>
+  </div>
 
-Envie sua produção
-As contribuições serão avaliadas pela gestão do CAFCA antes de serem publicadas no portal. O envio não significa publicação automática.
+  <form id="studentWorkForm" class="form-card">
+    <h3>Envie sua produção</h3>
+    <p class="fineprint">As contribuições serão avaliadas pela gestão do CAFCA antes de serem publicadas no portal. O envio não significa publicação automática.</p>
+    <div class="form-grid">
+      <label>Seu nome
+        <input name="author_name" maxlength="150" required>
+      </label>
+      <label>E-mail
+        <input name="author_email" type="email" maxlength="254" required>
+      </label>
+      <label>Curso / vínculo
+        <input name="course" maxlength="150" placeholder="Ex.: Filosofia — graduação">
+      </label>
+      <label>Tipo de produção
+        <select name="work_type" required>
+          <option value="Trabalho acadêmico">Trabalho acadêmico</option>
+          <option value="Pesquisa">Pesquisa</option>
+          <option value="Ensaio">Ensaio</option>
+          <option value="Resenha">Resenha</option>
+          <option value="Reflexão filosófica">Reflexão filosófica</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </label>
+    </div>
+    <label>Título
+      <input name="title" maxlength="200" required>
+    </label>
+    <label>Apresentação breve
+      <textarea name="summary" rows="3" maxlength="1000" required></textarea>
+    </label>
+    <label>Texto ou link para acessar a produção
+      <textarea name="content" rows="8" maxlength="30000" required></textarea>
+    </label>
+    <p class="fineprint">Se sua produção precisar de uma imagem de apresentação, a gestão poderá incluí-la depois da avaliação e antes da publicação.</p>
+    <button type="submit" class="btn btn-primary">Enviar para avaliação</button>
+    <p id="studentWorkStatus" class="status" aria-live="polite"></p>
+  </form>
+</section>
 
-Seu nome 
- E-mail 
- Curso / vínculo 
-Ex.: Filosofia — graduação
- Tipo de produção 
-Trabalho acadêmico
-Título 
- Apresentação breve 
+<section class="section sand" id="ufmg">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">VIDA UNIVERSITÁRIA E DIREITOS</p>
+      <h2>Informações sobre a UFMG</h2>
+    </div>
+    <p>Orientações e caminhos para acessar serviços, políticas e direitos estudantis.</p>
+  </div>
+  <div id="portalUfmg" class="card-grid">
+    <p class="muted">Carregando informações…</p>
+  </div>
+</section>
 
- Texto ou link para acessar a produção 
+<section class="section" id="memoria">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">HISTÓRIA E ORGANIZAÇÃO ESTUDANTIL</p>
+      <h2>Memória do CAFCA</h2>
+    </div>
+    <p>Registros das gestões, documentos, imagens e momentos que fazem parte da trajetória do Centro Acadêmico.</p>
+  </div>
+  <div id="portalMemoria" class="card-grid">
+    <p class="muted">Carregando memória do CAFCA…</p>
+  </div>
+</section>
 
-Se sua produção precisar de uma imagem de apresentação, a gestão poderá incluí-la depois da avaliação e antes da publicação.
+<section class="section sand" id="calouros">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">CHEGANDO À FILOSOFIA</p>
+      <h2>Espaço dos calouros</h2>
+    </div>
+    <p>Informações, materiais, links e orientações para quem está começando a graduação.</p>
+  </div>
+  <div id="portalCalouros" class="card-grid">
+    <p class="muted">Carregando espaço dos calouros…</p>
+  </div>
+</section>
 
-Enviar para avaliação
-VIDA UNIVERSITÁRIA E DIREITOS
+<section class="section" id="participar">
+  <div class="section-title">
+    <div>
+      <p class="eyebrow">A CONSTRUÇÃO É COLETIVA</p>
+      <h2>Fale com o CAFCA</h2>
+    </div>
+    <p>Compartilhe uma ideia, uma demanda ou uma proposta.</p>
+  </div>
 
-Informações sobre a UFMG
-Orientações e caminhos para acessar serviços, políticas e direitos estudantis.
+  <form id="requestForm" class="form-card">
+    <div class="form-grid">
+      <label>Nome completo (opcional)
+        <input name="name" type="text" autocomplete="name"
+          maxlength="150" placeholder="Como podemos chamar você?">
+      </label>
 
-Carregando informações…
+      <label>E-mail para retorno
+        <input name="email" type="email" autocomplete="email"
+          maxlength="254" required placeholder="seuemail@exemplo.com">
+      </label>
 
-HISTÓRIA E ORGANIZAÇÃO ESTUDANTIL
+      <label>Telefone / WhatsApp (opcional)
+        <input name="phone" type="tel" autocomplete="tel"
+          maxlength="30" placeholder="(31) 99999-9999">
+      </label>
 
-Memória do CAFCA
-Registros das gestões, documentos, imagens e momentos que fazem parte da trajetória do Centro Acadêmico.
+      <label>Assunto
+        <select name="category" required>
+          <option value="Sugestão">Sugestão</option>
+          <option value="Solicitação">Solicitação</option>
+          <option value="Proposta de atividade">Proposta de atividade</option>
+          <option value="Demanda do curso">Demanda do curso</option>
+          <option value="Outra">Outra</option>
+        </select>
+      </label>
+    </div>
 
-Carregando memória do CAFCA…
+    <label>Conte sua mensagem
+      <textarea name="message" rows="8" minlength="10"
+        maxlength="10000" required
+        placeholder="Explique sua ideia, solicitação ou demanda com o máximo de detalhes que considerar necessário. Se houver alguma situação que precise de encaminhamento, conte o que aconteceu e como o CAFCA pode ajudar."></textarea>
+    </label>
 
-CHEGANDO À FILOSOFIA
+    <p class="fineprint">
+      Seu e-mail será utilizado para que a gestão do CAFCA possa responder à sua mensagem. O telefone é opcional.
+    </p>
 
-Espaço dos calouros
-Informações, materiais, links e orientações para quem está começando a graduação.
+    <button type="submit" class="btn btn-primary">Enviar mensagem</button>
+    <p id="requestStatus" class="status" aria-live="polite"></p>
+  </form>
+</section>
 
-Carregando espaço dos calouros…
+<section class="section occurrence" id="ocorrencia">
+  <div class="occurrence-copy">
+    <p class="eyebrow">ACOLHIMENTO E ENCAMINHAMENTO</p>
+    <h2>Precisa de ajuda?</h2>
 
-A CONSTRUÇÃO É COLETIVA
+    <p>
+      Este é um canal de acolhimento para estudantes que desejam compartilhar uma situação, solicitar apoio ou comunicar uma ocorrência à gestão do CAFCA.
+    </p>
 
-Fale com o CAFCA
-Compartilhe uma ideia, uma demanda ou uma proposta.
+    <p>
+      Descreva o ocorrido com o nível de detalhe que considerar necessário. Se possível, informe quando e onde aconteceu, quais foram as circunstâncias e que tipo de acolhimento ou encaminhamento você considera importante.
+    </p>
 
-Nome completo (opcional) 
-Como podemos chamar você?
- E-mail para retorno 
-seuemail@exemplo.com
- Telefone / WhatsApp (opcional) 
-(31) 99999-9999
- Assunto 
-Sugestão
-Conte sua mensagem 
-Explique sua ideia, solicitação ou demanda com o máximo de detalhes que considerar necessário. Se houver alguma situação que precise de encaminhamento, conte o que aconteceu e como o CAFCA pode ajudar.
+    <p class="fineprint">
+      As informações serão tratadas com cuidado e acesso restrito à área administrativa. Informe apenas os dados necessários e, se desejar receber retorno, indique um contato seguro.
+    </p>
 
-Seu e-mail será utilizado para que a gestão do CAFCA possa responder à sua mensagem. O telefone é opcional.
+    <p class="fineprint">
+      O canal não é serviço de emergência nem garante atendimento imediato. Em situação de risco imediato, procure os serviços públicos de emergência ou a segurança institucional da UFMG.
+    </p>
+  </div>
 
-Enviar mensagem
-ACOLHIMENTO E ENCAMINHAMENTO
+  <form id="occurrenceForm" class="form-card">
+    <div class="form-grid">
+      <label>Nome (opcional)
+        <input name="name" type="text" autocomplete="name"
+          maxlength="150" placeholder="Você pode deixar este campo em branco">
+      </label>
 
-Precisa de ajuda?
-Este é um canal de acolhimento para estudantes que desejam compartilhar uma situação, solicitar apoio ou comunicar uma ocorrência à gestão do CAFCA.
+      <label>E-mail seguro para retorno (opcional)
+        <input name="email" type="email" autocomplete="email"
+          maxlength="254" placeholder="E-mail pelo qual podemos entrar em contato">
+      </label>
 
-Descreva o ocorrido com o nível de detalhe que considerar necessário. Se possível, informe quando e onde aconteceu, quais foram as circunstâncias e que tipo de acolhimento ou encaminhamento você considera importante.
+      <label>Telefone / WhatsApp seguro (opcional)
+        <input name="phone" type="tel" autocomplete="tel"
+          maxlength="30" placeholder="(31) 99999-9999">
+      </label>
 
-As informações serão tratadas com cuidado e acesso restrito à área administrativa. Informe apenas os dados necessários e, se desejar receber retorno, indique um contato seguro.
+      <label>Categoria
+        <select name="category" required>
+          <option value="Pedido de acolhimento">Pedido de acolhimento</option>
+          <option value="Conflito ou assédio">Conflito ou assédio</option>
+          <option value="Discriminação">Discriminação</option>
+          <option value="Infraestrutura">Infraestrutura</option>
+          <option value="Outra ocorrência">Outra ocorrência</option>
+        </select>
+      </label>
 
-O canal não é serviço de emergência nem garante atendimento imediato. Em situação de risco imediato, procure os serviços públicos de emergência ou a segurança institucional da UFMG.
+      <label>Local (opcional)
+        <input name="location" type="text" maxlength="250"
+          placeholder="Onde aconteceu?">
+      </label>
+    </div>
 
-Nome (opcional) 
-Você pode deixar este campo em branco
- E-mail seguro para retorno (opcional) 
-E-mail pelo qual podemos entrar em contato
- Telefone / WhatsApp seguro (opcional) 
-(31) 99999-9999
- Categoria 
-Pedido de acolhimento
- Local (opcional) 
-Onde aconteceu?
-Relato detalhado 
-Conte o que aconteceu, quando ocorreu, onde aconteceu e quais informações considera importantes para que a gestão compreenda a situação. Você também pode informar que tipo de acolhimento ou encaminhamento espera.
+    <label>Relato detalhado
+      <textarea name="description" rows="10" minlength="10"
+        maxlength="15000" required
+        placeholder="Conte o que aconteceu, quando ocorreu, onde aconteceu e quais informações considera importantes para que a gestão compreenda a situação. Você também pode informar que tipo de acolhimento ou encaminhamento espera."></textarea>
+    </label>
 
-Você não precisa informar seu nome. Caso queira receber um retorno, indique pelo menos um contato seguro: e-mail ou telefone.
+    <p class="fineprint">
+      Você não precisa informar seu nome. Caso queira receber um retorno, indique pelo menos um contato seguro: e-mail ou telefone.
+    </p>
 
- Confirmo que desejo enviar este relato ao CAFCA e estou ciente de que as informações serão acessadas pela gestão para avaliação e possíveis encaminhamentos. Registrar ocorrência
-CAFCA — Gestão Lélia Gonzalez
-Centro Acadêmico de Filosofia · Universidade Federal de Minas Gerais
+    <label class="consent">
+      <input type="checkbox" name="consent" value="true" required>
+      Confirmo que desejo enviar este relato ao CAFCA e estou ciente de que as informações serão acessadas pela gestão para avaliação e possíveis encaminhamentos.
+    </label>
 
-Voltar ao início ↑
-GESTÃO DO PORTAL
+    <button type="submit" class="btn btn-danger">Registrar ocorrência</button>
+    <p id="occurrenceStatus" class="status" aria-live="polite"></p>
+  </form>
+</section>
 
-Painel administrativo
-Sair
-Agenda Biblioteca Notícias Conteúdos do portal Documentos Mensagens Ocorrências privadas Empréstimos Personalizar site
-Publicar atividade
-Título 
- Descrição 
+</main>
 
-Data e hora 
-dd/mm/aaaa, --:--
- Local 
- Ordem de exibição 
-0
-Imagem da atividade Nenhum arquivo escolhido
-Defina a posição em que a atividade aparecerá na agenda pública. Exemplo: 0 para primeira, 1 para segunda, 2 para terceira e assim por diante. Atividades com números menores aparecem primeiro. A imagem é opcional e deve ter no máximo 5 MB.
+<footer>
+  <div>
+    <b data-setting="footer_title">CAFCA — Gestão Lélia Gonzalez</b>
+    <p data-setting="footer_description">
+      Centro Acadêmico de Filosofia · Universidade Federal de Minas Gerais
+    </p>
+  </div>
+  <a href="#inicio">Voltar ao início ↑</a>
+</footer>
 
-Salvar atividade
-Atividades cadastradas
-Para reorganizar atividades já publicadas, edite o número da ordem de exibição. Use números diferentes para definir uma sequência.
+<dialog id="loginDialog">
+  <form id="loginForm" class="login-card">
+    <button type="button" id="closeLogin" class="close" aria-label="Fechar">×</button>
+    <p class="eyebrow">ÁREA RESTRITA</p>
+    <h2>Administração do portal</h2>
 
-Cadastrar exemplar
-Título
- Autoria
-Editora
- Ano
-Categoria
- Código do exemplar
-Cadastrar livro
-Acervo cadastrado
-Publicar notícia
-Título
- Categoria
- Texto
+    <label>E-mail
+      <input name="email" type="email" autocomplete="username" required>
+    </label>
 
- Imagem da notícia Nenhum arquivo escolhido
-A imagem é opcional. Formatos aceitos: JPG, PNG e WEBP. Tamanho máximo: 5 MB.
+    <label>Senha
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
 
-Publicar notícia
-Publicações
-Conteúdos das novas seções
-Gerencie as produções estudantis recebidas e publique conteúdos nas seções Informações UFMG, Memória do CAFCA, Espaço dos calouros e Notícias e divulgação.
+    <button class="btn btn-primary">Entrar</button>
+    <p id="loginStatus" class="status"></p>
+    <button type="button" id="forgotPassword" class="text-button">Esqueci minha senha</button>
+  </form>
+</dialog>
 
-Carregando conteúdos do portal…
+<section id="admin" class="admin-area hidden">
+  <div class="admin-heading">
+    <div>
+      <p class="eyebrow">GESTÃO DO PORTAL</p>
+      <h2>Painel administrativo</h2>
+      <p id="adminEmail" class="muted"></p>
+    </div>
+    <button id="logout" class="btn btn-outline">Sair</button>
+  </div>
 
-Adicionar documento
-Título
- Descrição
- ArquivoNenhum arquivo escolhido Enviar documento
-Arquivos são armazenados no bucket público de documentos, com envio restrito a administradores.
+  <div class="admin-tabs">
+    <button data-tab="tab-events" class="active">Agenda</button>
+    <button data-tab="tab-books">Biblioteca</button>
+    <button data-tab="tab-news">Notícias</button>
+    <button data-tab="tab-portal">Conteúdos do portal</button>
+    <button data-tab="tab-docs">Documentos</button>
+    <button data-tab="tab-requests">Mensagens</button>
+    <button data-tab="tab-occurrences">Ocorrências privadas</button>
+    <button data-tab="tab-loans">Empréstimos</button>
+    <button data-tab="tab-customize">Personalizar site</button>
+  </div>
 
-Documentos publicados
-Mensagens recebidas
-Ocorrências — acesso restrito
-Conteúdo confidencial. Acesso limitado a contas administrativas autorizadas. Evite compartilhar relatos fora dos encaminhamentos necessários.
+  <div id="tab-events" class="admin-tab active">
+    <div class="admin-columns">
+      <form id="eventForm" class="form-card">
+        <h3>Publicar atividade</h3>
 
-Reservas e empréstimos
-Controle de movimentações do acervo. O registro é administrativo; combine retirada e devolução presencialmente.
+        <label>Título
+          <input name="title" required>
+        </label>
 
-Personalizar o portal CAFCA
-Edite os textos, títulos, subtítulos e imagem principal do site.
+        <label>Descrição
+          <textarea name="description"></textarea>
+        </label>
 
-Capa do site
-Imagem de capa Nenhum arquivo escolhido Frase superior
- Título principal 
+        <div class="form-grid">
+          <label>Data e hora
+            <input name="event_date" type="datetime-local">
+          </label>
 
- Subtítulo da capa 
+          <label>Local
+            <input name="location">
+          </label>
 
- Texto do primeiro botão
- Texto do segundo botão
-Quem somos
-Frase superior
- Título
- Primeiro texto
+          <label>Ordem de exibição
+            <input name="display_order"
+              type="number"
+              min="0"
+              step="1"
+              value="0"
+              required>
+          </label>
+        </div>
 
- Segundo texto
+        <label>Imagem da atividade
+          <input name="image" type="file"
+            accept="image/jpeg,image/png,image/webp">
+        </label>
 
-Identificação e rodapé
-Nome da gestão
- Descrição do rodapé
- Salvar personalização
+        <p class="fineprint">
+          Defina a posição em que a atividade aparecerá na agenda pública.
+          Exemplo: 0 para primeira, 1 para segunda, 2 para terceira e assim por diante.
+          Atividades com números menores aparecem primeiro.
+          A imagem é opcional e deve ter no máximo 5 MB.
+        </p>
+
+        <button type="submit" class="btn btn-primary">Salvar atividade</button>
+      </form>
+
+      <div>
+        <h3>Atividades cadastradas</h3>
+        <p class="fineprint">
+          Para reorganizar atividades já publicadas, edite o número da ordem de exibição.
+          Use números diferentes para definir uma sequência.
+        </p>
+        <div id="manageEvents" class="manage-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-books" class="admin-tab">
+    <div class="admin-columns">
+      <form id="bookForm" class="form-card">
+        <h3>Cadastrar exemplar</h3>
+        <label>Título<input name="title" required></label>
+        <label>Autoria<input name="author"></label>
+        <div class="form-grid">
+          <label>Editora<input name="publisher"></label>
+          <label>Ano<input name="publication_year" type="number"></label>
+        </div>
+        <div class="form-grid">
+          <label>Categoria<input name="category"></label>
+          <label>Código do exemplar<input name="code"></label>
+        </div>
+        <button class="btn btn-primary">Cadastrar livro</button>
+      </form>
+      <div>
+        <h3>Acervo cadastrado</h3>
+        <div id="manageBooks" class="manage-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-news" class="admin-tab">
+    <div class="admin-columns">
+      <form id="newsForm" class="form-card">
+        <h3>Publicar notícia</h3>
+        <label>Título<input name="title" required></label>
+        <label>Categoria<input name="category"></label>
+        <label>Texto<textarea name="content" rows="5" required></textarea></label>
+
+        <label>Imagem da notícia
+          <input name="image" type="file"
+            accept="image/jpeg,image/png,image/webp">
+        </label>
+
+        <p class="fineprint">
+          A imagem é opcional. Formatos aceitos: JPG, PNG e WEBP. Tamanho máximo: 5 MB.
+        </p>
+
+        <button class="btn btn-primary">Publicar notícia</button>
+      </form>
+      <div>
+        <h3>Publicações</h3>
+        <div id="manageNews" class="manage-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-portal" class="admin-tab">
+    <h3>Conteúdos das novas seções</h3>
+    <p class="fineprint">Gerencie as produções estudantis recebidas e publique conteúdos nas seções Informações UFMG, Memória do CAFCA, Espaço dos calouros e Notícias e divulgação.</p>
+    <div id="managePortalContents" class="manage-list">
+      <p class="muted">Carregando conteúdos do portal…</p>
+    </div>
+  </div>
+
+  <div id="tab-docs" class="admin-tab">
+    <div class="admin-columns">
+      <form id="documentForm" class="form-card">
+        <h3>Adicionar documento</h3>
+        <label>Título<input name="title" required></label>
+        <label>Descrição<input name="description"></label>
+        <label>Arquivo<input name="file" type="file" required></label>
+        <button class="btn btn-primary">Enviar documento</button>
+        <p class="fineprint">
+          Arquivos são armazenados no bucket público de documentos, com envio restrito a administradores.
+        </p>
+      </form>
+      <div>
+        <h3>Documentos publicados</h3>
+        <div id="manageDocs" class="manage-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-requests" class="admin-tab">
+    <h3>Mensagens recebidas</h3>
+    <div id="manageRequests" class="manage-list"></div>
+  </div>
+
+  <div id="tab-occurrences" class="admin-tab">
+    <h3>Ocorrências — acesso restrito</h3>
+    <p class="fineprint">
+      Conteúdo confidencial. Acesso limitado a contas administrativas autorizadas. Evite compartilhar relatos fora dos encaminhamentos necessários.
+    </p>
+    <div id="manageOccurrences" class="manage-list"></div>
+  </div>
+
+  <div id="tab-loans" class="admin-tab">
+    <h3>Reservas e empréstimos</h3>
+    <p class="fineprint">
+      Controle de movimentações do acervo. O registro é administrativo; combine retirada e devolução presencialmente.
+    </p>
+    <div id="manageLoans" class="manage-list"></div>
+  </div>
+
+  <div id="tab-customize" class="admin-tab">
+    <h3>Personalizar o portal CAFCA</h3>
+    <p class="muted">
+      Edite os textos, títulos, subtítulos e imagem principal do site.
+    </p>
+
+    <form id="siteSettingsForm" class="form-card">
+      <h3>Capa do site</h3>
+
+      <label>Imagem de capa
+        <input name="hero_image" type="file" accept="image/*">
+      </label>
+
+      <label>Frase superior<input name="hero_eyebrow"></label>
+
+      <label>Título principal
+        <textarea name="hero_title" rows="3"></textarea>
+      </label>
+
+      <label>Subtítulo da capa
+        <textarea name="hero_description" rows="4"></textarea>
+      </label>
+
+      <label>Texto do primeiro botão<input name="hero_button_agenda"></label>
+      <label>Texto do segundo botão<input name="hero_button_about"></label>
+
+      <h3>Quem somos</h3>
+      <label>Frase superior<input name="intro_eyebrow"></label>
+      <label>Título<input name="intro_title"></label>
+      <label>Primeiro texto<textarea name="intro_text1" rows="4"></textarea></label>
+      <label>Segundo texto<textarea name="intro_text2" rows="4"></textarea></label>
+
+      <h3>Identificação e rodapé</h3>
+      <label>Nome da gestão<input name="footer_title"></label>
+      <label>Descrição do rodapé<input name="footer_description"></label>
+
+      <button type="submit" class="btn btn-primary">Salvar personalização</button>
+      <p id="siteSettingsStatus" class="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
