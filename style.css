@@ -122,3 +122,62 @@
     max-height: 220px;
   }
 }
+
+
+/* Imagens ampliáveis nas notícias e comunicados */
+.news-image-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 12px 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.news-image-open img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  transition: opacity .2s ease;
+}
+.news-image-open:hover img { opacity: .88; }
+.news-image-dialog {
+  position: relative;
+  width: min(92vw, 1100px);
+  max-width: 92vw;
+  max-height: 92vh;
+  padding: 42px 18px 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #17231e;
+  color: #fff;
+  overflow: auto;
+}
+.news-image-dialog::backdrop { background: rgba(0,0,0,.86); }
+.news-image-dialog img {
+  display: block;
+  max-width: 100%;
+  max-height: 78vh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.news-image-dialog p {
+  margin: 10px 0 0;
+  text-align: center;
+  color: #e7e7e7;
+  font-size: 13px;
+}
+.news-image-close {
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 32px;
+  cursor: pointer;
+}
