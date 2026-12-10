@@ -450,12 +450,24 @@ function cards(rows, kind) {
       : kind === "news"
         ? (x.content || "")
         : (x.description || "");
+    const newsParts = kind === "news"
+      ? String(x.category || "").split("::")
+      : [];
+    const newsType = newsParts.length > 1 ? newsParts[0] : "Notícia";
+    const newsTopic = newsParts.length > 1 ? newsParts.slice(1).join("::") : (newsParts[0] || "");
     return `
     <article class="content-card">
 
-      <span class="tag">
-        ${esc(kind === "event" ? "Atividade" : x.category || "Acervo")}
-      </span>
+      ${kind === "news" ? `
+        <div class="tag-row">
+          <span class="tag">${esc(newsType)}</span>
+          ${newsTopic ? `<span class="tag">${esc(newsTopic)}</span>` : ""}
+        </div>
+      ` : `
+        <span class="tag">
+          ${esc(kind === "event" ? "Atividade" : x.category || "Acervo")}
+        </span>
+      `}
 
       ${x.image_url ? `
         <img
@@ -1849,6 +1861,18 @@ async function insertForm(id, table, transform = {}) {
 
     const imageFile = formData.get("image");
     delete f.image;
+
+    if (table === "news") {
+      const publicationType = String(f.publication_type || "").trim();
+      const publicationTopic = String(f.publication_topic || "").trim();
+      delete f.publication_type;
+      delete f.publication_topic;
+      if (!publicationType || !publicationTopic) {
+        alert("Selecione o tipo e o tópico da publicação.");
+        return;
+      }
+      f.category = publicationType + "::" + publicationTopic;
+    }
 
     Object.assign(f, transform);
 
