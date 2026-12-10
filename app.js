@@ -535,7 +535,7 @@ function portalCards(rows) {
     const img = safeHttpUrl(x.image_url), link = safeHttpUrl(x.source_url);
     return `<article class="content-card">
       ${img ? `<img src="${esc(img)}" alt="${esc(x.title)}" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0;">` : ""}
-      <span class="tag">${esc(x.section === "biblioteca_digital" ? (x.management || "Livro digital") : (meta.work_type || "CAFCA"))}</span>
+      ${x.section === "biblioteca_digital" ? (x.management ? `<span class="tag">${esc(x.management)}</span>` : "") : `<span class="tag">${esc(meta.work_type || "CAFCA")}</span>`}
       <h3>${esc(x.title)}</h3>
       ${x.author_name ? `<p><b>Autoria:</b> ${esc(x.author_name)}</p>` : ""}
       ${x.section === "biblioteca_digital" ? "" : (x.semester ? `<p><b>Período:</b> ${esc(x.semester)}</p>` : "")}
@@ -626,8 +626,8 @@ function renderPortalAdmin(rows = []) {
         <label>Autor(a)<input name="author_name" maxlength="150"></label>
         <label>Área / categoria<input name="management" maxlength="120" placeholder="Ex.: Filosofia política, Ética, Estética"></label>
         <label>Descrição breve<textarea name="summary" rows="4" maxlength="1000" placeholder="Apresentação do livro (opcional)"></textarea></label>
-        <label>Link do Google Drive<input name="source_url" type="url" placeholder="https://drive.google.com/..." required></label>
-        <p class="fineprint">Configure o compartilhamento do arquivo ou da pasta no Drive para que as pessoas com o link possam acessar. O CAFCA não hospeda o PDF.</p>
+        <label>Link do Google Drive (opcional)<input name="source_url" type="url" placeholder="https://drive.google.com/..."></label>
+        <p class="fineprint">Somente o título é obrigatório. Autoria, categoria, descrição e link são opcionais; campos vazios não aparecerão no site. Configure o compartilhamento do Drive para permitir o acesso pelo link.</p>
         <button type="submit" class="btn btn-primary">Adicionar livro ao acervo</button>
         <p id="digitalBookStatus" role="status"></p>
       </form>
@@ -640,7 +640,7 @@ function renderPortalAdmin(rows = []) {
               ${x.author_name ? `<p><b>Autoria:</b> ${esc(x.author_name)}</p>` : ""}
               ${x.management ? `<p><b>Categoria:</b> ${esc(x.management)}</p>` : ""}
               ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
-              <p><a href="${esc(safeHttpUrl(x.source_url) || "#")}" target="_blank" rel="noopener noreferrer">Abrir link cadastrado ↗</a></p>
+              ${safeHttpUrl(x.source_url) ? `<p><a href="${esc(safeHttpUrl(x.source_url))}" target="_blank" rel="noopener noreferrer">Abrir link cadastrado ↗</a></p>` : ""}
               <div class="manage-actions">
                 <button type="button" data-digital-edit="${esc(x.id)}">Editar</button>
                 <button type="button" class="danger" data-digital-delete="${esc(x.id)}">Excluir</button>
@@ -707,17 +707,17 @@ function renderPortalAdmin(rows = []) {
     const status = $("#digitalBookStatus");
     const d = new FormData(form);
     const rawLink = String(d.get("source_url") || "").trim();
-    const source_url = safeHttpUrl(rawLink);
-    if (!source_url) {
-      status.textContent = "Informe um link válido do Google Drive (https://).";
+    const source_url = rawLink ? safeHttpUrl(rawLink) : null;
+    if (rawLink && !source_url) {
+      status.textContent = "O link deve começar com http:// ou https://.";
       return;
     }
     const payload = {
       section: "biblioteca_digital",
       title: String(d.get("title") || "").trim(),
       author_name: String(d.get("author_name") || "").trim() || null,
-      management: String(d.get("management") || "").trim() || "Livro digital",
-      summary: String(d.get("summary") || "").trim(),
+      management: String(d.get("management") || "").trim() || null,
+      summary: String(d.get("summary") || "").trim() || null,
       content: "",
       source_url,
       status: "publicado",
@@ -756,12 +756,12 @@ function renderPortalAdmin(rows = []) {
     const management = prompt("Área / categoria:", row.management || ""); if (management === null) return;
     const summary = prompt("Descrição breve:", row.summary || ""); if (summary === null) return;
     const rawLink = prompt("Link do Google Drive:", row.source_url || ""); if (rawLink === null) return;
-    const source_url = safeHttpUrl(rawLink.trim());
-    if (!source_url) { alert("Informe um link válido começando com https://."); return; }
+    const source_url = rawLink.trim() ? safeHttpUrl(rawLink.trim()) : null;
+    if (rawLink.trim() && !source_url) { alert("O link deve começar com http:// ou https://."); return; }
     const { error } = await db.from("portal_conteudos").update({
       title: title.trim(), author_name: author_name.trim() || null,
-      management: management.trim() || "Livro digital",
-      summary: summary.trim(), source_url
+      management: management.trim() || null,
+      summary: summary.trim() || null, source_url
     }).eq("id", row.id);
     if (error) alert("Não foi possível atualizar o livro: " + error.message);
     else { await loadAdmin(); await loadPublic(); }
