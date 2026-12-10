@@ -513,11 +513,12 @@ function cards(rows, kind) {
 
 // NOVAS SEÇÕES DO PORTAL CAFCA
 const portalSections = {
-  producao: "#portalProducao", ufmg: "#portalUfmg",
-  memoria: "#portalMemoria", calouros: "#portalCalouros",
-  noticias: "#portalNews"
+  producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
+  ufmg: "#portalUfmg", memoria: "#portalMemoria",
+  calouros: "#portalCalouros", noticias: "#portalNews"
 };
 const portalSectionNames = {
+  biblioteca_digital: "Biblioteca Digital do CAFCA",
   ufmg: "Informações UFMG", memoria: "Memória do CAFCA",
   calouros: "Espaço dos calouros", noticias: "Notícias e divulgação"
 };
@@ -534,14 +535,14 @@ function portalCards(rows) {
     const img = safeHttpUrl(x.image_url), link = safeHttpUrl(x.source_url);
     return `<article class="content-card">
       ${img ? `<img src="${esc(img)}" alt="${esc(x.title)}" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0;">` : ""}
-      <span class="tag">${esc(meta.work_type || "CAFCA")}</span>
+      <span class="tag">${esc(x.section === "biblioteca_digital" ? (x.management || "Livro digital") : (meta.work_type || "CAFCA"))}</span>
       <h3>${esc(x.title)}</h3>
       ${x.author_name ? `<p><b>Autoria:</b> ${esc(x.author_name)}</p>` : ""}
-      ${x.semester ? `<p><b>Período:</b> ${esc(x.semester)}</p>` : ""}
-      ${x.management ? `<p><b>Gestão:</b> ${esc(x.management)}</p>` : ""}
+      ${x.section === "biblioteca_digital" ? "" : (x.semester ? `<p><b>Período:</b> ${esc(x.semester)}</p>` : "")}
+      ${x.management && x.section !== "biblioteca_digital" ? `<p><b>Gestão:</b> ${esc(x.management)}</p>` : ""}
       ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
-      ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
-      ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar material / notícia ↗</a></p>` : ""}
+      ${x.content && x.section !== "biblioteca_digital" ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
+      ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${x.section === "biblioteca_digital" ? "Acessar livro no Google Drive ↗" : "Acessar material / notícia ↗"}</a></p>` : ""}
     </article>`;
   }).join("");
 }
@@ -619,6 +620,7 @@ function renderPortalAdmin(rows = []) {
     <form id="portalAdminForm" class="form-card" style="margin-bottom:24px;">
       <h3>Publicar conteúdo em uma seção</h3>
       <label>Seção<select name="section" required>
+        <option value="biblioteca_digital">Biblioteca Digital do CAFCA</option>
         <option value="ufmg">Informações UFMG</option>
         <option value="memoria">Memória do CAFCA</option>
         <option value="calouros">Espaço dos calouros</option>
@@ -630,7 +632,7 @@ function renderPortalAdmin(rows = []) {
       <label>Autoria (opcional)<input name="author_name" maxlength="150"></label>
       <div class="form-grid">
         <label>Semestre<input name="semester" placeholder="Ex.: 2027.1" maxlength="30"></label>
-        <label>Gestão<input name="management" maxlength="150" placeholder="Ex.: Gestão Lélia Gonzalez 2026/2027"></label>
+        <label>Gestão / categoria<input name="management" maxlength="150" placeholder="Gestão responsável ou categoria do acervo"></label>
       </div>
       <label>Link externo<input name="source_url" type="url" placeholder="https://"></label>
       <label>Imagem<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
