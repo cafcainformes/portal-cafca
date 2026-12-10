@@ -444,7 +444,13 @@ function cards(rows, kind) {
     return '<p class="muted">Nenhum conteúdo publicado nesta seção.</p>';
   }
 
-  return rows.map(x => `
+  return rows.map(x => {
+    const detail = kind === "book"
+      ? (x.author || "Autoria não informada")
+      : kind === "news"
+        ? (x.content || "")
+        : (x.description || "");
+    return `
     <article class="content-card">
 
       <span class="tag">
@@ -468,20 +474,11 @@ function cards(rows, kind) {
 
       <h3>${esc(x.title)}</h3>
 
-      <p>${esc(
-        kind === "book"
-          ? x.author || "Autoria não informada"
-          : kind === "news"
-            ? x.content
-            : x.description || ""
-      )}</p>
+      ${detail ? `<p>${esc(detail)}</p>` : ""}
 
       ${kind === "event" ? `
-        <p>
-          ${esc(date(x.event_date))}
-          ·
-          ${esc(x.location || "Local a confirmar")}
-        </p>
+        ${x.event_date ? `<p>${esc(date(x.event_date))}</p>` : ""}
+        ${x.location ? `<p>${esc(x.location)}</p>` : ""}
       ` : ""}
 
       ${kind === "book" ? `
@@ -498,7 +495,7 @@ function cards(rows, kind) {
         </button>
       ` : ""}
     </article>
-  `).join("");
+  `}).join("");
 }
 
 
