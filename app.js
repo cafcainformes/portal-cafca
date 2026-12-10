@@ -21,7 +21,7 @@ const date = v => v
 
 const dateOnly = v => v
   ? new Date(v + "T12:00:00").toLocaleDateString("pt-BR")
-  : "NÃ£o informada";
+  : "Não informada";
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -49,7 +49,7 @@ const settingFields = [
 ];
 
 // ============================================
-// NOTIFICAÃ‡Ã•ES
+// NOTIFICAÇÕES
 // ============================================
 
 async function sendLoanNotification(loanId, event) {
@@ -61,13 +61,13 @@ async function sendLoanNotification(loanId, event) {
 
     if (error) throw error;
     if (!data?.success) {
-      throw new Error(data?.error || "O envio nÃ£o foi confirmado.");
+      throw new Error(data?.error || "O envio não foi confirmado.");
     }
 
-    console.info("NotificaÃ§Ã£o de emprÃ©stimo enviada:", event);
+    console.info("Notificação de empréstimo enviada:", event);
     return true;
   } catch (error) {
-    console.error("Falha ao enviar notificaÃ§Ã£o de emprÃ©stimo:", error);
+    console.error("Falha ao enviar notificação de empréstimo:", error);
     return false;
   }
 }
@@ -81,10 +81,10 @@ async function sendPublicFormNotification(type, payload) {
 
     if (error) throw error;
     if (!data?.success) {
-      throw new Error(data?.error || "O envio nÃ£o foi confirmado.");
+      throw new Error(data?.error || "O envio não foi confirmado.");
     }
 
-    console.info("NotificaÃ§Ã£o de formulÃ¡rio enviada:", type);
+    console.info("Notificação de formulário enviada:", type);
     return true;
   } catch (error) {
     console.error("Falha ao notificar o CAFCA:", error);
@@ -93,7 +93,7 @@ async function sendPublicFormNotification(type, payload) {
 }
 
 // ============================================
-// ENVIO DE IMAGENS PARA NOTÃCIAS E AGENDA
+// ENVIO DE IMAGENS PARA NOTÍCIAS E AGENDA
 // ============================================
 
 async function uploadContentImage(file) {
@@ -110,7 +110,7 @@ async function uploadContentImage(file) {
   }
 
   if (file.size > 5 * 1024 * 1024) {
-    throw new Error("A imagem deve ter no mÃ¡ximo 5 MB.");
+    throw new Error("A imagem deve ter no máximo 5 MB.");
   }
 
   const extensions = {
@@ -139,7 +139,7 @@ async function uploadContentImage(file) {
 }
 
 // ============================================
-// MENU E NAVEGAÃ‡ÃƒO
+// MENU E NAVEGAÇÃO
 // ============================================
 
 $("#menuToggle").onclick = () => {
@@ -165,7 +165,7 @@ document.querySelectorAll(".admin-tabs button").forEach(button => {
 });
 
 // ============================================
-// RECUPERAÃ‡ÃƒO E REDEFINIÃ‡ÃƒO DE SENHA
+// RECUPERAÇÃO E REDEFINIÇÃO DE SENHA
 // ============================================
 
 const recoveryDialog = document.createElement("dialog");
@@ -213,7 +213,7 @@ $("#recoveryForm").addEventListener("submit", async e => {
   const status = $("#recoveryStatus");
 
   if (password !== confirmation) {
-    status.textContent = "As senhas nÃ£o coincidem.";
+    status.textContent = "As senhas não coincidem.";
     return;
   }
 
@@ -222,7 +222,7 @@ $("#recoveryForm").addEventListener("submit", async e => {
   const { error } = await db.auth.updateUser({ password });
 
   if (error) {
-    status.textContent = "NÃ£o foi possÃ­vel alterar a senha: " + error.message;
+    status.textContent = "Não foi possível alterar a senha: " + error.message;
     return;
   }
 
@@ -243,7 +243,7 @@ $("#finishRecovery").addEventListener("click", async () => {
 });
 
 // ============================================
-// PERSONALIZAÃ‡ÃƒO DO SITE
+// PERSONALIZAÇÃO DO SITE
 // ============================================
 
 function applySiteSettings(settings = {}) {
@@ -278,7 +278,7 @@ async function loadSiteSettings() {
     .maybeSingle();
 
   if (error) {
-    console.error("Erro ao carregar personalizaÃ§Ã£o:", error);
+    console.error("Erro ao carregar personalização:", error);
     return {};
   }
 
@@ -307,7 +307,7 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
   const status = $("#siteSettingsStatus");
   const button = form.querySelector('button[type="submit"]');
 
-  status.textContent = "Salvando personalizaÃ§Ã£o...";
+  status.textContent = "Salvando personalização...";
   button.disabled = true;
 
   try {
@@ -321,11 +321,11 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
 
     if (imageFile) {
       if (!imageFile.type.startsWith("image/")) {
-        throw new Error("Selecione um arquivo de imagem vÃ¡lido.");
+        throw new Error("Selecione um arquivo de imagem válido.");
       }
 
       if (imageFile.size > 5 * 1024 * 1024) {
-        throw new Error("A imagem deve ter no mÃ¡ximo 5 MB.");
+        throw new Error("A imagem deve ter no máximo 5 MB.");
       }
 
       const extension = imageFile.name.split(".").pop().toLowerCase();
@@ -367,18 +367,18 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
     applySiteSettings(settings);
     form.elements.hero_image.value = "";
 
-    status.textContent = "PersonalizaÃ§Ã£o salva e publicada com sucesso!";
+    status.textContent = "Personalização salva e publicada com sucesso!";
   } catch (error) {
-    console.error("Erro ao salvar personalizaÃ§Ã£o:", error);
+    console.error("Erro ao salvar personalização:", error);
     status.textContent =
-      "NÃ£o foi possÃ­vel salvar: " + (error.message || "Verifique as permissÃµes.");
+      "Não foi possível salvar: " + (error.message || "Verifique as permissões.");
   } finally {
     button.disabled = false;
   }
 });
 
 // ============================================
-// FORMULÃRIO PÃšBLICO DE EMPRÃ‰STIMO
+// FORMULÁRIO PÚBLICO DE EMPRÉSTIMO
 // ============================================
 
 const loanDialog = document.createElement("dialog");
@@ -396,9 +396,9 @@ loanDialog.style.cssText = `
 
 loanDialog.innerHTML = `
   <form id="publicLoanForm">
-    <button type="button" id="closeLoanDialog" style="float:right;">Fechar Ã—</button>
+    <button type="button" id="closeLoanDialog" style="float:right;">Fechar ×</button>
     <p class="eyebrow">BIBLIOTECA DO CAFCA</p>
-    <h2>Solicitar emprÃ©stimo</h2>
+    <h2>Solicitar empréstimo</h2>
     <p id="selectedBookTitle"></p>
     <input type="hidden" name="book_id" required>
 
@@ -412,19 +412,19 @@ loanDialog.innerHTML = `
       autocomplete="email" maxlength="254" required
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
-    <label for="loanBorrowerRegistration">NÃºmero de matrÃ­cula</label>
+    <label for="loanBorrowerRegistration">Número de matrícula</label>
     <input id="loanBorrowerRegistration" name="borrower_registration"
       type="text" minlength="3" maxlength="40" required
       style="display:block;width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
 
     <p class="fineprint">
-      O envio deste formulÃ¡rio registra uma solicitaÃ§Ã£o.
-      A aprovaÃ§Ã£o serÃ¡ realizada pela gestÃ£o do CAFCA.
-      A retirada e a devoluÃ§Ã£o serÃ£o combinadas presencialmente.
+      O envio deste formulário registra uma solicitação.
+      A aprovação será realizada pela gestão do CAFCA.
+      A retirada e a devolução serão combinadas presencialmente.
     </p>
 
     <button type="submit" class="btn btn-primary" style="width:100%;">
-      Enviar solicitaÃ§Ã£o
+      Enviar solicitação
     </button>
 
     <p id="publicLoanStatus" role="status" aria-live="polite"></p>
@@ -436,12 +436,12 @@ document.body.appendChild(loanDialog);
 $("#closeLoanDialog").onclick = () => loanDialog.close();
 
 // ============================================
-// CARDS PÃšBLICOS
+// CARDS PÚBLICOS
 // ============================================
 
 function cards(rows, kind) {
   if (!rows?.length) {
-    return '<p class="muted">Nenhum conteÃºdo publicado nesta seÃ§Ã£o.</p>';
+    return '<p class="muted">Nenhum conteúdo publicado nesta seção.</p>';
   }
 
   return rows.map(x => `
@@ -470,7 +470,7 @@ function cards(rows, kind) {
 
       <p>${esc(
         kind === "book"
-          ? x.author || "Autoria nÃ£o informada"
+          ? x.author || "Autoria não informada"
           : kind === "news"
             ? x.content
             : x.description || ""
@@ -479,7 +479,7 @@ function cards(rows, kind) {
       ${kind === "event" ? `
         <p>
           ${esc(date(x.event_date))}
-          Â·
+          ·
           ${esc(x.location || "Local a confirmar")}
         </p>
       ` : ""}
@@ -487,14 +487,14 @@ function cards(rows, kind) {
       ${kind === "book" ? `
         <p>
           ${esc(x.publisher || "")}
-          ${x.publication_year ? " Â· " + esc(x.publication_year) : ""}
+          ${x.publication_year ? " · " + esc(x.publication_year) : ""}
         </p>
 
         <p>${esc(x.status || "Disponibilidade a confirmar")}</p>
 
         <button type="button" class="btn btn-primary"
           data-request-loan="${esc(x.id)}">
-          Solicitar emprÃ©stimo
+          Solicitar empréstimo
         </button>
       ` : ""}
     </article>
@@ -502,15 +502,15 @@ function cards(rows, kind) {
 }
 
 
-// NOVAS SEÃ‡Ã•ES DO PORTAL CAFCA
+// NOVAS SEÇÕES DO PORTAL CAFCA
 const portalSections = {
   producao: "#portalProducao", ufmg: "#portalUfmg",
   memoria: "#portalMemoria", calouros: "#portalCalouros",
   noticias: "#portalNews"
 };
 const portalSectionNames = {
-  ufmg: "InformaÃ§Ãµes UFMG", memoria: "MemÃ³ria do CAFCA",
-  calouros: "EspaÃ§o dos calouros", noticias: "NotÃ­cias e divulgaÃ§Ã£o"
+  ufmg: "Informações UFMG", memoria: "Memória do CAFCA",
+  calouros: "Espaço dos calouros", noticias: "Notícias e divulgação"
 };
 function safeHttpUrl(value) {
   try {
@@ -519,7 +519,7 @@ function safeHttpUrl(value) {
   } catch { return ""; }
 }
 function portalCards(rows) {
-  if (!rows?.length) return '<p class="muted">Nenhum conteÃºdo publicado nesta seÃ§Ã£o.</p>';
+  if (!rows?.length) return '<p class="muted">Nenhum conteúdo publicado nesta seção.</p>';
   return rows.map(x => {
     const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
     const img = safeHttpUrl(x.image_url), link = safeHttpUrl(x.source_url);
@@ -528,11 +528,11 @@ function portalCards(rows) {
       <span class="tag">${esc(meta.work_type || "CAFCA")}</span>
       <h3>${esc(x.title)}</h3>
       ${x.author_name ? `<p><b>Autoria:</b> ${esc(x.author_name)}</p>` : ""}
-      ${x.semester ? `<p><b>PerÃ­odo:</b> ${esc(x.semester)}</p>` : ""}
-      ${x.management ? `<p><b>GestÃ£o:</b> ${esc(x.management)}</p>` : ""}
+      ${x.semester ? `<p><b>Período:</b> ${esc(x.semester)}</p>` : ""}
+      ${x.management ? `<p><b>Gestão:</b> ${esc(x.management)}</p>` : ""}
       ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
       ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
-      ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar material / notÃ­cia â†—</a></p>` : ""}
+      ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar material / notícia ↗</a></p>` : ""}
     </article>`;
   }).join("");
 }
@@ -542,10 +542,10 @@ async function loadPortalPublic() {
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false });
   if (error) {
-    console.error("Erro ao carregar conteÃºdos do portal:", error);
+    console.error("Erro ao carregar conteúdos do portal:", error);
     Object.values(portalSections).forEach(sel => {
       const el = $(sel);
-      if (el) el.innerHTML = '<p class="muted">NÃ£o foi possÃ­vel carregar esta seÃ§Ã£o no momento.</p>';
+      if (el) el.innerHTML = '<p class="muted">Não foi possível carregar esta seção no momento.</p>';
     });
     return;
   }
@@ -578,21 +578,21 @@ function setupStudentWorkForm() {
     };
     if (!payload.title || !payload.summary || !payload.content ||
         !payload.author_name || !payload.extra_links.author_email) {
-      status.textContent = "Preencha os campos obrigatÃ³rios antes de enviar.";
+      status.textContent = "Preencha os campos obrigatórios antes de enviar.";
       return;
     }
     button.disabled = true;
-    status.textContent = "Enviando sua produÃ§Ã£o para avaliaÃ§Ã£o...";
+    status.textContent = "Enviando sua produção para avaliação...";
     try {
-      // O arquivo de imagem do formulÃ¡rio nÃ£o Ã© enviado publicamente.
-      // A gestÃ£o poderÃ¡ adicionar a imagem apÃ³s a avaliaÃ§Ã£o.
+      // O arquivo de imagem do formulário não é enviado publicamente.
+      // A gestão poderá adicionar a imagem após a avaliação.
       const { error } = await db.from("portal_conteudos").insert(payload);
       if (error) throw error;
       form.reset();
-      status.textContent = "Recebemos sua produÃ§Ã£o! Ela ficarÃ¡ pendente atÃ© a avaliaÃ§Ã£o da gestÃ£o do CAFCA. A gestÃ£o poderÃ¡ incluir uma imagem apÃ³s a aprovaÃ§Ã£o.";
+      status.textContent = "Recebemos sua produção! Ela ficará pendente até a avaliação da gestão do CAFCA. A gestão poderá incluir uma imagem após a aprovação.";
     } catch (error) {
-      console.error("Erro ao enviar produÃ§Ã£o estudantil:", error);
-      status.textContent = "NÃ£o foi possÃ­vel enviar sua produÃ§Ã£o. Tente novamente mais tarde.";
+      console.error("Erro ao enviar produção estudantil:", error);
+      status.textContent = "Não foi possível enviar sua produção. Tente novamente mais tarde.";
     } finally { button.disabled = false; }
   });
 }
@@ -605,42 +605,42 @@ function renderPortalAdmin(rows = []) {
     return (rank[a.status] ?? 4) - (rank[b.status] ?? 4) ||
       new Date(b.created_at || 0) - new Date(a.created_at || 0);
   });
-  const labels = { pendente:"Pendente de avaliaÃ§Ã£o", aprovado:"Aprovado â€” aguardando publicaÃ§Ã£o", publicado:"Publicado", recusado:"Recusado" };
+  const labels = { pendente:"Pendente de avaliação", aprovado:"Aprovado — aguardando publicação", publicado:"Publicado", recusado:"Recusado" };
   target.innerHTML = `
     <form id="portalAdminForm" class="form-card" style="margin-bottom:24px;">
-      <h3>Publicar conteÃºdo em uma seÃ§Ã£o</h3>
-      <label>SeÃ§Ã£o<select name="section" required>
-        <option value="ufmg">InformaÃ§Ãµes UFMG</option>
-        <option value="memoria">MemÃ³ria do CAFCA</option>
-        <option value="calouros">EspaÃ§o dos calouros</option>
-        <option value="noticias">NotÃ­cias e divulgaÃ§Ã£o</option>
+      <h3>Publicar conteúdo em uma seção</h3>
+      <label>Seção<select name="section" required>
+        <option value="ufmg">Informações UFMG</option>
+        <option value="memoria">Memória do CAFCA</option>
+        <option value="calouros">Espaço dos calouros</option>
+        <option value="noticias">Notícias e divulgação</option>
       </select></label>
-      <label>TÃ­tulo<input name="title" maxlength="200" required></label>
-      <label>ApresentaÃ§Ã£o breve<textarea name="summary" rows="3" maxlength="1000"></textarea></label>
-      <label>Texto / informaÃ§Ãµes<textarea name="content" rows="6" maxlength="30000"></textarea></label>
+      <label>Título<input name="title" maxlength="200" required></label>
+      <label>Apresentação breve<textarea name="summary" rows="3" maxlength="1000"></textarea></label>
+      <label>Texto / informações<textarea name="content" rows="6" maxlength="30000"></textarea></label>
       <label>Autoria (opcional)<input name="author_name" maxlength="150"></label>
       <div class="form-grid">
         <label>Semestre<input name="semester" placeholder="Ex.: 2027.1" maxlength="30"></label>
-        <label>GestÃ£o<input name="management" maxlength="150" placeholder="Ex.: GestÃ£o LÃ©lia Gonzalez 2026/2027"></label>
+        <label>Gestão<input name="management" maxlength="150" placeholder="Ex.: Gestão Lélia Gonzalez 2026/2027"></label>
       </div>
       <label>Link externo<input name="source_url" type="url" placeholder="https://"></label>
       <label>Imagem<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
-      <p class="fineprint">JPG, PNG ou WEBP, atÃ© 5 MB. ConteÃºdo publicado pela Ã¡rea administrativa.</p>
-      <button type="submit" class="btn btn-primary">Publicar conteÃºdo</button>
+      <p class="fineprint">JPG, PNG ou WEBP, até 5 MB. Conteúdo publicado pela área administrativa.</p>
+      <button type="submit" class="btn btn-primary">Publicar conteúdo</button>
       <p id="portalAdminStatus" role="status"></p>
     </form>
-    <h3>ConteÃºdos recebidos e publicados</h3>
+    <h3>Conteúdos recebidos e publicados</h3>
     <div id="portalAdminList" class="manage-list">
       ${ordered.length ? ordered.map(x => {
         const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
         const img = safeHttpUrl(x.image_url);
         return `<article class="manage-item">
           <strong>${esc(x.title)}</strong>
-          <p><b>SeÃ§Ã£o:</b> ${esc(portalSectionNames[x.section] || "ProduÃ§Ã£o estudantil")}</p>
-          <p><b>SituaÃ§Ã£o:</b> ${esc(labels[x.status] || x.status)}</p>
+          <p><b>Seção:</b> ${esc(portalSectionNames[x.section] || "Produção estudantil")}</p>
+          <p><b>Situação:</b> ${esc(labels[x.status] || x.status)}</p>
           ${x.author_name ? `<p><b>Autoria:</b> ${esc(x.author_name)}</p>` : ""}
           ${meta.author_email ? `<p><b>E-mail:</b> ${esc(meta.author_email)}</p>` : ""}
-          ${meta.course ? `<p><b>Curso/vÃ­nculo:</b> ${esc(meta.course)}</p>` : ""}
+          ${meta.course ? `<p><b>Curso/vínculo:</b> ${esc(meta.course)}</p>` : ""}
           ${meta.work_type ? `<p><b>Tipo:</b> ${esc(meta.work_type)}</p>` : ""}
           ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
           ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
@@ -653,7 +653,7 @@ function renderPortalAdmin(rows = []) {
             <button type="button" class="danger" data-portal-delete="${esc(x.id)}">Excluir</button>
           </div><small>Recebido em ${esc(date(x.created_at))}</small>
         </article>`;
-      }).join("") : '<p class="muted">Nenhum conteÃºdo cadastrado ou recebido.</p>'}
+      }).join("") : '<p class="muted">Nenhum conteúdo cadastrado ou recebido.</p>'}
     </div>`;
 
   $("#portalAdminForm").addEventListener("submit", async e => {
@@ -671,20 +671,20 @@ function renderPortalAdmin(rows = []) {
       source_url: String(d.get("source_url") || "").trim() ? safeHttpUrl(d.get("source_url")) : null,
       status: "publicado", published_at: new Date().toISOString()
     };
-    if (!payload.title) { status.textContent = "Informe um tÃ­tulo."; return; }
+    if (!payload.title) { status.textContent = "Informe um título."; return; }
     if (String(d.get("source_url") || "").trim() && !payload.source_url) {
-      status.textContent = "O link deve comeÃ§ar com http:// ou https://."; return;
+      status.textContent = "O link deve começar com http:// ou https://."; return;
     }
-    button.disabled = true; status.textContent = "Salvando publicaÃ§Ã£o...";
+    button.disabled = true; status.textContent = "Salvando publicação...";
     try {
       if (image?.size) payload.image_url = await uploadContentImage(image);
       const { error } = await db.from("portal_conteudos").insert(payload);
       if (error) throw error;
       form.reset(); await loadAdmin(); await loadPublic();
-      alert("ConteÃºdo publicado com sucesso!");
+      alert("Conteúdo publicado com sucesso!");
     } catch (error) {
-      console.error("Erro ao publicar conteÃºdo:", error);
-      status.textContent = "NÃ£o foi possÃ­vel publicar: " + (error.message || "verifique as permissÃµes.");
+      console.error("Erro ao publicar conteúdo:", error);
+      status.textContent = "Não foi possível publicar: " + (error.message || "verifique as permissões.");
     } finally { button.disabled = false; }
   });
 
@@ -696,31 +696,31 @@ function renderPortalAdmin(rows = []) {
     const row = ordered.find(x => String(x.id) === id); if (!row) return;
     let changes;
     if (b.dataset.portalEdit) {
-      const title = prompt("TÃ­tulo:", row.title || ""); if (title === null) return;
-      const summary = prompt("ApresentaÃ§Ã£o breve:", row.summary || ""); if (summary === null) return;
-      const content = prompt("Texto / conteÃºdo:", row.content || ""); if (content === null) return;
+      const title = prompt("Título:", row.title || ""); if (title === null) return;
+      const summary = prompt("Apresentação breve:", row.summary || ""); if (summary === null) return;
+      const content = prompt("Texto / conteúdo:", row.content || ""); if (content === null) return;
       const rawLink = prompt("Link externo (vazio para remover):", row.source_url || ""); if (rawLink === null) return;
       const source_url = rawLink.trim() ? safeHttpUrl(rawLink.trim()) : null;
-      if (rawLink.trim() && !source_url) { alert("O link deve comeÃ§ar com http:// ou https://."); return; }
+      if (rawLink.trim() && !source_url) { alert("O link deve começar com http:// ou https://."); return; }
       changes = { title:title.trim(), summary:summary.trim(), content:content.trim(), source_url };
     } else if (b.dataset.portalPublish) {
-      if (!confirm("Publicar este conteÃºdo no site?")) return;
+      if (!confirm("Publicar este conteúdo no site?")) return;
       changes = { status:"publicado", published_at:new Date().toISOString() };
     } else if (b.dataset.portalUnpublish) {
-      if (!confirm("Retirar este conteÃºdo do ar?")) return;
+      if (!confirm("Retirar este conteúdo do ar?")) return;
       changes = { status:"aprovado", published_at:null };
     } else if (b.dataset.portalReject) {
       if (!confirm("Marcar este envio como recusado?")) return;
       changes = { status:"recusado", published_at:null };
     } else if (b.dataset.portalDelete) {
-      if (!confirm("Excluir definitivamente este conteÃºdo?")) return;
+      if (!confirm("Excluir definitivamente este conteúdo?")) return;
       const { error } = await db.from("portal_conteudos").delete().eq("id", row.id);
-      if (error) alert("NÃ£o foi possÃ­vel excluir: " + error.message);
+      if (error) alert("Não foi possível excluir: " + error.message);
       else { await loadAdmin(); await loadPublic(); }
       return;
     }
     const { error } = await db.from("portal_conteudos").update(changes).eq("id", row.id);
-    if (error) alert("NÃ£o foi possÃ­vel atualizar: " + error.message);
+    if (error) alert("Não foi possível atualizar: " + error.message);
     else { await loadAdmin(); await loadPublic(); }
   });
   list.querySelectorAll("[data-portal-image]").forEach(input => {
@@ -731,10 +731,10 @@ function renderPortalAdmin(rows = []) {
         const image_url = await uploadContentImage(file);
         const { error } = await db.from("portal_conteudos").update({ image_url }).eq("id", input.dataset.portalImage);
         if (error) throw error;
-        await loadAdmin(); await loadPublic(); alert("Imagem adicionada Ã  publicaÃ§Ã£o.");
+        await loadAdmin(); await loadPublic(); alert("Imagem adicionada à publicação.");
       } catch (error) {
         console.error("Erro ao enviar imagem:", error);
-        alert("NÃ£o foi possÃ­vel adicionar a imagem: " + error.message);
+        alert("Não foi possível adicionar a imagem: " + error.message);
         input.disabled = false;
       }
     });
@@ -779,7 +779,7 @@ async function loadPublic() {
 
     if (error) {
       $(target).innerHTML =
-        '<p class="muted">NÃ£o foi possÃ­vel carregar esta seÃ§Ã£o no momento.</p>';
+        '<p class="muted">Não foi possível carregar esta seção no momento.</p>';
       console.error("Erro ao carregar " + table + ":", error);
       continue;
     }
@@ -797,7 +797,7 @@ async function loadPublic() {
                 <p>${esc(x.description || "Documento do CAFCA")}</p>
               </div>
               <a href="${esc(x.file_url || "#")}" target="_blank" rel="noopener">
-                Abrir documento â†—
+                Abrir documento ↗
               </a>
             </div>
           `).join("")
@@ -830,7 +830,7 @@ $("#bookSearch").addEventListener("input", () => {
 });
 
 // ============================================
-// ABRIR SOLICITAÃ‡ÃƒO DE EMPRÃ‰STIMO
+// ABRIR SOLICITAÇÃO DE EMPRÉSTIMO
 // ============================================
 
 $("#books").addEventListener("click", e => {
@@ -842,7 +842,7 @@ $("#books").addEventListener("click", e => {
   );
 
   if (!book) {
-    alert("NÃ£o foi possÃ­vel localizar este livro.");
+    alert("Não foi possível localizar este livro.");
     return;
   }
 
@@ -855,13 +855,13 @@ $("#books").addEventListener("click", e => {
 
   const submit = form.querySelector('button[type="submit"]');
   submit.disabled = false;
-  submit.textContent = "Enviar solicitaÃ§Ã£o";
+  submit.textContent = "Enviar solicitação";
 
   loanDialog.showModal();
 });
 
 // ============================================
-// ENVIAR SOLICITAÃ‡ÃƒO AO SUPABASE
+// ENVIAR SOLICITAÇÃO AO SUPABASE
 // ============================================
 
 $("#publicLoanForm").addEventListener("submit", async e => {
@@ -888,34 +888,34 @@ $("#publicLoanForm").addEventListener("submit", async e => {
   }
 
   button.disabled = true;
-  status.textContent = "Enviando solicitaÃ§Ã£o...";
+  status.textContent = "Enviando solicitação...";
 
   try {
     const { error } = await db.from("book_loans").insert(payload);
     if (error) throw error;
 
     status.textContent =
-      "SolicitaÃ§Ã£o recebida! A gestÃ£o do CAFCA farÃ¡ a avaliaÃ§Ã£o e combinarÃ¡ a retirada.";
+      "Solicitação recebida! A gestão do CAFCA fará a avaliação e combinará a retirada.";
 
     form.reset();
-    button.textContent = "SolicitaÃ§Ã£o enviada";
+    button.textContent = "Solicitação enviada";
   } catch (error) {
-    console.error("Erro ao solicitar emprÃ©stimo:", error);
+    console.error("Erro ao solicitar empréstimo:", error);
     status.textContent =
-      "NÃ£o foi possÃ­vel enviar a solicitaÃ§Ã£o. Tente novamente mais tarde.";
+      "Não foi possível enviar a solicitação. Tente novamente mais tarde.";
     button.disabled = false;
   }
 });
 
 // ============================================
-// FORMULÃRIOS PÃšBLICOS E NOTIFICAÃ‡Ã•ES
+// FORMULÁRIOS PÚBLICOS E NOTIFICAÇÕES
 // ============================================
 
 async function publicForm(id, table, required, statusId) {
   const formElement = $(id);
 
   if (!formElement) {
-    console.warn("FormulÃ¡rio nÃ£o encontrado:", id);
+    console.warn("Formulário não encontrado:", id);
     return;
   }
 
@@ -964,13 +964,13 @@ async function publicForm(id, table, required, statusId) {
       payload.email &&
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)
     ) {
-      status.textContent = "Informe um endereÃ§o de e-mail vÃ¡lido.";
+      status.textContent = "Informe um endereço de e-mail válido.";
       return;
     }
 
     if (isOccurrence && !payload.email && !payload.phone) {
       status.textContent =
-        "Informe um e-mail ou telefone para que o CAFCA possa entrar em contato, se necessÃ¡rio.";
+        "Informe um e-mail ou telefone para que o CAFCA possa entrar em contato, se necessário.";
       return;
     }
 
@@ -993,12 +993,12 @@ async function publicForm(id, table, required, statusId) {
       form.reset();
 
       status.textContent = emailSent
-        ? "Sua mensagem foi recebida e registrada. A equipe do CAFCA tambÃ©m foi notificada por e-mail. Obrigado por entrar em contato!"
-        : "Sua mensagem foi registrada no portal, mas nÃ£o foi possÃ­vel confirmar o envio da notificaÃ§Ã£o por e-mail Ã  equipe do CAFCA.";
+        ? "Sua mensagem foi recebida e registrada. A equipe do CAFCA também foi notificada por e-mail. Obrigado por entrar em contato!"
+        : "Sua mensagem foi registrada no portal, mas não foi possível confirmar o envio da notificação por e-mail à equipe do CAFCA.";
     } catch (error) {
-      console.error("Erro ao registrar formulÃ¡rio pÃºblico:", error);
+      console.error("Erro ao registrar formulário público:", error);
       status.textContent =
-        "NÃ£o foi possÃ­vel registrar sua mensagem. Confira os campos e tente novamente.";
+        "Não foi possível registrar sua mensagem. Confira os campos e tente novamente.";
     } finally {
       if (button) button.disabled = false;
     }
@@ -1009,7 +1009,7 @@ publicForm("#requestForm", "student_requests", "message", "#requestStatus");
 publicForm("#occurrenceForm", "occurrences", "description", "#occurrenceStatus");
 
 // ============================================
-// RECUPERAÃ‡ÃƒO DE SENHA POR E-MAIL
+// RECUPERAÇÃO DE SENHA POR E-MAIL
 // ============================================
 
 $("#forgotPassword").onclick = async () => {
@@ -1017,7 +1017,7 @@ $("#forgotPassword").onclick = async () => {
 
   if (!email) {
     $("#loginStatus").textContent =
-      "Informe seu e-mail para receber o link de recuperaÃ§Ã£o.";
+      "Informe seu e-mail para receber o link de recuperação.";
     return;
   }
 
@@ -1026,8 +1026,8 @@ $("#forgotPassword").onclick = async () => {
   });
 
   $("#loginStatus").textContent = error
-    ? "NÃ£o foi possÃ­vel enviar agora. Aguarde o limite de envio e tente novamente."
-    : "Se o e-mail estiver cadastrado, vocÃª receberÃ¡ instruÃ§Ãµes para redefinir a senha.";
+    ? "Não foi possível enviar agora. Aguarde o limite de envio e tente novamente."
+    : "Se o e-mail estiver cadastrado, você receberá instruções para redefinir a senha.";
 };
 
 // ============================================
@@ -1046,7 +1046,7 @@ $("#loginForm").onsubmit = async e => {
 
   if (error) {
     $("#loginStatus").textContent =
-      "NÃ£o foi possÃ­vel entrar. Confira os dados ou recupere a senha.";
+      "Não foi possível entrar. Confira os dados ou recupere a senha.";
     return;
   }
 
@@ -1059,7 +1059,7 @@ $("#loginForm").onsubmit = async e => {
   if (profileError || profile?.role !== "admin") {
     await db.auth.signOut();
     $("#loginStatus").textContent =
-      "Esta conta nÃ£o possui acesso administrativo.";
+      "Esta conta não possui acesso administrativo.";
     return;
   }
 
@@ -1073,7 +1073,7 @@ $("#loginForm").onsubmit = async e => {
 };
 
 // ============================================
-// SAIR DA ÃREA ADMINISTRATIVA
+// SAIR DA ÁREA ADMINISTRATIVA
 // ============================================
 
 $("#logout").onclick = async () => {
@@ -1093,7 +1093,7 @@ async function removeRow(table, id) {
 
   if (error) {
     console.error("Erro ao excluir:", error);
-    alert("NÃ£o foi possÃ­vel excluir: " + error.message);
+    alert("Não foi possível excluir: " + error.message);
   } else {
     await loadAdmin();
     await loadPublic();
@@ -1107,32 +1107,32 @@ async function removeRow(table, id) {
 async function editRow(table, row) {
   const fields = {
     events: [
-      ["title", "TÃ­tulo"],
-      ["description", "DescriÃ§Ã£o"],
-      ["event_date", "Data e horÃ¡rio (formato ISO, ou deixe vazio)"],
+      ["title", "Título"],
+      ["description", "Descrição"],
+      ["event_date", "Data e horário (formato ISO, ou deixe vazio)"],
       ["location", "Local"],
-      ["display_order", "Ordem de exibiÃ§Ã£o (0 = primeiro)"]
+      ["display_order", "Ordem de exibição (0 = primeiro)"]
     ],
 
     books: [
-      ["title", "TÃ­tulo"],
+      ["title", "Título"],
       ["author", "Autor"],
       ["publisher", "Editora"],
-      ["publication_year", "Ano de publicaÃ§Ã£o"],
+      ["publication_year", "Ano de publicação"],
       ["category", "Categoria"],
       ["status", "Disponibilidade"]
     ],
 
     news: [
-      ["title", "TÃ­tulo"],
-      ["content", "ConteÃºdo"]
+      ["title", "Título"],
+      ["content", "Conteúdo"]
     ]
   };
 
   const selectedFields = fields[table];
 
   if (!selectedFields) {
-    alert("A ediÃ§Ã£o ainda nÃ£o estÃ¡ disponÃ­vel para este tipo de registro.");
+    alert("A edição ainda não está disponível para este tipo de registro.");
     return;
   }
 
@@ -1142,7 +1142,7 @@ async function editRow(table, row) {
     const current = row[key] ?? "";
 
     const value = prompt(
-      "Editar " + label + ":\n\nPara manter o valor atual, nÃ£o altere o texto.",
+      "Editar " + label + ":\n\nPara manter o valor atual, não altere o texto.",
       current
     );
 
@@ -1154,7 +1154,7 @@ async function editRow(table, row) {
   }
 
   if (Object.keys(changes).length === 0) {
-    alert("Nenhuma alteraÃ§Ã£o foi feita.");
+    alert("Nenhuma alteração foi feita.");
     return;
   }
 
@@ -1162,7 +1162,7 @@ async function editRow(table, row) {
     const parsedDate = new Date(changes.event_date);
 
     if (Number.isNaN(parsedDate.getTime())) {
-      alert("A data informada nÃ£o Ã© vÃ¡lida. Nenhuma alteraÃ§Ã£o foi salva.");
+      alert("A data informada não é válida. Nenhuma alteração foi salva.");
       return;
     }
 
@@ -1181,7 +1181,7 @@ async function editRow(table, row) {
       !Number.isInteger(order) ||
       order < 0
     ) {
-      alert("Informe uma ordem vÃ¡lida, usando nÃºmero inteiro igual ou maior que zero.");
+      alert("Informe uma ordem válida, usando número inteiro igual ou maior que zero.");
       return;
     }
 
@@ -1195,7 +1195,7 @@ async function editRow(table, row) {
       const year = Number(changes.publication_year);
 
       if (!Number.isInteger(year) || year < 0) {
-        alert("Informe um ano vÃ¡lido.");
+        alert("Informe um ano válido.");
         return;
       }
 
@@ -1210,7 +1210,7 @@ async function editRow(table, row) {
 
   if (error) {
     console.error("Erro ao editar registro:", error);
-    alert("NÃ£o foi possÃ­vel salvar as alteraÃ§Ãµes: " + error.message);
+    alert("Não foi possível salvar as alterações: " + error.message);
     return;
   }
 
@@ -1289,7 +1289,7 @@ function manage(target, rows, table, titleField, bodyField) {
             background:#f1f5f2;
             border-radius:10px;
           ">
-            <strong>Imagem da publicaÃ§Ã£o</strong>
+            <strong>Imagem da publicação</strong>
 
             ${x.image_url ? `
               <img
@@ -1327,7 +1327,7 @@ function manage(target, rows, table, titleField, bodyField) {
               >
             </label>
 
-            <small>JPG, PNG ou WEBP. Tamanho mÃ¡ximo: 5 MB.</small>
+            <small>JPG, PNG ou WEBP. Tamanho máximo: 5 MB.</small>
           </div>
         ` : "";
 
@@ -1399,7 +1399,7 @@ function manage(target, rows, table, titleField, bodyField) {
         !Number.isInteger(Number(value)) ||
         Number(value) < 0
       ) {
-        alert("Informe um nÃºmero inteiro igual ou maior que zero.");
+        alert("Informe um número inteiro igual ou maior que zero.");
         return;
       }
 
@@ -1421,7 +1421,7 @@ function manage(target, rows, table, titleField, bodyField) {
 
       } catch (error) {
         console.error("Erro ao atualizar ordem:", error);
-        alert("NÃ£o foi possÃ­vel salvar a ordem: " + error.message);
+        alert("Não foi possível salvar a ordem: " + error.message);
 
         button.disabled = false;
         button.textContent = "Salvar ordem";
@@ -1456,18 +1456,18 @@ function manage(target, rows, table, titleField, bodyField) {
 
       } catch (error) {
         console.error("Erro ao enviar imagem:", error);
-        alert("NÃ£o foi possÃ­vel salvar a imagem: " + error.message);
+        alert("Não foi possível salvar a imagem: " + error.message);
         input.disabled = false;
       }
     });
   });
 
-  // Retirar imagem da publicaÃ§Ã£o
+  // Retirar imagem da publicação
   $(target).querySelectorAll("[data-remove-image]").forEach(button => {
     button.onclick = async () => {
       const id = button.dataset.removeImage;
 
-      if (!confirm("Deseja retirar a imagem desta publicaÃ§Ã£o?")) return;
+      if (!confirm("Deseja retirar a imagem desta publicação?")) return;
 
       button.disabled = true;
 
@@ -1479,14 +1479,14 @@ function manage(target, rows, table, titleField, bodyField) {
 
         if (error) throw error;
 
-        alert("Imagem retirada da publicaÃ§Ã£o.");
+        alert("Imagem retirada da publicação.");
 
         await loadAdmin();
         await loadPublic();
 
       } catch (error) {
         console.error("Erro ao retirar imagem:", error);
-        alert("NÃ£o foi possÃ­vel retirar a imagem: " + error.message);
+        alert("Não foi possível retirar a imagem: " + error.message);
         button.disabled = false;
       }
     };
@@ -1512,7 +1512,7 @@ async function fetchTable(table, order = "created_at", ascending = false) {
 }
 
 // ============================================
-// GERENCIAR EMPRÃ‰STIMOS
+// GERENCIAR EMPRÉSTIMOS
 // ============================================
 
 async function renderLoans() {
@@ -1525,7 +1525,7 @@ async function renderLoans() {
 
   if (!loans.length) {
     target.innerHTML =
-      '<p class="muted">Nenhuma solicitaÃ§Ã£o ou emprÃ©stimo registrado.</p>';
+      '<p class="muted">Nenhuma solicitação ou empréstimo registrado.</p>';
     return;
   }
 
@@ -1537,7 +1537,7 @@ async function renderLoans() {
     if (loan.status === "Solicitado") {
       actions = `
         <button type="button" data-loan-action="aprovar"
-          data-loan-id="${esc(loan.id)}">Aprovar solicitaÃ§Ã£o</button>
+          data-loan-id="${esc(loan.id)}">Aprovar solicitação</button>
         <button type="button" class="danger"
           data-loan-action="recusar" data-loan-id="${esc(loan.id)}">
           Recusar
@@ -1555,9 +1555,9 @@ async function renderLoans() {
     if (loan.status === "Emprestado") {
       actions = `
         <button type="button" data-loan-action="renovacao"
-          data-loan-id="${esc(loan.id)}">Renovar emprÃ©stimo</button>
+          data-loan-id="${esc(loan.id)}">Renovar empréstimo</button>
         <button type="button" data-loan-action="devolucao"
-          data-loan-id="${esc(loan.id)}">Registrar devoluÃ§Ã£o</button>
+          data-loan-id="${esc(loan.id)}">Registrar devolução</button>
       `;
     }
 
@@ -1567,34 +1567,34 @@ async function renderLoans() {
 
     return `
       <article class="manage-item">
-        <strong>${esc(book?.title || "Livro nÃ£o localizado")}</strong>
+        <strong>${esc(book?.title || "Livro não localizado")}</strong>
         <p><b>Estudante:</b> ${esc(loan.borrower_name)}</p>
         <p><b>E-mail:</b> ${esc(loan.borrower_email)}</p>
-        <p><b>MatrÃ­cula:</b> ${esc(loan.borrower_registration)}</p>
-        <p><b>SituaÃ§Ã£o:</b> ${esc(loan.status)}</p>
+        <p><b>Matrícula:</b> ${esc(loan.borrower_registration)}</p>
+        <p><b>Situação:</b> ${esc(loan.status)}</p>
 
         ${loan.loan_date ? `<p><b>Retirada:</b> ${esc(dateOnly(loan.loan_date))}</p>` : ""}
-        ${loan.due_date ? `<p><b>DevoluÃ§Ã£o prevista:</b> ${esc(dateOnly(loan.due_date))}</p>` : ""}
+        ${loan.due_date ? `<p><b>Devolução prevista:</b> ${esc(dateOnly(loan.due_date))}</p>` : ""}
 
-        <p><b>RenovaÃ§Ãµes realizadas:</b> ${Number(loan.renewal_count || 0)}</p>
+        <p><b>Renovações realizadas:</b> ${Number(loan.renewal_count || 0)}</p>
 
         ${history.length ? `
           <details>
-            <summary>HistÃ³rico de renovaÃ§Ãµes</summary>
+            <summary>Histórico de renovações</summary>
             ${history.map((item, index) => `
               <p>
-                <b>RenovaÃ§Ã£o ${index + 1}</b><br>
+                <b>Renovação ${index + 1}</b><br>
                 Prazo anterior: ${esc(dateOnly(item.previous_due_date))}<br>
                 Novo prazo: ${esc(dateOnly(item.new_due_date))}<br>
                 Realizada em: ${esc(date(item.renewed_at))}<br>
-                ResponsÃ¡vel: ${esc(item.renewed_by || "GestÃ£o do CAFCA")}
+                Responsável: ${esc(item.renewed_by || "Gestão do CAFCA")}
               </p>
             `).join("")}
           </details>
         ` : ""}
 
         ${loan.returned_at ? `<p><b>Devolvido em:</b> ${esc(date(loan.returned_at))}</p>` : ""}
-        <small>SolicitaÃ§Ã£o recebida: ${esc(date(loan.created_at))}</small>
+        <small>Solicitação recebida: ${esc(date(loan.created_at))}</small>
         <div class="manage-actions">${actions}</div>
       </article>
     `;
@@ -1602,7 +1602,7 @@ async function renderLoans() {
 }
 
 // ============================================
-// AÃ‡Ã•ES ADMINISTRATIVAS DOS EMPRÃ‰STIMOS
+// AÇÕES ADMINISTRATIVAS DOS EMPRÉSTIMOS
 // ============================================
 
 $("#manageLoans").addEventListener("click", async e => {
@@ -1614,28 +1614,28 @@ $("#manageLoans").addEventListener("click", async e => {
   const changes = {};
 
   if (action === "aprovar") {
-    if (!confirm("Deseja aprovar esta solicitaÃ§Ã£o?")) return;
+    if (!confirm("Deseja aprovar esta solicitação?")) return;
     changes.status = "Aprovado";
   }
 
   if (action === "recusar") {
-    if (!confirm("Deseja recusar esta solicitaÃ§Ã£o?")) return;
+    if (!confirm("Deseja recusar esta solicitação?")) return;
     changes.status = "Recusado";
   }
 
   if (action === "retirada") {
-    const dueDate = prompt("Informe a data prevista para devoluÃ§Ã£o (AAAA-MM-DD):");
+    const dueDate = prompt("Informe a data prevista para devolução (AAAA-MM-DD):");
     if (!dueDate) return;
 
     if (!isValidDate(dueDate)) {
-      alert("Informe uma data vÃ¡lida no formato AAAA-MM-DD.");
+      alert("Informe uma data válida no formato AAAA-MM-DD.");
       return;
     }
 
     const today = new Date().toISOString().slice(0, 10);
 
     if (dueDate <= today) {
-      alert("A data prevista deve ser posterior Ã  data de hoje.");
+      alert("A data prevista deve ser posterior à data de hoje.");
       return;
     }
 
@@ -1652,38 +1652,38 @@ $("#manageLoans").addEventListener("click", async e => {
       .single();
 
     if (fetchError) {
-      alert("NÃ£o foi possÃ­vel consultar o emprÃ©stimo: " + fetchError.message);
+      alert("Não foi possível consultar o empréstimo: " + fetchError.message);
       return;
     }
 
     if (currentLoan.status !== "Emprestado") {
-      alert("Somente emprÃ©stimos em andamento podem ser renovados.");
+      alert("Somente empréstimos em andamento podem ser renovados.");
       return;
     }
 
     const oldDueDate = currentLoan.due_date;
 
     if (!oldDueDate) {
-      alert("Este emprÃ©stimo nÃ£o possui uma data de devoluÃ§Ã£o registrada.");
+      alert("Este empréstimo não possui uma data de devolução registrada.");
       return;
     }
 
     const newDueDate = prompt(
-      "Data atual de devoluÃ§Ã£o: " + dateOnly(oldDueDate) +
-      "\n\nInforme a nova data de devoluÃ§Ã£o (AAAA-MM-DD):"
+      "Data atual de devolução: " + dateOnly(oldDueDate) +
+      "\n\nInforme a nova data de devolução (AAAA-MM-DD):"
     );
 
     if (!newDueDate) return;
 
     if (!isValidDate(newDueDate)) {
-      alert("Informe uma data vÃ¡lida no formato AAAA-MM-DD.");
+      alert("Informe uma data válida no formato AAAA-MM-DD.");
       return;
     }
 
     const today = new Date().toISOString().slice(0, 10);
 
     if (newDueDate <= today) {
-      alert("A nova data precisa ser posterior Ã  data de hoje.");
+      alert("A nova data precisa ser posterior à data de hoje.");
       return;
     }
 
@@ -1700,7 +1700,7 @@ $("#manageLoans").addEventListener("click", async e => {
       previous_due_date: oldDueDate,
       new_due_date: newDueDate,
       renewed_at: new Date().toISOString(),
-      renewed_by: currentUser?.email || "GestÃ£o do CAFCA"
+      renewed_by: currentUser?.email || "Gestão do CAFCA"
     };
 
     changes.due_date = newDueDate;
@@ -1708,14 +1708,14 @@ $("#manageLoans").addEventListener("click", async e => {
     changes.renewal_history = [...history, renewalRecord];
 
     if (!confirm(
-      "Confirmar renovaÃ§Ã£o?\n\n" +
+      "Confirmar renovação?\n\n" +
       "Prazo anterior: " + dateOnly(oldDueDate) + "\n" +
       "Novo prazo: " + dateOnly(newDueDate)
     )) return;
   }
 
   if (action === "devolucao") {
-    if (!confirm("Confirmar a devoluÃ§Ã£o deste livro?")) return;
+    if (!confirm("Confirmar a devolução deste livro?")) return;
     changes.status = "Devolvido";
     changes.returned_at = new Date().toISOString();
   }
@@ -1746,19 +1746,19 @@ $("#manageLoans").addEventListener("click", async e => {
 
       if (bookError) {
         console.error("Erro ao atualizar disponibilidade:", bookError);
-        alert("O emprÃ©stimo foi registrado, mas nÃ£o foi possÃ­vel atualizar a disponibilidade: " + bookError.message);
+        alert("O empréstimo foi registrado, mas não foi possível atualizar a disponibilidade: " + bookError.message);
       }
     }
 
     if (action === "devolucao" && loan.book_id) {
       const { error: bookError } = await db
         .from("books")
-        .update({ status: "DisponÃ­vel" })
+        .update({ status: "Disponível" })
         .eq("id", loan.book_id);
 
       if (bookError) {
         console.error("Erro ao atualizar disponibilidade:", bookError);
-        alert("A devoluÃ§Ã£o foi registrada, mas nÃ£o foi possÃ­vel atualizar a disponibilidade: " + bookError.message);
+        alert("A devolução foi registrada, mas não foi possível atualizar a disponibilidade: " + bookError.message);
       }
     }
 
@@ -1781,34 +1781,34 @@ $("#manageLoans").addEventListener("click", async e => {
 
     if (action === "aprovar") {
       alert(emailSent
-        ? "SolicitaÃ§Ã£o aprovada! O e-mail de confirmaÃ§Ã£o foi enviado ao estudante."
-        : "SolicitaÃ§Ã£o aprovada, mas nÃ£o foi possÃ­vel confirmar o envio do e-mail. Verifique os Logs da funÃ§Ã£o no Supabase.");
+        ? "Solicitação aprovada! O e-mail de confirmação foi enviado ao estudante."
+        : "Solicitação aprovada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase.");
     }
 
     if (action === "retirada") {
       alert(emailSent
-        ? "Retirada registrada! O e-mail com o prazo de devoluÃ§Ã£o foi enviado ao estudante."
-        : "Retirada registrada, mas nÃ£o foi possÃ­vel confirmar o envio do e-mail. Verifique os Logs da funÃ§Ã£o no Supabase.");
+        ? "Retirada registrada! O e-mail com o prazo de devolução foi enviado ao estudante."
+        : "Retirada registrada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase.");
     }
 
     if (action === "renovacao") {
       alert(emailSent
-        ? "EmprÃ©stimo renovado! O histÃ³rico foi atualizado e o e-mail com o novo prazo foi enviado."
-        : "EmprÃ©stimo renovado e histÃ³rico atualizado, mas nÃ£o foi possÃ­vel confirmar o envio do e-mail. Verifique os Logs da funÃ§Ã£o no Supabase.");
+        ? "Empréstimo renovado! O histórico foi atualizado e o e-mail com o novo prazo foi enviado."
+        : "Empréstimo renovado e histórico atualizado, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase.");
     }
 
     if (action === "devolucao") {
       alert(emailSent
-        ? "DevoluÃ§Ã£o registrada! O e-mail de confirmaÃ§Ã£o foi enviado ao estudante."
-        : "DevoluÃ§Ã£o registrada, mas nÃ£o foi possÃ­vel confirmar o envio do e-mail. Verifique os Logs da funÃ§Ã£o no Supabase.");
+        ? "Devolução registrada! O e-mail de confirmação foi enviado ao estudante."
+        : "Devolução registrada, mas não foi possível confirmar o envio do e-mail. Verifique os Logs da função no Supabase.");
     }
 
     if (action === "recusar") {
-      alert("SolicitaÃ§Ã£o recusada.");
+      alert("Solicitação recusada.");
     }
   } catch (error) {
-    console.error("Erro ao atualizar emprÃ©stimo:", error);
-    alert("NÃ£o foi possÃ­vel atualizar o emprÃ©stimo: " + (error.message || "Erro desconhecido."));
+    console.error("Erro ao atualizar empréstimo:", error);
+    alert("Não foi possível atualizar o empréstimo: " + (error.message || "Erro desconhecido."));
     button.disabled = false;
   }
 });
@@ -1839,7 +1839,7 @@ async function loadAdmin() {
 }
 
 // ============================================
-// CADASTRAR EVENTOS, LIVROS E NOTÃCIAS
+// CADASTRAR EVENTOS, LIVROS E NOTÍCIAS
 // ============================================
 
 async function insertForm(id, table, transform = {}) {
@@ -1868,7 +1868,7 @@ async function insertForm(id, table, transform = {}) {
         const year = Number(f.publication_year);
 
         if (!Number.isInteger(year) || year < 0) {
-          alert("Informe um ano de publicaÃ§Ã£o vÃ¡lido.");
+          alert("Informe um ano de publicação válido.");
           return;
         }
 
@@ -1880,7 +1880,7 @@ async function insertForm(id, table, transform = {}) {
       const order = f.display_order === "" ? 0 : Number(f.display_order);
 
       if (!Number.isInteger(order) || order < 0) {
-        alert("Informe uma ordem vÃ¡lida, usando um nÃºmero inteiro igual ou maior que zero.");
+        alert("Informe uma ordem válida, usando um número inteiro igual ou maior que zero.");
         return;
       }
 
@@ -1892,7 +1892,7 @@ async function insertForm(id, table, transform = {}) {
         const parsedDate = new Date(f.event_date);
 
         if (Number.isNaN(parsedDate.getTime())) {
-          alert("Informe uma data vÃ¡lida.");
+          alert("Informe uma data válida.");
           return;
         }
 
@@ -1904,7 +1904,7 @@ async function insertForm(id, table, transform = {}) {
     if (button) button.disabled = true;
 
     try {
-      // Envia a imagem antes de cadastrar o conteÃºdo
+      // Envia a imagem antes de cadastrar o conteúdo
       if (
         ["events", "news"].includes(table) &&
         imageFile &&
@@ -1917,7 +1917,7 @@ async function insertForm(id, table, transform = {}) {
 
       if (error) {
         console.error("Erro ao cadastrar em " + table + ":", error);
-        alert("NÃ£o foi possÃ­vel salvar.\n\nDetalhe do erro: " + error.message);
+        alert("Não foi possível salvar.\n\nDetalhe do erro: " + error.message);
         return;
       }
 
@@ -1928,7 +1928,7 @@ async function insertForm(id, table, transform = {}) {
 
       alert(table === "books"
         ? "Exemplar cadastrado com sucesso!"
-        : "ConteÃºdo salvo e publicado.");
+        : "Conteúdo salvo e publicado.");
     } catch (error) {
       console.error("Erro inesperado no cadastro:", error);
       alert("Ocorreu um erro: " + (error.message || "Tente novamente."));
@@ -1984,7 +1984,7 @@ $("#documentForm").onsubmit = async e => {
 
   if (error) {
     console.error("Erro ao registrar documento:", error);
-    alert("Arquivo enviado, mas nÃ£o foi possÃ­vel registrar o documento: " + error.message);
+    alert("Arquivo enviado, mas não foi possível registrar o documento: " + error.message);
     return;
   }
 
@@ -1996,7 +1996,7 @@ $("#documentForm").onsubmit = async e => {
 };
 
 // ============================================
-// INICIALIZAÃ‡ÃƒO
+// INICIALIZAÇÃO
 // ============================================
 
 setupStudentWorkForm();
