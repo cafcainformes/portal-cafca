@@ -616,11 +616,44 @@ function renderPortalAdmin(rows = []) {
       new Date(b.created_at || 0) - new Date(a.created_at || 0);
   });
   const labels = { pendente:"Pendente de avaliação", aprovado:"Aprovado — aguardando publicação", publicado:"Publicado", recusado:"Recusado" };
+  const digitalBooks = ordered.filter(x => x.section === "biblioteca_digital");
+  const otherContents = ordered.filter(x => x.section !== "biblioteca_digital");
   target.innerHTML = `
+    <div class="admin-columns" style="margin-bottom:30px;">
+      <form id="digitalBookForm" class="form-card">
+        <h3>Cadastrar livro na Biblioteca Digital</h3>
+        <label>Título do livro<input name="title" maxlength="200" required></label>
+        <label>Autor(a)<input name="author_name" maxlength="150"></label>
+        <label>Área / categoria<input name="management" maxlength="120" placeholder="Ex.: Filosofia política, Ética, Estética"></label>
+        <label>Descrição breve<textarea name="summary" rows="4" maxlength="1000" placeholder="Apresentação do livro (opcional)"></textarea></label>
+        <label>Link do Google Drive<input name="source_url" type="url" placeholder="https://drive.google.com/..." required></label>
+        <p class="fineprint">Configure o compartilhamento do arquivo ou da pasta no Drive para que as pessoas com o link possam acessar. O CAFCA não hospeda o PDF.</p>
+        <button type="submit" class="btn btn-primary">Adicionar livro ao acervo</button>
+        <p id="digitalBookStatus" role="status"></p>
+      </form>
+      <div>
+        <h3>Livros cadastrados</h3>
+        <div id="digitalBookAdminList" class="manage-list">
+          ${digitalBooks.length ? digitalBooks.map(x => `
+            <article class="manage-item">
+              <strong>${esc(x.title)}</strong>
+              ${x.author_name ? `<p><b>Autoria:</b> ${esc(x.author_name)}</p>` : ""}
+              ${x.management ? `<p><b>Categoria:</b> ${esc(x.management)}</p>` : ""}
+              ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
+              <p><a href="${esc(safeHttpUrl(x.source_url) || "#")}" target="_blank" rel="noopener noreferrer">Abrir link cadastrado ↗</a></p>
+              <div class="manage-actions">
+                <button type="button" data-digital-edit="${esc(x.id)}">Editar</button>
+                <button type="button" class="danger" data-digital-delete="${esc(x.id)}">Excluir</button>
+              </div>
+            </article>
+          `).join("") : '<p class="muted">Nenhum livro cadastrado.</p>'}
+        </div>
+      </div>
+    </div>
+    <h3>Outras publicações e conteúdos recebidos</h3>
     <form id="portalAdminForm" class="form-card" style="margin-bottom:24px;">
       <h3>Publicar conteúdo em uma seção</h3>
       <label>Seção<select name="section" required>
-        <option value="biblioteca_digital">Biblioteca Digital do CAFCA</option>
         <option value="ufmg">Informações UFMG</option>
         <option value="memoria">Memória do CAFCA</option>
         <option value="calouros">Espaço dos calouros</option>
@@ -642,7 +675,7 @@ function renderPortalAdmin(rows = []) {
     </form>
     <h3>Conteúdos recebidos e publicados</h3>
     <div id="portalAdminList" class="manage-list">
-      ${ordered.length ? ordered.map(x => {
+      ${otherContents.length ? otherContents.map(x => {
         const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
         const img = safeHttpUrl(x.image_url);
         return `<article class="manage-item">
@@ -666,6 +699,73 @@ function renderPortalAdmin(rows = []) {
         </article>`;
       }).join("") : '<p class="muted">Nenhum conteúdo cadastrado ou recebido.</p>'}
     </div>`;
+
+  $("#digitalBookForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const status = $("#digitalBookStatus");
+    const d = new FormData(form);
+    const rawLink = String(d.get("source_url") || "").trim();
+    const source_url = safeHttpUrl(rawLink);
+    if (!source_url) {
+      status.textContent = "Informe um link válido do Google Drive (https://).";
+      return;
+    }
+    const payload = {
+      section: "biblioteca_digital",
+      title: String(d.get("title") || "").trim(),
+      author_name: String(d.get("author_name") || "").trim() || null,
+      management: String(d.get("management") || "").trim() || "Livro digital",
+      summary: String(d.get("summary") || "").trim(),
+      content: "",
+      source_url,
+      status: "publicado",
+      published_at: new Date().toISOString()
+    };
+    if (!payload.title) { status.textContent = "Informe o título do livro."; return; }
+    button.disabled = true;
+    status.textContent = "Adicionando livro ao acervo...";
+    try {
+      const { error } = await db.from("portal_conteudos").insert(payload);
+      if (error) throw error;
+      form.reset();
+      await loadAdmin();
+      await loadPublic();
+      alert("Livro adicionado à Biblioteca Digital!");
+    } catch (error) {
+      console.error("Erro ao cadastrar livro digital:", error);
+      status.textContent = "Não foi possível cadastrar o livro: " + (error.message || "verifique as permissões.");
+    } finally { button.disabled = false; }
+  });
+
+  $("#digitalBookAdminList").addEventListener("click", async e => {
+    const button = e.target.closest("button");
+    if (!button) return;
+    const row = digitalBooks.find(x => String(x.id) === (button.dataset.digitalEdit || button.dataset.digitalDelete));
+    if (!row) return;
+    if (button.dataset.digitalDelete) {
+      if (!confirm("Excluir este livro da Biblioteca Digital?")) return;
+      const { error } = await db.from("portal_conteudos").delete().eq("id", row.id);
+      if (error) alert("Não foi possível excluir: " + error.message);
+      else { await loadAdmin(); await loadPublic(); }
+      return;
+    }
+    const title = prompt("Título do livro:", row.title || ""); if (title === null) return;
+    const author_name = prompt("Autor(a):", row.author_name || ""); if (author_name === null) return;
+    const management = prompt("Área / categoria:", row.management || ""); if (management === null) return;
+    const summary = prompt("Descrição breve:", row.summary || ""); if (summary === null) return;
+    const rawLink = prompt("Link do Google Drive:", row.source_url || ""); if (rawLink === null) return;
+    const source_url = safeHttpUrl(rawLink.trim());
+    if (!source_url) { alert("Informe um link válido começando com https://."); return; }
+    const { error } = await db.from("portal_conteudos").update({
+      title: title.trim(), author_name: author_name.trim() || null,
+      management: management.trim() || "Livro digital",
+      summary: summary.trim(), source_url
+    }).eq("id", row.id);
+    if (error) alert("Não foi possível atualizar o livro: " + error.message);
+    else { await loadAdmin(); await loadPublic(); }
+  });
 
   $("#portalAdminForm").addEventListener("submit", async e => {
     e.preventDefault();
