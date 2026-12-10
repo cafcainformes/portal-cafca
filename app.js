@@ -469,20 +469,19 @@ function cards(rows, kind) {
         </span>
       `}
 
-      ${x.image_url ? `
-        <img
-          src="${esc(x.image_url)}"
-          alt="${esc(x.title)}"
+      ${x.image_url ? (kind === "news" ? `
+        <button type="button" class="news-image-open"
+          data-image-src="${esc(x.image_url)}"
+          data-image-alt="${esc(x.title)}"
+          aria-label="Ampliar imagem: ${esc(x.title)}">
+          <img src="${esc(x.image_url)}" alt="${esc(x.title)}"
+            loading="lazy">
+        </button>
+      ` : `
+        <img src="${esc(x.image_url)}" alt="${esc(x.title)}"
           loading="lazy"
-          style="
-            width:100%;
-            height:220px;
-            object-fit:cover;
-            border-radius:12px;
-            margin:12px 0;
-          "
-        >
-      ` : ""}
+          style="width:100%;height:220px;object-fit:cover;border-radius:12px;margin:12px 0;">
+      `) : ""}
 
       <h3>${esc(x.title)}</h3>
 
@@ -510,6 +509,32 @@ function cards(rows, kind) {
   `}).join("");
 }
 
+
+// Visualização ampliada das imagens de notícias
+const newsImageDialog = document.createElement("dialog");
+newsImageDialog.id = "newsImageDialog";
+newsImageDialog.className = "news-image-dialog";
+newsImageDialog.innerHTML = `
+  <button type="button" class="news-image-close" aria-label="Fechar imagem">×</button>
+  <img id="newsImagePreview" alt="">
+  <p id="newsImageCaption"></p>
+`;
+document.body.appendChild(newsImageDialog);
+
+document.addEventListener("click", event => {
+  const trigger = event.target.closest(".news-image-open");
+  if (trigger) {
+    const preview = $("#newsImagePreview");
+    preview.src = trigger.dataset.imageSrc;
+    preview.alt = trigger.dataset.imageAlt || "Imagem da notícia";
+    $("#newsImageCaption").textContent = trigger.dataset.imageAlt || "";
+    newsImageDialog.showModal();
+  }
+  if (event.target.closest(".news-image-close")) newsImageDialog.close();
+});
+newsImageDialog.addEventListener("click", event => {
+  if (event.target === newsImageDialog) newsImageDialog.close();
+});
 
 // NOVAS SEÇÕES DO PORTAL CAFCA
 const portalSections = {
