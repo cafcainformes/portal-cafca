@@ -490,21 +490,45 @@
   <div id="tab-news" class="admin-tab">
     <div class="admin-columns">
       <form id="newsForm" class="form-card">
-        <h3>Publicar notícia</h3>
-        <label>Título<input name="title" required></label>
-        <label>Categoria<input name="category"></label>
-        <label>Texto<textarea name="content" rows="5" required></textarea></label>
+        <h3>Publicar notícia ou comunicado</h3>
+        <label>Tipo de publicação
+          <select name="publication_type" required>
+            <option value="">Selecione o tipo</option>
+            <option value="Notícia">Notícia</option>
+            <option value="Comunicado">Comunicado</option>
+          </select>
+        </label>
+        <label>Título
+          <input name="title" required placeholder="Título da publicação">
+        </label>
+        <label>Tópico
+          <select name="publication_topic" required>
+            <option value="">Selecione um tópico</option>
+            <option value="Gestão do CAFCA">Gestão do CAFCA</option>
+            <option value="UFMG">UFMG</option>
+            <option value="Filosofia">Filosofia</option>
+            <option value="Graduação">Graduação</option>
+            <option value="Pós-graduação">Pós-graduação</option>
+            <option value="Eventos">Eventos</option>
+            <option value="Mobilização estudantil">Mobilização estudantil</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </label>
+        <label>Texto da publicação
+          <textarea name="content" rows="12" required
+            placeholder="Escreva o texto. Use parágrafos para organizar as informações."></textarea>
+        </label>
 
-        <label>Imagem da notícia
+        <label>Imagem (opcional)
           <input name="image" type="file"
             accept="image/jpeg,image/png,image/webp">
         </label>
 
         <p class="fineprint">
-          A imagem é opcional. Formatos aceitos: JPG, PNG e WEBP. Tamanho máximo: 5 MB.
+          A publicação será exibida com o tipo e o tópico selecionados. A imagem é opcional; formatos JPG, PNG e WEBP, até 5 MB.
         </p>
 
-        <button class="btn btn-primary">Publicar notícia</button>
+        <button class="btn btn-primary">Publicar</button>
       </form>
       <div>
         <h3>Publicações</h3>
