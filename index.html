@@ -242,6 +242,11 @@
   </div>
 </section>
 
+<section class="section" id="contatos-fafich">
+  <div class="section-title"><div><p class="eyebrow">ATENDIMENTO INSTITUCIONAL</p><h2>Contatos institucionais da FAFICH</h2></div><p>Setores, serviços e canais oficiais de atendimento da Faculdade.</p></div>
+  <div id="portalFafichContacts" class="card-grid"><p class="muted">Carregando contatos institucionais…</p></div>
+</section>
+
 <section class="section sand" id="contatos-docentes">
   <div class="section-title">
     <div><p class="eyebrow">CONTATOS ACADÊMICOS</p><h2>E-mails dos professores e do Colegiado</h2></div>
@@ -438,6 +443,7 @@
     <button data-tab="tab-portal">Conteúdos do portal</button>
     <button data-tab="tab-digital-library">Biblioteca Digital</button>
      <button data-tab="tab-freshers">Espaço dos calouros</button>
+     <button data-tab="tab-fafich-contacts">Contatos institucionais FAFICH</button>
     <button data-tab="tab-docs">Documentos</button>
     <button data-tab="tab-requests">Mensagens</button>
     <button data-tab="tab-occurrences">Ocorrências privadas</button>
@@ -601,6 +607,7 @@
         <label>Mensagem de acolhimento<textarea name="summary" rows="3" maxlength="1000" placeholder="Uma mensagem da gestão para as pessoas calouras."></textarea></label>
         <label>Informações para os calouros<textarea name="content" rows="7" maxlength="30000" placeholder="Inclua orientações, informações sobre o curso, a universidade, o CAFCA e a vida acadêmica."></textarea></label>
         <label>Link do Drive com conteúdos e materiais<input name="source_url" type="url" placeholder="https://drive.google.com/..."></label>
+        <label>Ordem de exibição<input name="display_order" type="number" step="1" value="0"></label>
         <p class="fineprint">O conteúdo será publicado diretamente no Espaço dos calouros. Campos vazios não serão exibidos. Verifique se o Drive permite acesso pelo link.</p>
         <button type="submit" class="btn btn-primary">Publicar no Espaço dos calouros</button>
         <p id="freshersStatus" class="status" role="status"></p>
@@ -609,6 +616,28 @@
         <h3>Conteúdos publicados</h3>
         <div id="manageFreshersList" class="manage-list"><p class="muted">Carregando conteúdos…</p></div>
       </section>
+    </div>
+  </div>
+
+  <div id="tab-fafich-contacts" class="admin-tab">
+    <h3>Contatos institucionais da FAFICH</h3>
+    <p class="fineprint">Cadastre setores e serviços da Faculdade. O nome do setor é obrigatório; os demais campos são opcionais.</p>
+    <div class="admin-columns">
+      <form id="fafichContactForm" class="form-card">
+        <h3>Adicionar contato institucional</h3>
+        <label>Setor / serviço<input name="title" maxlength="200" required placeholder="Ex.: Secretaria do curso"></label>
+        <label>Atendimento / finalidade<input name="summary" maxlength="1000"></label>
+        <label>Informações adicionais<textarea name="content" rows="4" maxlength="5000"></textarea></label>
+        <label>E-mail institucional<input name="contact_email" type="email"></label>
+        <label>Telefone<input name="contact_phone" type="tel"></label>
+        <label>Localização / sala<input name="contact_location"></label>
+        <label>Horário de atendimento<input name="contact_hours"></label>
+        <label>Site ou página oficial<input name="source_url" type="url" placeholder="https://"></label>
+        <label>Ordem de exibição<input name="display_order" type="number" step="1" value="0"></label>
+        <button type="submit" class="btn btn-primary">Adicionar contato</button>
+        <p id="fafichContactStatus" class="status" role="status"></p>
+      </form>
+      <section><h3>Contatos cadastrados</h3><div id="manageFafichContacts" class="manage-list"></div></section>
     </div>
   </div>
 
