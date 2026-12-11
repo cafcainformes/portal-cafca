@@ -275,3 +275,45 @@
   width: 100%;
   max-width: 100%;
 }
+
+
+/* Correção definitiva: quebra explícita dos endereços longos */
+#teacherContacts {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) !important;
+  width: 100%;
+  max-width: 1320px !important;
+  margin-inline: auto;
+  align-items: stretch;
+}
+#teacherContacts .academic-contact-card {
+  width: 100%;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto;
+  min-height: 190px;
+  padding: 30px 24px;
+  overflow: visible !important;
+}
+#teacherContacts .academic-contact-card .academic-email {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 8px 0 0 !important;
+  text-align: center !important;
+  overflow: visible !important;
+}
+#teacherContacts .academic-contact-card .academic-email a {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-all !important;
+  text-align: center !important;
+  line-height: 1.6;
+  font-size: 14px;
+}
