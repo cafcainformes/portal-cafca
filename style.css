@@ -472,3 +472,5 @@
 .admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0 28px}.admin-stat{background:#fff;border:1px solid var(--line);padding:18px;border-radius:5px;display:grid;gap:5px}.admin-stat span{font-size:12px;color:var(--muted);font-weight:700}.admin-stat strong{font:30px Georgia;color:var(--green)}.admin-security-note{background:#fff;border:1px solid var(--line);padding:20px;border-radius:5px;max-width:850px}.admin-security-note h3{font:22px Georgia;margin:0 0 10px}.admin-security-note li{margin:7px 0}
 
 #globalSearchResults:not(:empty){margin-top:18px}
+
+.all-copy-editor{margin-top:24px}.custom-copy-list{display:grid;gap:12px;max-height:650px;overflow:auto;padding:4px}.custom-copy-item{display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:5px;background:#fff}.custom-copy-item span{font-size:12px;color:var(--muted);font-weight:650}.custom-copy-item textarea{width:100%;min-height:56px}.custom-copy-item[hidden]{display:none}
