@@ -779,9 +779,8 @@ function setupStudentWorkForm() {
   });
 }
 
-function renderPortalAdmin(rows = []) {
-  const target = $("#managePortalContents");
-  if (!target) return;
+  const digitalTarget = $("#manageDigitalLibrary");
+  if (!target || !digitalTarget) return;
   const ordered = [...rows].sort((a,b) => {
     const rank = { pendente:0, aprovado:1, publicado:2, recusado:3 };
     return (rank[a.status] ?? 4) - (rank[b.status] ?? 4) ||
@@ -790,7 +789,7 @@ function renderPortalAdmin(rows = []) {
   const labels = { pendente:"Pendente de avaliação", aprovado:"Aprovado — aguardando publicação", publicado:"Publicado", recusado:"Recusado" };
   const digitalBooks = ordered.filter(x => x.section === "biblioteca_digital");
   const otherContents = ordered.filter(x => x.section !== "biblioteca_digital");
-  target.innerHTML = `
+  digitalTarget.innerHTML = `
     <div class="admin-columns" style="margin-bottom:30px;">
       <form id="digitalBookForm" class="form-card">
         <h3>Cadastrar livro na Biblioteca Digital</h3>
@@ -822,6 +821,8 @@ function renderPortalAdmin(rows = []) {
         </div>
       </div>
     </div>
+`;
+  target.innerHTML = `
     <h3>Outras publicações e conteúdos recebidos</h3>
     <form id="portalAdminForm" class="form-card" style="margin-bottom:24px;">
       <h3>Publicar conteúdo em uma seção</h3>
