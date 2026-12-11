@@ -184,3 +184,14 @@
   font-size: 32px;
   cursor: pointer;
 }
+
+
+/* Contatos docentes e horários do Colegiado */
+.academic-contact-card h3 { margin-top: 0; }
+.academic-contact-card a {
+  color: var(--green);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.academic-hours-heading { grid-column: 1 / -1; }
+.academic-hours-heading h3 { font: 25px Georgia, serif; margin: 0 0 4px; }
