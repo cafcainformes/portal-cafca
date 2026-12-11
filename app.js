@@ -659,7 +659,7 @@ function portalCards(rows) {
     const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
     const img = safeHttpUrl(x.image_url), link = safeHttpUrl(x.source_url);
     if (x.section === "calouros") {
-      return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3>${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver orientações e materiais</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar materiais e links ↗</a></p>` : ""}</div></details></article>`;
+      return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3><details class="card-details"><summary>Ver orientações e materiais</summary><div class="card-details-content">${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar materiais e links ↗</a></p>` : ""}</div></details></article>`;
     }
     if (x.section === "contatos_fafich") {
       return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3>${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver contatos e atendimento</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${meta.contact_email ? `<p><b>E-mail:</b> <a href="mailto:${esc(meta.contact_email)}">${esc(meta.contact_email)}</a></p>` : ""}${meta.contact_phone ? `<p><b>Telefone:</b> <a href="tel:${esc(String(meta.contact_phone).replace(/[^+0-9]/g, ""))}">${esc(meta.contact_phone)}</a></p>` : ""}${meta.contact_location ? `<p><b>Local:</b> ${esc(meta.contact_location)}</p>` : ""}${meta.contact_hours ? `<p><b>Horário:</b> ${esc(meta.contact_hours)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Página oficial ↗</a></p>` : ""}</div></details></article>`;
@@ -811,9 +811,11 @@ function renderPortalAdmin(rows = []) {
   if (freshersList) freshersList.innerHTML = freshers.length ? freshers.map(x => `
     <article class="manage-item">
       <strong>${esc(x.title)}</strong>
-      ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
-      ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
-      ${safeHttpUrl(x.source_url) ? `<p><a href="${esc(safeHttpUrl(x.source_url))}" target="_blank" rel="noopener noreferrer">Abrir material ↗</a></p>` : ""}
+      <details class="card-details"><summary>Ver conteúdo cadastrado</summary>
+        ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
+        ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
+        ${safeHttpUrl(x.source_url) ? `<p><a href="${esc(safeHttpUrl(x.source_url))}" target="_blank" rel="noopener noreferrer">Abrir material ↗</a></p>` : ""}
+      </details>
       <label>Ordem de exibição<input type="number" step="1" value="${Number(x.extra_links?.display_order ?? 0)}" data-freshers-order="${esc(x.id)}"></label>
       <div class="manage-actions"><button type="button" data-freshers-save-order="${esc(x.id)}">Salvar ordem</button><button type="button" class="danger" data-freshers-delete="${esc(x.id)}">Excluir</button></div>
     </article>
