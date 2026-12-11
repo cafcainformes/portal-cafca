@@ -33,7 +33,6 @@
     <a href="#ufmg">Informações UFMG</a>
     <a href="#memoria">Memória do CAFCA</a>
     <a href="#calouros">Espaço dos calouros</a>
-    <a href="#noticias">Notícias</a>
     <a href="#contatos-docentes">E-mails docentes</a>
     <a href="#horarios-colegiado">Atendimento colegiado</a>
     <a href="#participar">Participar</a>
@@ -146,21 +145,6 @@
 <section class="section sand" id="comunicacao-gestao">
   <div class="section-title"><div><p class="eyebrow">INFORMES DA GESTÃO LÉLIA GONZALEZ</p><h2>Comunicação da gestão</h2></div><p>Comunicados, notas, informes, posicionamentos e prestação de informações da gestão.</p></div>
   <div id="portalManagementComms" class="card-grid"><p class="muted">Carregando comunicações…</p></div>
-</section>
-
-<section class="section sand" id="noticias">
-  <div class="section-title">
-    <div>
-      <p class="eyebrow">INFORMES DO CAFCA</p>
-      <h2>Notícias e comunicados</h2>
-    </div>
-  </div>
-  <div id="news" class="card-grid">
-    <p class="muted">Carregando notícias…</p>
-  </div>
-  <div id="portalNews" class="card-grid">
-    <p class="muted">Carregando notícias e divulgações…</p>
-  </div>
 </section>
 
 <section class="section" id="producao">
@@ -451,7 +435,6 @@
   <div class="admin-tabs">
     <button data-tab="tab-events" class="active">Agenda</button>
     <button data-tab="tab-books">Biblioteca</button>
-    <button data-tab="tab-news">Notícias</button>
     <button data-tab="tab-portal">Conteúdos do portal</button>
     <button data-tab="tab-digital-library">Biblioteca Digital</button>
      <button data-tab="tab-freshers">Espaço dos calouros</button>
@@ -545,56 +528,6 @@
     </div>
   </div>
 
-  <div id="tab-news" class="admin-tab">
-    <div class="admin-columns">
-      <form id="newsForm" class="form-card">
-        <h3>Publicar notícia ou comunicado</h3>
-        <label>Tipo de publicação
-          <select name="publication_type" required>
-            <option value="">Selecione o tipo</option>
-            <option value="Notícia">Notícia</option>
-            <option value="Comunicado">Comunicado</option>
-          </select>
-        </label>
-        <label>Título
-          <input name="title" required placeholder="Título da publicação">
-        </label>
-        <label>Tópico
-          <select name="publication_topic" required>
-            <option value="">Selecione um tópico</option>
-            <option value="Gestão do CAFCA">Gestão do CAFCA</option>
-            <option value="UFMG">UFMG</option>
-            <option value="Filosofia">Filosofia</option>
-            <option value="Graduação">Graduação</option>
-            <option value="Pós-graduação">Pós-graduação</option>
-            <option value="Eventos">Eventos</option>
-            <option value="Mobilização estudantil">Mobilização estudantil</option>
-            <option value="Outros">Outros</option>
-          </select>
-        </label>
-        <label>Texto da publicação
-          <textarea name="content" rows="12" required
-            placeholder="Escreva o texto. Use parágrafos para organizar as informações."></textarea>
-        </label>
-
-        <label>Imagem (opcional)
-          <input name="image" type="file"
-            accept="image/jpeg,image/png,image/webp">
-        </label>
-
-        <p class="fineprint">
-          A publicação será exibida com o tipo e o tópico selecionados. A imagem é opcional; formatos JPG, PNG e WEBP, até 5 MB.
-        </p>
-
-        <button class="btn btn-primary">Publicar</button>
-      </form>
-      <div>
-        <h3>Publicações</h3>
-        <div id="manageNews" class="manage-list"></div>
-      </div>
-    </div>
-  </div>
-
   <div id="tab-digital-library" class="admin-tab">
     <h3>Biblioteca Digital do CAFCA</h3>
     <p class="fineprint">Cadastre livros e materiais digitais. Somente o título é obrigatório; os demais campos são opcionais.</p>
@@ -603,7 +536,7 @@
 
   <div id="tab-portal" class="admin-tab">
     <h3>Conteúdos das novas seções</h3>
-    <p class="fineprint">Gerencie as produções estudantis recebidas e publique conteúdos nas seções Informações UFMG, Memória do CAFCA, Espaço dos calouros e Notícias e divulgação.</p>
+    <p class="fineprint">Gerencie as produções estudantis recebidas e publique conteúdos nas seções Informações UFMG, Memória do CAFCA e Espaço dos calouros.</p>
     <div id="managePortalContents" class="manage-list">
       <p class="muted">Carregando conteúdos do portal…</p>
     </div>
