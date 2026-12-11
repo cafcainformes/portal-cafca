@@ -1317,7 +1317,18 @@ async function loadPublic() {
     }
   }
   await loadPortalPublic();
+  runGlobalSearch();
 }
+
+
+function runGlobalSearch() {
+ const input=$("#globalSearch"), target=$("#globalSearchResults"); if(!input||!target)return;
+ const term=input.value.trim().toLocaleLowerCase("pt-BR"); if(!term){target.innerHTML="";return;}
+ const groups=[["Agenda","#agenda","#events"],["Biblioteca","#biblioteca","#books"],["Biblioteca Digital","#biblioteca","#digitalLibrary"],["Documentos","#documentos","#documents"],["Atas e assembleias","#atas-assembleias","#portalMinutes"],["Comunicação da gestão","#comunicacao-gestao","#portalManagementComms"],["Informações UFMG","#ufmg","#portalUfmg"],["Memória do CAFCA","#memoria","#portalMemoria"],["Produção estudantil","#producao","#portalProducao"]];
+ const results=[]; for(const [name,anchor,selector] of groups){const el=$(selector);if(!el)continue;el.querySelectorAll(".content-card,.document-row").forEach(card=>{const t=card.textContent||"";if(t.toLocaleLowerCase("pt-BR").includes(term))results.push({name,anchor,title:(card.querySelector("h3,b,strong")?.textContent||name).trim(),snippet:t.trim().replace(/\s+/g," ").slice(0,180)});});}
+ target.innerHTML=results.length?results.slice(0,30).map(x=>'<article class="content-card"><span class="tag">'+esc(x.name)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.snippet)+'</p><a href="'+x.anchor+'">Ver seção ↗</a></article>').join(""):'<p class="muted">Nenhum resultado encontrado. Experimente outros termos.</p>';
+}
+$("#globalSearch")?.addEventListener("input",runGlobalSearch);
 
 // ============================================
 // PESQUISA DA BIBLIOTECA
