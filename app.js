@@ -640,12 +640,12 @@ newsImageDialog.addEventListener("click", event => {
 const portalSections = {
   producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
   ufmg: "#portalUfmg", memoria: "#portalMemoria",
-  calouros: "#portalCalouros", noticias: "#portalNews", contatos_fafich: "#portalFafichContacts"
+  calouros: "#portalCalouros", noticias: "#portalNews", contatos_fafich: "#portalFafichContacts", atas_assembleias: "#portalMinutes", comunicacao_gestao: "#portalManagementComms"
 };
 const portalSectionNames = {
   biblioteca_digital: "Biblioteca Digital do CAFCA",
   ufmg: "Informações UFMG", memoria: "Memória do CAFCA",
-  calouros: "Espaço dos calouros", noticias: "Notícias e divulgação", contatos_fafich: "Contatos institucionais da FAFICH"
+  calouros: "Espaço dos calouros", noticias: "Notícias e divulgação", contatos_fafich: "Contatos institucionais da FAFICH", atas_assembleias: "Atas e assembleias", comunicacao_gestao: "Comunicação da gestão"
 };
 function safeHttpUrl(value) {
   try {
@@ -658,6 +658,11 @@ function portalCards(rows) {
   return rows.map(x => {
     const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
     const img = safeHttpUrl(x.image_url), link = safeHttpUrl(x.source_url);
+    if (x.section === "atas_assembleias" || x.section === "comunicacao_gestao") {
+      const type = meta.record_type || (x.section === "atas_assembleias" ? "Registro" : "Comunicado");
+      const date = meta.record_date ? new Date(meta.record_date + "T12:00:00").toLocaleDateString("pt-BR") : "";
+      return `<article class="content-card compact-info-card"><span class="tag">${esc(type)}</span><h3>${esc(x.title)}</h3>${date ? `<p class="fineprint">Data: ${date}</p>` : ""}${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver conteúdo completo</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir documento / link ↗</a></p>` : ""}</div></details></article>`;
+    }
     if (x.section === "calouros") {
       return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3><details class="card-details"><summary>Ver orientações e materiais</summary><div class="card-details-content">${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar materiais e links ↗</a></p>` : ""}</div></details></article>`;
     }
@@ -709,7 +714,7 @@ async function loadPortalPublic() {
     const el = $(sel);
     if (!el) continue;
     let rows = (data || []).filter(x => x.section === section);
-    if (section === "calouros" || section === "contatos_fafich") rows.sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0) || new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
+    if (["calouros", "contatos_fafich", "atas_assembleias", "comunicacao_gestao"].includes(section)) rows.sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0) || new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
     if (section === "biblioteca_digital") {
       const search = $("#digitalBookSearch");
       const term = String(search?.value || "").trim().toLocaleLowerCase("pt-BR");
@@ -798,6 +803,11 @@ function renderPortalAdmin(rows = []) {
   const labels = { pendente:"Pendente de avaliação", aprovado:"Aprovado — aguardando publicação", publicado:"Publicado", recusado:"Recusado" };
   const digitalBooks = ordered.filter(x => x.section === "biblioteca_digital");
   const freshers = ordered.filter(x => x.section === "calouros").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
+  const minutes = ordered.filter(x => x.section === "atas_assembleias").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
+  const managementComms = ordered.filter(x => x.section === "comunicacao_gestao").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
+  const renderManagedRecords = (items, targetId, key) => { const el = $(targetId); if (el) el.innerHTML = items.length ? items.map(x => `<article class="manage-item"><strong>${esc(x.title)}</strong><p>${esc(x.extra_links?.record_type || "")}</p><div class="manage-actions"><button type="button" data-record-delete="${esc(x.id)}" data-record-section="${key}">Excluir</button></div></article>`).join("") : '<p class="muted">Nenhuma publicação cadastrada.</p>'; };
+  renderManagedRecords(minutes, "#manageMinutes", "atas_assembleias");
+  renderManagedRecords(managementComms, "#manageManagementComms", "comunicacao_gestao");
   const fafichContacts = ordered.filter(x => x.section === "contatos_fafich").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
   const fafichList = $("#manageFafichContacts");
   if (fafichList) fafichList.innerHTML = fafichContacts.length ? fafichContacts.map(x => `
@@ -820,7 +830,7 @@ function renderPortalAdmin(rows = []) {
       <div class="manage-actions"><button type="button" data-freshers-save-order="${esc(x.id)}">Salvar ordem</button><button type="button" class="danger" data-freshers-delete="${esc(x.id)}">Excluir</button></div>
     </article>
   `).join("") : '<p class="muted">Nenhum conteúdo cadastrado para os calouros.</p>';
-  const otherContents = ordered.filter(x => !["biblioteca_digital", "contatos_fafich"].includes(x.section));
+  const otherContents = ordered.filter(x => !["biblioteca_digital", "contatos_fafich", "atas_assembleias", "comunicacao_gestao"].includes(x.section));
   digitalTarget.innerHTML = `
     <div class="admin-columns" style="margin-bottom:30px;">
       <form id="digitalBookForm" class="form-card">
@@ -998,6 +1008,42 @@ function renderPortalAdmin(rows = []) {
       alert("Não foi possível excluir: " + (error.message || "verifique as permissões."));
       button.disabled = false;
     }
+  });
+
+  const bindManagementPublication = (formId, statusId, section) => {
+    const form = $(formId); if (!form) return;
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const d = new FormData(form), status = $(statusId), button = form.querySelector('button[type="submit"]');
+      const rawUrl = String(d.get("source_url") || "").trim(), source_url = rawUrl ? safeHttpUrl(rawUrl) : null;
+      if (rawUrl && !source_url) { status.textContent = "O link deve começar com http:// ou https://."; return; }
+      button.disabled = true; status.textContent = "Publicando…";
+      try {
+        const extra_links = { record_type: String(d.get("record_type") || ""), record_date: String(d.get("record_date") || ""), display_order: Number(d.get("display_order") || 0) };
+        const { error } = await db.from("portal_conteudos").insert({
+          section, title: String(d.get("title") || "").trim(),
+          summary: String(d.get("summary") || "").trim() || null,
+          content: String(d.get("content") || "").trim() || null,
+          source_url, extra_links, status: "publicado", published_at: new Date().toISOString()
+        });
+        if (error) throw error;
+        form.reset(); if (form.elements.display_order) form.elements.display_order.value = "0";
+        status.textContent = "Publicação realizada com sucesso.";
+        await loadAdmin(); await loadPublic();
+      } catch (error) { console.error(error); status.textContent = "Não foi possível publicar: " + error.message; }
+      finally { button.disabled = false; }
+    });
+  };
+  bindManagementPublication("#minutesForm", "#minutesStatus", "atas_assembleias");
+  bindManagementPublication("#managementCommsForm", "#managementCommsStatus", "comunicacao_gestao");
+  ["#manageMinutes", "#manageManagementComms"].forEach(selector => {
+    const el = $(selector); if (!el) return;
+    el.addEventListener("click", async e => {
+      const b = e.target.closest("[data-record-delete]"); if (!b) return;
+      if (!confirm("Excluir esta publicação?")) return;
+      const { error } = await db.from("portal_conteudos").delete().eq("id", b.dataset.recordDelete).eq("section", b.dataset.recordSection);
+      if (error) alert("Não foi possível excluir: " + error.message); else { await loadAdmin(); await loadPublic(); }
+    });
   });
 
   $("#fafichContactForm").addEventListener("submit", async e => {
