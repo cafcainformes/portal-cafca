@@ -779,23 +779,6 @@ function renderPortalAdmin(rows = []) {
         </div>
       </div>
     </div>
-    <div class="admin-columns" style="margin:28px 0;">
-      <form id="freshersForm" class="form-card">
-        <h3>Atualizar Espaço dos calouros</h3>
-        <p class="fineprint">Cadastre a mensagem de acolhimento, informações importantes e o link do Drive com materiais para quem está chegando à Filosofia. Apenas o título é obrigatório; os demais campos podem ficar vazios.</p>
-        <label>Título<input name="title" maxlength="200" value="Boas-vindas à Filosofia" required></label>
-        <label>Mensagem de acolhimento<textarea name="summary" rows="3" maxlength="1000" placeholder="Uma mensagem da gestão para as pessoas calouras."></textarea></label>
-        <label>Informações para os calouros<textarea name="content" rows="7" maxlength="30000" placeholder="Inclua orientações, informações sobre o curso, a universidade, o CAFCA e a vida acadêmica."></textarea></label>
-        <label>Link do Drive com conteúdos e materiais<input name="source_url" type="url" placeholder="https://drive.google.com/..."></label>
-        <p class="fineprint">O conteúdo será publicado diretamente no Espaço dos calouros. Campos vazios não serão exibidos. Verifique se o Drive permite acesso pelo link.</p>
-        <button type="submit" class="btn btn-primary">Publicar no Espaço dos calouros</button>
-        <p id="freshersStatus" class="status" role="status"></p>
-      </form>
-      <div>
-        <h3>Conteúdos atuais do Espaço dos calouros</h3>
-        <p class="fineprint">As publicações desta seção também podem ser editadas ou retiradas do ar na lista de conteúdos abaixo.</p>
-      </div>
-    </div>
     <h3>Outras publicações e conteúdos recebidos</h3>
     <form id="portalAdminForm" class="form-card" style="margin-bottom:24px;">
       <h3>Publicar conteúdo em uma seção</h3>
