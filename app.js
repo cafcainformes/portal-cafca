@@ -315,9 +315,15 @@ async function fillSettingsForm() {
 
 function getCustomCopyTargets() {
   const roots = [...document.querySelectorAll("header, main, footer")];
-  const excluded = ".content-card,.manage-item,.card-grid,.document-row,dialog,#admin,form,.admin-area";
+  const excluded = ".content-card,.manage-item,.card-grid,.document-row,dialog,#admin,.admin-area";
   const targets = [];
   roots.forEach(root => {
+    root.querySelectorAll("label").forEach(label => {
+      if (label.closest(excluded)) return;
+      [...label.childNodes].filter(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()).forEach(node => {
+        const span=document.createElement("span"); span.className="custom-copy-inline"; span.textContent=node.textContent.trim(); label.replaceChild(span,node);
+      });
+    });
     root.querySelectorAll("*").forEach(el => {
       if (el.closest(excluded) || el.matches("#menuToggle,.nav-admin,script,style,svg")) return;
       if (el.children.length) return;
