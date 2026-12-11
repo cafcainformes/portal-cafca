@@ -431,3 +431,38 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+
+/* Espaço dos calouros e contatos institucionais */
+#calouros .compact-info-card, #contatos-fafich .compact-info-card {
+  padding: 18px 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#calouros .compact-info-card h3, #contatos-fafich .compact-info-card h3 { margin: 0 0 8px; }
+#calouros .compact-info-card > p, #contatos-fafich .compact-info-card > p { margin: 0 0 10px; }
+#calouros .card-details, #contatos-fafich .card-details { margin-top: 10px; }
+#calouros .card-details summary, #contatos-fafich .card-details summary { cursor: pointer; font-weight: 600; }
+#calouros .card-details-content, #contatos-fafich .card-details-content { padding-top: 10px; }
+#tab-freshers .admin-columns, #tab-fafich-contacts .admin-columns {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+#tab-freshers .form-card, #tab-fafich-contacts .form-card {
+  width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box;
+  display: grid; gap: 12px; align-content: start;
+}
+#tab-freshers .form-card label, #tab-fafich-contacts .form-card label {
+  display: grid; gap: 6px; min-width: 0;
+}
+#tab-freshers .form-card input, #tab-freshers .form-card textarea,
+#tab-fafich-contacts .form-card input, #tab-fafich-contacts .form-card textarea {
+  box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
+}
+#tab-freshers .manage-item label, #tab-fafich-contacts .manage-item label {
+  display: grid; gap: 5px; max-width: 180px;
+}
+@media (max-width: 800px) {
+  #tab-freshers .admin-columns, #tab-fafich-contacts .admin-columns { grid-template-columns: 1fr; }
+}
