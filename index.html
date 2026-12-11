@@ -456,6 +456,8 @@
     <button data-tab="tab-digital-library">Biblioteca Digital</button>
      <button data-tab="tab-freshers">Espaço dos calouros</button>
      <button data-tab="tab-fafich-contacts">Contatos institucionais FAFICH</button>
+    <button data-tab="tab-minutes">Atas e assembleias</button>
+    <button data-tab="tab-management-comms">Comunicação da gestão</button>
     <button data-tab="tab-docs">Documentos</button>
     <button data-tab="tab-requests">Mensagens</button>
     <button data-tab="tab-occurrences">Ocorrências privadas</button>
@@ -655,16 +657,17 @@
 
   <div id="tab-minutes" class="admin-tab">
     <h3>Atas e assembleias</h3>
-    <p class="fineprint">Cadastre atas, registros de reuniões e assembleias. Apenas o título é obrigatório; link, data, descrição e texto são opcionais.</p>
+    <p class="fineprint">Todos os campos são opcionais. Você pode publicar um registro com PDF, link do Google Drive, descrição, data, título ou apenas algumas dessas informações. PDFs de até 20 MB.</p>
     <div class="admin-columns">
       <form id="minutesForm" class="form-card">
         <h3>Publicar ata ou registro</h3>
-        <label>Tipo de registro<select name="record_type"><option>Ata de assembleia</option><option>Ata de reunião</option><option>Convocação de assembleia</option><option>Deliberação</option><option>Outro registro</option></select></label>
-        <label>Título<input name="title" maxlength="200" required placeholder="Ex.: Ata da Assembleia Geral"></label>
+        <label>Tipo de registro (opcional)<select name="record_type"><option value="">Não informar</option><option>Ata de assembleia</option><option>Ata de reunião</option><option>Convocação de assembleia</option><option>Deliberação</option><option>Outro registro</option></select></label>
+        <label>Título (opcional)<input name="title" maxlength="200" placeholder="Ex.: Ata da Assembleia Geral"></label>
         <label>Data da reunião/assembleia<input name="record_date" type="date"></label>
         <label>Resumo / descrição<textarea name="summary" rows="3"></textarea></label>
         <label>Texto / registro<textarea name="content" rows="7"></textarea></label>
-        <label>Link do documento ou Google Drive<input name="source_url" type="url" placeholder="https://"></label>
+        <label>Arquivo em PDF (opcional)<input name="pdf_file" type="file" accept="application/pdf,.pdf"></label>
+        <label>Link do documento / Google Drive (opcional)<input name="source_url" type="url" placeholder="https://"></label>
         <label>Ordem de exibição<input name="display_order" type="number" step="1" value="0"></label>
         <button type="submit" class="btn btn-primary">Publicar registro</button><p id="minutesStatus" class="status" role="status"></p>
       </form>
@@ -674,15 +677,17 @@
 
   <div id="tab-management-comms" class="admin-tab">
     <h3>Comunicação da gestão</h3>
-    <p class="fineprint">Publique comunicados, notas, informes e posicionamentos da Gestão Lélia Gonzalez. Apenas o título é obrigatório.</p>
+    <p class="fineprint">Todos os campos são opcionais. Publique com PDF, link do Google Drive, descrição, data, título ou apenas algumas dessas informações. PDFs de até 20 MB.</p>
     <div class="admin-columns">
       <form id="managementCommsForm" class="form-card">
         <h3>Nova comunicação</h3>
-        <label>Tipo<select name="record_type"><option>Comunicado</option><option>Informe</option><option>Nota pública</option><option>Posicionamento</option><option>Prestação de contas</option><option>Convite</option><option>Outro</option></select></label>
-        <label>Título<input name="title" maxlength="200" required></label>
-        <label>Apresentação breve<textarea name="summary" rows="3"></textarea></label>
+        <label>Tipo (opcional)<select name="record_type"><option value="">Não informar</option><option>Comunicado</option><option>Informe</option><option>Nota pública</option><option>Posicionamento</option><option>Prestação de contas</option><option>Convite</option><option>Outro</option></select></label>
+        <label>Título (opcional)<input name="title" maxlength="200"></label>
+        <label>Data do comunicado<input name="record_date" type="date"></label>
+        <label>Descrição / apresentação breve<textarea name="summary" rows="3"></textarea></label>
         <label>Texto da comunicação<textarea name="content" rows="8"></textarea></label>
-        <label>Link complementar / Google Drive<input name="source_url" type="url" placeholder="https://"></label>
+        <label>Arquivo em PDF (opcional)<input name="pdf_file" type="file" accept="application/pdf,.pdf"></label>
+        <label>Link complementar / Google Drive (opcional)<input name="source_url" type="url" placeholder="https://"></label>
         <label>Ordem de exibição<input name="display_order" type="number" step="1" value="0"></label>
         <button type="submit" class="btn btn-primary">Publicar comunicação</button><p id="managementCommsStatus" class="status" role="status"></p>
       </form>
