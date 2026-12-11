@@ -779,6 +779,8 @@ function setupStudentWorkForm() {
   });
 }
 
+function renderPortalAdmin(rows = []) {
+  const target = $("#managePortalContents");
   const digitalTarget = $("#manageDigitalLibrary");
   if (!target || !digitalTarget) return;
   const ordered = [...rows].sort((a,b) => {
