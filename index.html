@@ -647,10 +647,11 @@
         <h3>Adicionar documento</h3>
         <label>Título<input name="title" required></label>
         <label>Descrição<input name="description"></label>
-        <label>Arquivo<input name="file" type="file" required></label>
-        <button class="btn btn-primary">Enviar documento</button>
+        <label>Anexar arquivo (opcional)<input name="file" type="file"></label>
+        <label>Link do Google Drive (opcional)<input name="drive_url" type="url" placeholder="https://drive.google.com/..."></label>
+        <button type="submit" class="btn btn-primary">Publicar documento</button>
         <p class="fineprint">
-          Arquivos são armazenados no bucket público de documentos, com envio restrito a administradores.
+          Você pode publicar somente o título e a descrição, anexar um arquivo, inserir um link do Google Drive ou usar as duas opções. O arquivo e o link não são obrigatórios.
         </p>
       </form>
       <div>
