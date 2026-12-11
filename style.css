@@ -195,3 +195,42 @@
 }
 .academic-hours-heading { grid-column: 1 / -1; }
 .academic-hours-heading h3 { font: 25px Georgia, serif; margin: 0 0 4px; }
+
+
+/* Apresentação centralizada dos e-mails docentes */
+#teacherContacts {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  max-width: 1100px;
+  margin: 0 auto;
+}
+#teacherContacts .academic-contact-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  padding: 26px 20px;
+}
+#teacherContacts .academic-contact-card h3 {
+  width: 100%;
+  margin: 0 0 8px;
+  text-align: center;
+}
+#teacherContacts .academic-contact-card p {
+  width: 100%;
+  margin: 4px 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#teacherContacts .academic-contact-card a {
+  display: inline-block;
+  text-align: center;
+}
+#teacherContacts > .muted {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+#managePortalContents #freshersForm {
+  max-width: none;
+}
