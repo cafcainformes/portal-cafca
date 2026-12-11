@@ -407,9 +407,13 @@ function renderAcademicContacts(settings = siteSettings) {
     const contacts = Array.isArray(settings.teacher_contacts) ? settings.teacher_contacts : [];
     contactsTarget.innerHTML = contacts.length ? contacts.map(person => `
       <article class="content-card academic-contact-card">
-        ${person.name ? `<h3>${esc(person.name)}</h3>` : ""}
-        ${person.subject ? `<p>${esc(person.subject)}</p>` : ""}
-        ${person.email ? `<p class="academic-email"><a href="mailto:${esc(person.email)}">${esc(person.email).replace(/([@._+-])/g, "$1<wbr>")}</a></p>` : ""}
+        <details class="card-details contact-details">
+          <summary>${person.name ? esc(person.name) : "Professor(a)"}</summary>
+          <div class="card-details-content">
+            ${person.subject ? `<p>${esc(person.subject)}</p>` : ""}
+            ${person.email ? `<p class="academic-email"><a href="mailto:${esc(person.email)}">${esc(person.email).replace(/([@._+-])/g, "$1<wbr>")}</a></p>` : ""}
+          </div>
+        </details>
       </article>
     `).join("") : '<p class="muted">Os contatos ainda não foram cadastrados.</p>';
   }
@@ -549,70 +553,62 @@ function cards(rows, kind) {
   }
 
   return rows.map(x => {
-    const detail = kind === "book"
-      ? (x.author || "Autoria não informada")
-      : kind === "news"
-        ? (x.content || "")
-        : (x.description || "");
-    const newsParts = kind === "news"
-      ? String(x.category || "").split("::")
-      : [];
+    if (kind === "book") {
+      return `
+        <article class="content-card book-compact-card">
+          <span class="tag">${esc(x.category || "Acervo")}</span>
+          <h3>${esc(x.title)}</h3>
+          <p class="book-author">${esc(x.author || "Autoria não informada")}</p>
+          <p class="book-status">${esc(x.status || "Disponibilidade a confirmar")}</p>
+          <details class="card-details">
+            <summary>Ver todas as informações</summary>
+            <div class="card-details-content">
+              ${x.image_url ? `<img src="${esc(x.image_url)}" alt="Capa de ${esc(x.title)}" loading="lazy">` : ""}
+              ${x.publisher ? `<p><b>Editora:</b> ${esc(x.publisher)}</p>` : ""}
+              ${x.publication_year ? `<p><b>Ano:</b> ${esc(x.publication_year)}</p>` : ""}
+              <button type="button" class="btn btn-primary"
+                data-request-loan="${esc(x.id)}">
+                Solicitar empréstimo
+              </button>
+            </div>
+          </details>
+        </article>
+      `;
+    }
+
+    const detail = kind === "news" ? (x.content || "") : (x.description || "");
+    const newsParts = kind === "news" ? String(x.category || "").split("::") : [];
     const newsType = newsParts.length > 1 ? newsParts[0] : "Notícia";
     const newsTopic = newsParts.length > 1 ? newsParts.slice(1).join("::") : (newsParts[0] || "");
     return `
-    <article class="content-card">
-
-      ${kind === "news" ? `
-        <div class="tag-row">
-          <span class="tag">${esc(newsType)}</span>
-          ${newsTopic ? `<span class="tag">${esc(newsTopic)}</span>` : ""}
-        </div>
-      ` : `
-        <span class="tag">
-          ${esc(kind === "event" ? "Atividade" : x.category || "Acervo")}
-        </span>
-      `}
-
-      ${x.image_url ? (kind === "news" ? `
-        <button type="button" class="news-image-open"
-          data-image-src="${esc(x.image_url)}"
-          data-image-alt="${esc(x.title)}"
-          aria-label="Ampliar imagem: ${esc(x.title)}">
+      <article class="content-card">
+        ${kind === "news" ? `
+          <div class="tag-row">
+            <span class="tag">${esc(newsType)}</span>
+            ${newsTopic ? `<span class="tag">${esc(newsTopic)}</span>` : ""}
+          </div>
+        ` : `<span class="tag">${esc(kind === "event" ? "Atividade" : x.category || "Acervo")}</span>`}
+        ${x.image_url ? (kind === "news" ? `
+          <button type="button" class="news-image-open"
+            data-image-src="${esc(x.image_url)}"
+            data-image-alt="${esc(x.title)}"
+            aria-label="Ampliar imagem: ${esc(x.title)}">
+            <img src="${esc(x.image_url)}" alt="${esc(x.title)}" loading="lazy">
+          </button>
+        ` : `
           <img src="${esc(x.image_url)}" alt="${esc(x.title)}"
-            loading="lazy">
-        </button>
-      ` : `
-        <img src="${esc(x.image_url)}" alt="${esc(x.title)}"
-          loading="lazy"
-          style="width:100%;height:220px;object-fit:cover;border-radius:12px;margin:12px 0;">
-      `) : ""}
-
-      <h3>${esc(x.title)}</h3>
-
-      ${detail ? `<p>${esc(detail)}</p>` : ""}
-
-      ${kind === "event" ? `
-        ${x.event_date ? `<p>${esc(date(x.event_date))}</p>` : ""}
-        ${x.location ? `<p>${esc(x.location)}</p>` : ""}
-      ` : ""}
-
-      ${kind === "book" ? `
-        <p>
-          ${esc(x.publisher || "")}
-          ${x.publication_year ? " · " + esc(x.publication_year) : ""}
-        </p>
-
-        <p>${esc(x.status || "Disponibilidade a confirmar")}</p>
-
-        <button type="button" class="btn btn-primary"
-          data-request-loan="${esc(x.id)}">
-          Solicitar empréstimo
-        </button>
-      ` : ""}
-    </article>
-  `}).join("");
+            loading="lazy" style="width:100%;height:220px;object-fit:cover;border-radius:12px;margin:12px 0;">
+        `) : ""}
+        <h3>${esc(x.title)}</h3>
+        ${detail ? `<p>${esc(detail)}</p>` : ""}
+        ${kind === "event" ? `
+          ${x.event_date ? `<p>${esc(date(x.event_date))}</p>` : ""}
+          ${x.location ? `<p>${esc(x.location)}</p>` : ""}
+        ` : ""}
+      </article>
+    `;
+  }).join("");
 }
-
 
 // Visualização ampliada das imagens de notícias
 const newsImageDialog = document.createElement("dialog");
