@@ -466,3 +466,5 @@
 @media (max-width: 800px) {
   #tab-freshers .admin-columns, #tab-fafich-contacts .admin-columns { grid-template-columns: 1fr; }
 }
+
+.occurrence-tools{background:#fff;border:1px solid var(--line);padding:18px;border-radius:5px;margin:18px 0}.occurrence-tools .form-grid{margin-bottom:14px}
