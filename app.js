@@ -640,12 +640,12 @@ newsImageDialog.addEventListener("click", event => {
 const portalSections = {
   producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
   ufmg: "#portalUfmg", memoria: "#portalMemoria",
-  calouros: "#portalCalouros", contatos_fafich: "#portalFafichContacts", atas_assembleias: "#portalMinutes", comunicacao_gestao: "#portalManagementComms"
+  calouros: "#portalCalouros", oportunidades: "#portalOpportunities", contatos_fafich: "#portalFafichContacts", atas_assembleias: "#portalMinutes", comunicacao_gestao: "#portalManagementComms"
 };
 const portalSectionNames = {
   biblioteca_digital: "Biblioteca Digital do CAFCA",
   ufmg: "Informações UFMG", memoria: "Memória do CAFCA",
-  calouros: "Espaço dos calouros", contatos_fafich: "Contatos institucionais da FAFICH", atas_assembleias: "Atas e assembleias", comunicacao_gestao: "Comunicação da gestão"
+  calouros: "Espaço dos calouros", oportunidades: "Oportunidades", contatos_fafich: "Contatos institucionais da FAFICH", atas_assembleias: "Atas e assembleias", comunicacao_gestao: "Comunicação da gestão"
 };
 function safeHttpUrl(value) {
   try {
@@ -664,6 +664,7 @@ function portalCards(rows) {
       const pdfUrl = safeHttpUrl(meta.pdf_url);
       return `<article class="content-card compact-info-card">${type ? `<span class="tag">${esc(type)}</span>` : ""}${x.title ? `<h3>${esc(x.title)}</h3>` : ""}${date ? `<p class="fineprint">Data: ${date}</p>` : ""}${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver conteúdo completo</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${pdfUrl ? `<p><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF ↗</a></p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link / Google Drive ↗</a></p>` : ""}</div></details></article>`;
     }
+    if (x.section === "oportunidades") { const m=x.extra_links||{}; const extras=[["Prazo",m.deadline],["Modalidade",m.mode],["Bolsa / remuneração",m.pay],["Carga horária",m.hours],["Localização",m.location]].filter(v=>v[1]).map(v=>`<p><b>${v[0]}:</b> ${esc(v[1])}</p>`).join(""); return `<article class="content-card compact-info-card"><span class="tag">${esc(m.opportunity_type||"Oportunidade")}</span><h3>${esc(x.title)}</h3>${m.organization?`<p><b>Instituição:</b> ${esc(m.organization)}</p>`:""}${x.summary?`<p>${esc(x.summary)}</p>`:""}<details class="card-details"><summary>Ver detalhes e requisitos</summary><div class="card-details-content">${x.content?`<p style="white-space:pre-wrap">${esc(x.content)}</p>`:""}${extras}${link?`<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver oportunidade / inscrever-se ↗</a></p>`:""}</div></details></article>`; }
     if (x.section === "calouros") {
       return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3><details class="card-details"><summary>Ver orientações e materiais</summary><div class="card-details-content">${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar materiais e links ↗</a></p>` : ""}</div></details></article>`;
     }
@@ -873,6 +874,7 @@ function renderPortalAdmin(rows = []) {
         <option value="ufmg">Informações UFMG</option>
         <option value="memoria">Memória do CAFCA</option>
         <option value="calouros">Espaço dos calouros</option>
+        <option value="oportunidades">Oportunidades</option>
       </select></label>
       <label>Título<input name="title" maxlength="200" required></label>
       <label>Apresentação breve<textarea name="summary" rows="3" maxlength="1000"></textarea></label>
@@ -882,6 +884,7 @@ function renderPortalAdmin(rows = []) {
         <label>Semestre<input name="semester" placeholder="Ex.: 2027.1" maxlength="30"></label>
         <label>Gestão / categoria<input name="management" maxlength="150" placeholder="Gestão responsável ou categoria do acervo"></label>
       </div>
+      <div class="form-grid"><label>Instituição / empresa<input name="opportunity_org" maxlength="200"></label><label>Categoria<input name="opportunity_type" placeholder="Estágio, emprego, bolsa..."></label><label>Prazo de inscrição<input name="opportunity_deadline" type="date"></label><label>Modalidade<input name="opportunity_mode" placeholder="Presencial, remoto ou híbrido"></label><label>Bolsa / remuneração<input name="opportunity_pay"></label><label>Carga horária<input name="opportunity_hours"></label><label>Localização<input name="opportunity_location"></label></div>
       <label>Link externo<input name="source_url" type="url" placeholder="https://"></label>
       <label>Imagem<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <p class="fineprint">JPG, PNG ou WEBP, até 5 MB. Conteúdo publicado pela área administrativa.</p>
@@ -1177,6 +1180,7 @@ function renderPortalAdmin(rows = []) {
       semester: String(d.get("semester") || "").trim() || null,
       management: String(d.get("management") || "").trim() || null,
       source_url: String(d.get("source_url") || "").trim() ? safeHttpUrl(d.get("source_url")) : null,
+      extra_links: String(d.get("section") || "") === "oportunidades" ? {organization:String(d.get("opportunity_org")||"").trim(),opportunity_type:String(d.get("opportunity_type")||"").trim(),deadline:String(d.get("opportunity_deadline")||"").trim(),mode:String(d.get("opportunity_mode")||"").trim(),pay:String(d.get("opportunity_pay")||"").trim(),hours:String(d.get("opportunity_hours")||"").trim(),location:String(d.get("opportunity_location")||"").trim()} : {},
       status: "publicado", published_at: new Date().toISOString()
     };
     if (!payload.title) { status.textContent = "Informe um título."; return; }
