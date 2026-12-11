@@ -409,7 +409,7 @@ function renderAcademicContacts(settings = siteSettings) {
       <article class="content-card academic-contact-card">
         ${person.name ? `<h3>${esc(person.name)}</h3>` : ""}
         ${person.subject ? `<p>${esc(person.subject)}</p>` : ""}
-        ${person.email ? `<p><a href="mailto:${esc(person.email)}">${esc(person.email)}</a></p>` : ""}
+        ${person.email ? `<p class="academic-email"><a href="mailto:${esc(person.email)}">${esc(person.email).replace(/([@._+-])/g, "$1<wbr>")}</a></p>` : ""}
       </article>
     `).join("") : '<p class="muted">Os contatos ainda não foram cadastrados.</p>';
   }
