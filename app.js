@@ -661,7 +661,8 @@ function portalCards(rows) {
     if (x.section === "atas_assembleias" || x.section === "comunicacao_gestao") {
       const type = meta.record_type || (x.section === "atas_assembleias" ? "Registro" : "Comunicado");
       const date = meta.record_date ? new Date(meta.record_date + "T12:00:00").toLocaleDateString("pt-BR") : "";
-      return `<article class="content-card compact-info-card"><span class="tag">${esc(type)}</span><h3>${esc(x.title)}</h3>${date ? `<p class="fineprint">Data: ${date}</p>` : ""}${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver conteúdo completo</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir documento / link ↗</a></p>` : ""}</div></details></article>`;
+      const pdfUrl = safeHttpUrl(meta.pdf_url);
+      return `<article class="content-card compact-info-card">${type ? `<span class="tag">${esc(type)}</span>` : ""}${x.title ? `<h3>${esc(x.title)}</h3>` : ""}${date ? `<p class="fineprint">Data: ${date}</p>` : ""}${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver conteúdo completo</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${pdfUrl ? `<p><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF ↗</a></p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link / Google Drive ↗</a></p>` : ""}</div></details></article>`;
     }
     if (x.section === "calouros") {
       return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3><details class="card-details"><summary>Ver orientações e materiais</summary><div class="card-details-content">${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar materiais e links ↗</a></p>` : ""}</div></details></article>`;
@@ -805,7 +806,7 @@ function renderPortalAdmin(rows = []) {
   const freshers = ordered.filter(x => x.section === "calouros").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
   const minutes = ordered.filter(x => x.section === "atas_assembleias").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
   const managementComms = ordered.filter(x => x.section === "comunicacao_gestao").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
-  const renderManagedRecords = (items, targetId, key) => { const el = $(targetId); if (el) el.innerHTML = items.length ? items.map(x => `<article class="manage-item"><strong>${esc(x.title)}</strong><p>${esc(x.extra_links?.record_type || "")}</p><div class="manage-actions"><button type="button" data-record-delete="${esc(x.id)}" data-record-section="${key}">Excluir</button></div></article>`).join("") : '<p class="muted">Nenhuma publicação cadastrada.</p>'; };
+  const renderManagedRecords = (items, targetId, key) => { const el = $(targetId); if (el) el.innerHTML = items.length ? items.map(x => `<article class="manage-item">${x.title ? `<strong>${esc(x.title)}</strong>` : "<strong>Publicação sem título</strong>"}${x.extra_links?.record_type ? `<p>${esc(x.extra_links.record_type)}</p>` : ""}${x.extra_links?.record_date ? `<p>Data: ${esc(new Date(x.extra_links.record_date + "T12:00:00").toLocaleDateString("pt-BR"))}</p>` : ""}${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${x.extra_links?.pdf_url ? `<p><a href="${esc(safeHttpUrl(x.extra_links.pdf_url))}" target="_blank" rel="noopener noreferrer">Abrir PDF ↗</a></p>` : ""}${x.source_url ? `<p><a href="${esc(safeHttpUrl(x.source_url))}" target="_blank" rel="noopener noreferrer">Abrir link / Drive ↗</a></p>` : ""}<div class="manage-actions"><button type="button" data-record-delete="${esc(x.id)}" data-record-section="${key}">Excluir</button></div></article>`).join("") : '<p class="muted">Nenhuma publicação cadastrada.</p>'; };
   renderManagedRecords(minutes, "#manageMinutes", "atas_assembleias");
   renderManagedRecords(managementComms, "#manageManagementComms", "comunicacao_gestao");
   const fafichContacts = ordered.filter(x => x.section === "contatos_fafich").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
@@ -1016,12 +1017,28 @@ function renderPortalAdmin(rows = []) {
       e.preventDefault();
       const d = new FormData(form), status = $(statusId), button = form.querySelector('button[type="submit"]');
       const rawUrl = String(d.get("source_url") || "").trim(), source_url = rawUrl ? safeHttpUrl(rawUrl) : null;
+      const pdf = d.get("pdf_file");
       if (rawUrl && !source_url) { status.textContent = "O link deve começar com http:// ou https://."; return; }
+      if (pdf?.size && (pdf.type !== "application/pdf" || !/\.pdf$/i.test(pdf.name))) { status.textContent = "Envie um arquivo PDF."; return; }
+      if (pdf?.size > 20 * 1024 * 1024) { status.textContent = "O PDF deve ter no máximo 20 MB."; return; }
       button.disabled = true; status.textContent = "Publicando…";
       try {
-        const extra_links = { record_type: String(d.get("record_type") || ""), record_date: String(d.get("record_date") || ""), display_order: Number(d.get("display_order") || 0) };
+        let pdf_url = null;
+        if (pdf?.size) {
+          const safeName = pdf.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+          const path = "portal-registros/" + section + "/" + Date.now() + "-" + safeName;
+          const up = await db.storage.from("cafca-documents").upload(path, pdf, { upsert: false, contentType: "application/pdf" });
+          if (up.error) throw new Error("Falha ao enviar PDF: " + up.error.message);
+          pdf_url = db.storage.from("cafca-documents").getPublicUrl(path).data.publicUrl;
+        }
+        const extra_links = {
+          record_type: String(d.get("record_type") || "").trim(),
+          record_date: String(d.get("record_date") || "").trim(),
+          display_order: Number(d.get("display_order") || 0),
+          pdf_url
+        };
         const { error } = await db.from("portal_conteudos").insert({
-          section, title: String(d.get("title") || "").trim(),
+          section, title: String(d.get("title") || "").trim() || null,
           summary: String(d.get("summary") || "").trim() || null,
           content: String(d.get("content") || "").trim() || null,
           source_url, extra_links, status: "publicado", published_at: new Date().toISOString()
