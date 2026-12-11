@@ -1242,9 +1242,10 @@ async function loadPublic() {
                 <b>${esc(x.title)}</b>
                 <p>${esc(x.description || "Documento do CAFCA")}</p>
               </div>
-              <a href="${esc(x.file_url || "#")}" target="_blank" rel="noopener">
-                Abrir documento ↗
-              </a>
+              <div class="document-actions">
+                ${x.file_url ? `<a href="${esc(x.file_url)}" target="_blank" rel="noopener noreferrer">Abrir arquivo ↗</a>` : ""}
+                ${x.drive_url ? `<a href="${esc(x.drive_url)}" target="_blank" rel="noopener noreferrer">Abrir no Google Drive ↗</a>` : ""}
+              </div>
             </div>
           `).join("")
         : '<p class="muted">Nenhum documento publicado.</p>';
@@ -2408,49 +2409,49 @@ $("#documentForm").onsubmit = async e => {
   e.preventDefault();
 
   const form = e.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
   const f = new FormData(form);
   const file = f.get("file");
+  const rawDriveUrl = String(f.get("drive_url") || "").trim();
+  const drive_url = rawDriveUrl ? safeHttpUrl(rawDriveUrl) : null;
 
-  if (!file?.size) {
-    alert("Selecione um arquivo antes de publicar.");
+  if (rawDriveUrl && !drive_url) {
+    alert("O link do Google Drive deve começar com http:// ou https://.");
     return;
   }
 
-  const path =
-    `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+  button.disabled = true;
+  let file_url = null;
 
-  const up = await db.storage
-    .from("cafca-documents")
-    .upload(path, file, { upsert: false });
+  try {
+    if (file?.size) {
+      const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
+      const up = await db.storage.from("cafca-documents").upload(path, file, { upsert: false });
+      if (up.error) throw new Error("Falha ao enviar arquivo: " + up.error.message);
+      const { data } = db.storage.from("cafca-documents").getPublicUrl(path);
+      file_url = data.publicUrl;
+    }
 
-  if (up.error) {
-    console.error("Erro ao enviar documento:", up.error);
-    alert("Falha ao enviar arquivo: " + up.error.message);
-    return;
+    const { error } = await db.from("documents").insert({
+      title: String(f.get("title") || "").trim(),
+      description: String(f.get("description") || "").trim() || null,
+      file_url,
+      drive_url,
+      published: true
+    });
+
+    if (error) throw error;
+
+    form.reset();
+    await loadPublic();
+    await loadAdmin();
+    alert("Documento publicado.");
+  } catch (error) {
+    console.error("Erro ao publicar documento:", error);
+    alert("Não foi possível publicar o documento: " + (error.message || "tente novamente."));
+  } finally {
+    button.disabled = false;
   }
-
-  const { data } = db.storage
-    .from("cafca-documents")
-    .getPublicUrl(path);
-
-  const { error } = await db.from("documents").insert({
-    title: f.get("title"),
-    description: f.get("description"),
-    file_url: data.publicUrl,
-    published: true
-  });
-
-  if (error) {
-    console.error("Erro ao registrar documento:", error);
-    alert("Arquivo enviado, mas não foi possível registrar o documento: " + error.message);
-    return;
-  }
-
-  form.reset();
-  await loadPublic();
-  await loadAdmin();
-
-  alert("Documento publicado.");
 };
 
 // ============================================
