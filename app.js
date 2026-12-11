@@ -788,6 +788,17 @@ function setupStudentWorkForm() {
   });
   const labels = { pendente:"Pendente de avaliação", aprovado:"Aprovado — aguardando publicação", publicado:"Publicado", recusado:"Recusado" };
   const digitalBooks = ordered.filter(x => x.section === "biblioteca_digital");
+  const freshers = ordered.filter(x => x.section === "calouros");
+  const freshersList = $("#manageFreshersList");
+  if (freshersList) freshersList.innerHTML = freshers.length ? freshers.map(x => `
+    <article class="manage-item">
+      <strong>${esc(x.title)}</strong>
+      ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
+      ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
+      ${safeHttpUrl(x.source_url) ? `<p><a href="${esc(safeHttpUrl(x.source_url))}" target="_blank" rel="noopener noreferrer">Abrir material ↗</a></p>` : ""}
+      <div class="manage-actions"><button type="button" class="danger" data-freshers-delete="${esc(x.id)}">Excluir</button></div>
+    </article>
+  `).join("") : '<p class="muted">Nenhum conteúdo cadastrado para os calouros.</p>';
   const otherContents = ordered.filter(x => x.section !== "biblioteca_digital");
   digitalTarget.innerHTML = `
     <div class="admin-columns" style="margin-bottom:30px;">
@@ -938,6 +949,23 @@ function setupStudentWorkForm() {
     }).eq("id", row.id);
     if (error) alert("Não foi possível atualizar o livro: " + error.message);
     else { await loadAdmin(); await loadPublic(); }
+  });
+
+  $("#manageFreshersList").addEventListener("click", async e => {
+    const button = e.target.closest("[data-freshers-delete]");
+    if (!button) return;
+    if (!confirm("Tem certeza de que deseja excluir este conteúdo do Espaço dos calouros?")) return;
+    button.disabled = true;
+    try {
+      const { error } = await db.from("portal_conteudos").delete().eq("id", button.dataset.freshersDelete).eq("section", "calouros");
+      if (error) throw error;
+      await loadAdmin();
+      await loadPublic();
+    } catch (error) {
+      console.error("Erro ao excluir conteúdo dos calouros:", error);
+      alert("Não foi possível excluir: " + (error.message || "verifique as permissões."));
+      button.disabled = false;
+    }
   });
 
   $("#freshersForm").addEventListener("submit", async e => {
