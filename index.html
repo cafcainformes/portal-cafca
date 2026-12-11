@@ -27,6 +27,8 @@
     <a href="#agenda">Agenda</a>
     <a href="#biblioteca">Biblioteca</a>
     <a href="#documentos">Documentos</a>
+    <a href="#atas-assembleias">Atas e assembleias</a>
+    <a href="#comunicacao-gestao">Comunicação da gestão</a>
     <a href="#producao">Produção estudantil</a>
     <a href="#ufmg">Informações UFMG</a>
     <a href="#memoria">Memória do CAFCA</a>
@@ -134,6 +136,16 @@
   <div id="documents" class="document-list">
     <p class="muted">Carregando documentos…</p>
   </div>
+</section>
+
+<section class="section" id="atas-assembleias">
+  <div class="section-title"><div><p class="eyebrow">TRANSPARÊNCIA E PARTICIPAÇÃO</p><h2>Atas e assembleias</h2></div><p>Registros das assembleias, reuniões, debates e deliberações do CAFCA.</p></div>
+  <div id="portalMinutes" class="card-grid"><p class="muted">Carregando atas e assembleias…</p></div>
+</section>
+
+<section class="section sand" id="comunicacao-gestao">
+  <div class="section-title"><div><p class="eyebrow">INFORMES DA GESTÃO LÉLIA GONZALEZ</p><h2>Comunicação da gestão</h2></div><p>Comunicados, notas, informes, posicionamentos e prestação de informações da gestão.</p></div>
+  <div id="portalManagementComms" class="card-grid"><p class="muted">Carregando comunicações…</p></div>
 </section>
 
 <section class="section sand" id="noticias">
@@ -638,6 +650,43 @@
         <p id="fafichContactStatus" class="status" role="status"></p>
       </form>
       <section><h3>Contatos cadastrados</h3><div id="manageFafichContacts" class="manage-list"></div></section>
+    </div>
+  </div>
+
+  <div id="tab-minutes" class="admin-tab">
+    <h3>Atas e assembleias</h3>
+    <p class="fineprint">Cadastre atas, registros de reuniões e assembleias. Apenas o título é obrigatório; link, data, descrição e texto são opcionais.</p>
+    <div class="admin-columns">
+      <form id="minutesForm" class="form-card">
+        <h3>Publicar ata ou registro</h3>
+        <label>Tipo de registro<select name="record_type"><option>Ata de assembleia</option><option>Ata de reunião</option><option>Convocação de assembleia</option><option>Deliberação</option><option>Outro registro</option></select></label>
+        <label>Título<input name="title" maxlength="200" required placeholder="Ex.: Ata da Assembleia Geral"></label>
+        <label>Data da reunião/assembleia<input name="record_date" type="date"></label>
+        <label>Resumo / descrição<textarea name="summary" rows="3"></textarea></label>
+        <label>Texto / registro<textarea name="content" rows="7"></textarea></label>
+        <label>Link do documento ou Google Drive<input name="source_url" type="url" placeholder="https://"></label>
+        <label>Ordem de exibição<input name="display_order" type="number" step="1" value="0"></label>
+        <button type="submit" class="btn btn-primary">Publicar registro</button><p id="minutesStatus" class="status" role="status"></p>
+      </form>
+      <section><h3>Registros publicados</h3><div id="manageMinutes" class="manage-list"></div></section>
+    </div>
+  </div>
+
+  <div id="tab-management-comms" class="admin-tab">
+    <h3>Comunicação da gestão</h3>
+    <p class="fineprint">Publique comunicados, notas, informes e posicionamentos da Gestão Lélia Gonzalez. Apenas o título é obrigatório.</p>
+    <div class="admin-columns">
+      <form id="managementCommsForm" class="form-card">
+        <h3>Nova comunicação</h3>
+        <label>Tipo<select name="record_type"><option>Comunicado</option><option>Informe</option><option>Nota pública</option><option>Posicionamento</option><option>Prestação de contas</option><option>Convite</option><option>Outro</option></select></label>
+        <label>Título<input name="title" maxlength="200" required></label>
+        <label>Apresentação breve<textarea name="summary" rows="3"></textarea></label>
+        <label>Texto da comunicação<textarea name="content" rows="8"></textarea></label>
+        <label>Link complementar / Google Drive<input name="source_url" type="url" placeholder="https://"></label>
+        <label>Ordem de exibição<input name="display_order" type="number" step="1" value="0"></label>
+        <button type="submit" class="btn btn-primary">Publicar comunicação</button><p id="managementCommsStatus" class="status" role="status"></p>
+      </form>
+      <section><h3>Comunicações publicadas</h3><div id="manageManagementComms" class="manage-list"></div></section>
     </div>
   </div>
 
