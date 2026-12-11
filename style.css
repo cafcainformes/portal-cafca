@@ -317,3 +317,57 @@
   line-height: 1.6;
   font-size: 14px;
 }
+
+
+/* Cartões compactos com informações expansíveis */
+#teacherContacts .academic-contact-card {
+  min-height: 0 !important;
+  padding: 14px 18px !important;
+}
+#teacherContacts .contact-details > summary,
+.book-compact-card .card-details > summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 750;
+  line-height: 1.45;
+  list-style-position: inside;
+}
+#teacherContacts .contact-details > summary {
+  text-align: center;
+  font: 19px/1.3 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+#teacherContacts .academic-contact-card .academic-email {
+  margin-top: 8px !important;
+}
+.book-compact-card {
+  padding: 16px 18px;
+}
+.book-compact-card h3 {
+  margin: 7px 0 5px;
+}
+.book-compact-card .book-author,
+.book-compact-card .book-status {
+  margin: 4px 0;
+}
+.book-compact-card .book-status {
+  font-weight: 650;
+  color: var(--green);
+}
+.card-details {
+  margin-top: 12px;
+}
+.card-details-content {
+  padding-top: 10px;
+}
+.card-details-content img {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  margin: 8px auto 12px;
+  border-radius: 8px;
+}
+.card-details-content .btn {
+  margin-top: 8px;
+}
