@@ -690,9 +690,41 @@ async function loadPortalPublic() {
   }
   for (const [section, sel] of Object.entries(portalSections)) {
     const el = $(sel);
-    if (el) el.innerHTML = portalCards((data || []).filter(x => x.section === section));
+    if (!el) continue;
+    const rows = (data || []).filter(x => x.section === section);
+    if (section === "biblioteca_digital") {
+      const search = $("#digitalBookSearch");
+      const term = String(search?.value || "").trim().toLocaleLowerCase("pt-BR");
+      const filtered = term
+        ? rows.filter(x => String(x.title || "").toLocaleLowerCase("pt-BR").includes(term))
+        : rows;
+      el.innerHTML = filtered.length
+        ? portalCards(filtered)
+        : '<p class="muted">Nenhum livro encontrado com esse título.</p>';
+    } else {
+      el.innerHTML = portalCards(rows);
+    }
   }
 }
+
+$("#digitalBookSearch")?.addEventListener("input", async event => {
+  const term = String(event.currentTarget.value || "").trim().toLocaleLowerCase("pt-BR");
+  const { data, error } = await db.from("portal_conteudos").select("*")
+    .eq("section", "biblioteca_digital")
+    .eq("status", "publicado")
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error("Erro ao buscar livros digitais:", error);
+    return;
+  }
+  const filtered = (data || []).filter(x =>
+    String(x.title || "").toLocaleLowerCase("pt-BR").includes(term)
+  );
+  $("#digitalLibrary").innerHTML = filtered.length
+    ? portalCards(filtered)
+    : '<p class="muted">Nenhum livro encontrado com esse título.</p>';
+});
 function setupStudentWorkForm() {
   const form = $("#studentWorkForm");
   if (!form || form.dataset.ready) return;
