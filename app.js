@@ -257,6 +257,7 @@ function applySiteSettings(settings = {}) {
     }
   }
 
+  renderAcademicContacts(settings);
   const hero = $(".hero");
 
   if (hero && settings.hero_image_url) {
@@ -297,6 +298,15 @@ async function fillSettingsForm() {
     if (form.elements[key]) {
       form.elements[key].value = settings[key] ?? "";
     }
+  }
+  const contactsForm = $("#teacherContactsForm");
+  if (contactsForm) contactsForm.elements.contacts.value =
+    (settings.teacher_contacts || []).map(x => [x.name, x.subject, x.email].join(" | ")).join("\n");
+  const hoursForm = $("#collegiateHoursForm");
+  if (hoursForm) {
+    hoursForm.elements.month.value = settings.collegiate_month || "";
+    hoursForm.elements.hours.value =
+      (settings.collegiate_hours || []).map(x => [x.date, x.time, x.location, x.notes].join(" | ")).join("\n");
   }
 }
 
@@ -375,6 +385,100 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
   } finally {
     button.disabled = false;
   }
+});
+
+// ============================================
+// CONTATOS DOCENTES E HORÁRIOS DO COLEGIADO
+// ============================================
+
+function parsePipeRows(value, fields) {
+  return String(value || "").split("\n").map(line => {
+    const parts = line.split("|").map(part => part.trim());
+    const row = {};
+    fields.forEach((field, index) => row[field] = parts[index] || "");
+    return row;
+  }).filter(row => Object.values(row).some(Boolean));
+}
+
+function renderAcademicContacts(settings = siteSettings) {
+  const contactsTarget = $("#teacherContacts");
+  const hoursTarget = $("#collegiateHours");
+  if (contactsTarget) {
+    const contacts = Array.isArray(settings.teacher_contacts) ? settings.teacher_contacts : [];
+    contactsTarget.innerHTML = contacts.length ? contacts.map(person => `
+      <article class="content-card academic-contact-card">
+        ${person.name ? `<h3>${esc(person.name)}</h3>` : ""}
+        ${person.subject ? `<p>${esc(person.subject)}</p>` : ""}
+        ${person.email ? `<p><a href="mailto:${esc(person.email)}">${esc(person.email)}</a></p>` : ""}
+      </article>
+    `).join("") : '<p class="muted">Os contatos ainda não foram cadastrados.</p>';
+  }
+  if (hoursTarget) {
+    const hours = Array.isArray(settings.collegiate_hours) ? settings.collegiate_hours : [];
+    const month = settings.collegiate_month || "";
+    const monthLabel = month
+      ? new Date(month + "-15T12:00:00").toLocaleDateString("pt-BR", {month:"long", year:"numeric"})
+      : "";
+    hoursTarget.innerHTML = hours.length ? `
+      <div class="academic-hours-heading"><h3>${esc(monthLabel ? monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1) : "Atendimento do Colegiado")}</h3></div>
+      ${hours.map(item => `
+        <article class="content-card academic-contact-card">
+          ${item.date ? `<h3>${esc(item.date)}</h3>` : ""}
+          ${item.time ? `<p><b>Horário:</b> ${esc(item.time)}</p>` : ""}
+          ${item.location ? `<p><b>Local:</b> ${esc(item.location)}</p>` : ""}
+          ${item.notes ? `<p>${esc(item.notes)}</p>` : ""}
+        </article>
+      `).join("")}
+    ` : '<p class="muted">Os horários de atendimento deste mês ainda não foram divulgados.</p>';
+  }
+}
+
+async function saveAcademicSettings(updates, status, button) {
+  button.disabled = true;
+  status.textContent = "Salvando informações...";
+  try {
+    const settings = { ...siteSettings, ...updates };
+    const { error } = await db.from("site_settings").upsert({
+      id: true, content: settings, updated_at: new Date().toISOString()
+    }, { onConflict: "id" });
+    if (error) throw error;
+    siteSettings = settings;
+    renderAcademicContacts(settings);
+    status.textContent = "Informações salvas e publicadas no portal.";
+  } catch (error) {
+    console.error("Erro ao salvar contatos e horários:", error);
+    status.textContent = "Não foi possível salvar: " + (error.message || "Verifique as permissões.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$("#teacherContactsForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const contacts = parsePipeRows(form.elements.contacts.value, ["name", "subject", "email"]);
+  const invalid = contacts.find(person => person.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(person.email));
+  if (invalid) {
+    $("#teacherContactsStatus").textContent = "Confira o endereço de e-mail: " + invalid.email;
+    return;
+  }
+  await saveAcademicSettings(
+    { teacher_contacts: contacts },
+    $("#teacherContactsStatus"),
+    form.querySelector('button[type="submit"]')
+  );
+});
+
+$("#collegiateHoursForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const month = form.elements.month.value;
+  const hours = parsePipeRows(form.elements.hours.value, ["date", "time", "location", "notes"]);
+  await saveAcademicSettings(
+    { collegiate_month: month, collegiate_hours: hours },
+    $("#collegiateHoursStatus"),
+    form.querySelector('button[type="submit"]')
+  );
 });
 
 // ============================================
