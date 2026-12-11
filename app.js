@@ -2374,6 +2374,7 @@ async function loadAdmin() {
   catSel.innerHTML='<option value="">Todas as categorias</option>'+[...new Set(occurrenceRows.map(x=>x.category).filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(""); catSel.value=oldCat;
   stSel.innerHTML='<option value="">Todas as situações</option>'+[...new Set(occurrenceRows.map(x=>x.status||"Sem situação"))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(""); stSel.value=oldSt;
   applyOccurrenceFilters();
+  const stats=$("#adminDashboardStats"); if(stats) stats.innerHTML=[["Agenda",ev?.length||0],["Livros",bo?.length||0],["Documentos",dc?.length||0],["Mensagens",req?.length||0],["Ocorrências",occ?.length||0],["Conteúdos do portal",portal?.length||0]].map(([label,value])=>`<article class="admin-stat"><span>${label}</span><strong>${value}</strong></article>`).join("");
   renderPortalAdmin(portal);
   await renderLoans();
 }
