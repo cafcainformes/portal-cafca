@@ -640,12 +640,12 @@ newsImageDialog.addEventListener("click", event => {
 const portalSections = {
   producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
   ufmg: "#portalUfmg", memoria: "#portalMemoria",
-  calouros: "#portalCalouros", noticias: "#portalNews", contatos_fafich: "#portalFafichContacts", atas_assembleias: "#portalMinutes", comunicacao_gestao: "#portalManagementComms"
+  calouros: "#portalCalouros", contatos_fafich: "#portalFafichContacts", atas_assembleias: "#portalMinutes", comunicacao_gestao: "#portalManagementComms"
 };
 const portalSectionNames = {
   biblioteca_digital: "Biblioteca Digital do CAFCA",
   ufmg: "Informações UFMG", memoria: "Memória do CAFCA",
-  calouros: "Espaço dos calouros", noticias: "Notícias e divulgação", contatos_fafich: "Contatos institucionais da FAFICH", atas_assembleias: "Atas e assembleias", comunicacao_gestao: "Comunicação da gestão"
+  calouros: "Espaço dos calouros", contatos_fafich: "Contatos institucionais da FAFICH", atas_assembleias: "Atas e assembleias", comunicacao_gestao: "Comunicação da gestão"
 };
 function safeHttpUrl(value) {
   try {
@@ -873,7 +873,6 @@ function renderPortalAdmin(rows = []) {
         <option value="ufmg">Informações UFMG</option>
         <option value="memoria">Memória do CAFCA</option>
         <option value="calouros">Espaço dos calouros</option>
-        <option value="noticias">Notícias e divulgação</option>
       </select></label>
       <label>Título<input name="title" maxlength="200" required></label>
       <label>Apresentação breve<textarea name="summary" rows="3" maxlength="1000"></textarea></label>
@@ -1261,7 +1260,6 @@ async function loadPublic() {
     ["events", "#events", "event", "display_order"],
     ["books", "#books", "book", "title"],
     ["documents", "#documents", "doc", "created_at"],
-    ["news", "#news", "news", "created_at"]
   ];
 
   for (const [table, target, kind, order] of specs) {
@@ -2328,10 +2326,9 @@ $("#manageLoans").addEventListener("click", async e => {
 // ============================================
 
 async function loadAdmin() {
-  const [ev, bo, nw, dc, req, occ, portal] = await Promise.all([
+  const [ev, bo, dc, req, occ, portal] = await Promise.all([
     fetchTable("events", "display_order", true),
     fetchTable("books", "title"),
-    fetchTable("news"),
     fetchTable("documents"),
     fetchTable("student_requests"),
     fetchTable("occurrences"),
@@ -2340,7 +2337,6 @@ async function loadAdmin() {
 
   manage("#manageEvents", ev, "events", "title", "description");
   manage("#manageBooks", bo, "books", "title", "author");
-  manage("#manageNews", nw, "news", "title", "content");
   manage("#manageDocs", dc, "documents", "title", "description");
   manage("#manageRequests", req, "student_requests", "category", "message");
   manage("#manageOccurrences", occ, "occurrences", "category", "description");
@@ -2462,7 +2458,6 @@ async function insertForm(id, table, transform = {}) {
 
 insertForm("#eventForm", "events");
 insertForm("#bookForm", "books");
-insertForm("#newsForm", "news");
 
 // ============================================
 // PUBLICAR DOCUMENTOS
