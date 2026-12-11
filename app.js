@@ -779,6 +779,23 @@ function renderPortalAdmin(rows = []) {
         </div>
       </div>
     </div>
+    <div class="admin-columns" style="margin:28px 0;">
+      <form id="freshersForm" class="form-card">
+        <h3>Atualizar Espaço dos calouros</h3>
+        <p class="fineprint">Cadastre a mensagem de acolhimento, informações importantes e o link do Drive com materiais para quem está chegando à Filosofia. Apenas o título é obrigatório; os demais campos podem ficar vazios.</p>
+        <label>Título<input name="title" maxlength="200" value="Boas-vindas à Filosofia" required></label>
+        <label>Mensagem de acolhimento<textarea name="summary" rows="3" maxlength="1000" placeholder="Uma mensagem da gestão para as pessoas calouras."></textarea></label>
+        <label>Informações para os calouros<textarea name="content" rows="7" maxlength="30000" placeholder="Inclua orientações, informações sobre o curso, a universidade, o CAFCA e a vida acadêmica."></textarea></label>
+        <label>Link do Drive com conteúdos e materiais<input name="source_url" type="url" placeholder="https://drive.google.com/..."></label>
+        <p class="fineprint">O conteúdo será publicado diretamente no Espaço dos calouros. Campos vazios não serão exibidos. Verifique se o Drive permite acesso pelo link.</p>
+        <button type="submit" class="btn btn-primary">Publicar no Espaço dos calouros</button>
+        <p id="freshersStatus" class="status" role="status"></p>
+      </form>
+      <div>
+        <h3>Conteúdos atuais do Espaço dos calouros</h3>
+        <p class="fineprint">As publicações desta seção também podem ser editadas ou retiradas do ar na lista de conteúdos abaixo.</p>
+      </div>
+    </div>
     <h3>Outras publicações e conteúdos recebidos</h3>
     <form id="portalAdminForm" class="form-card" style="margin-bottom:24px;">
       <h3>Publicar conteúdo em uma seção</h3>
@@ -894,6 +911,44 @@ function renderPortalAdmin(rows = []) {
     }).eq("id", row.id);
     if (error) alert("Não foi possível atualizar o livro: " + error.message);
     else { await loadAdmin(); await loadPublic(); }
+  });
+
+  $("#freshersForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const button = form.querySelector('button[type="submit"]');
+    const status = $("#freshersStatus");
+    const d = new FormData(form);
+    const rawLink = String(d.get("source_url") || "").trim();
+    const source_url = rawLink ? safeHttpUrl(rawLink) : null;
+    if (rawLink && !source_url) {
+      status.textContent = "O link deve começar com http:// ou https://.";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "Publicando informações para os calouros...";
+    try {
+      const { error } = await db.from("portal_conteudos").insert({
+        section: "calouros",
+        title: String(d.get("title") || "").trim(),
+        summary: String(d.get("summary") || "").trim() || null,
+        content: String(d.get("content") || "").trim() || null,
+        source_url,
+        status: "publicado",
+        published_at: new Date().toISOString()
+      });
+      if (error) throw error;
+      form.reset();
+      form.elements.title.value = "Boas-vindas à Filosofia";
+      await loadAdmin();
+      await loadPublic();
+      alert("Espaço dos calouros atualizado e publicado!");
+    } catch (error) {
+      console.error("Erro ao publicar informações dos calouros:", error);
+      status.textContent = "Não foi possível publicar: " + (error.message || "verifique as permissões.");
+    } finally {
+      button.disabled = false;
+    }
   });
 
   $("#portalAdminForm").addEventListener("submit", async e => {
