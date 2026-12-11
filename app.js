@@ -2321,6 +2321,35 @@ $("#manageLoans").addEventListener("click", async e => {
   }
 });
 
+// Filtros e exportação confidencial de ocorrências
+let occurrenceRows = []; let filteredOccurrenceRows = [];
+function renderOccurrenceRecords(rows) {
+  filteredOccurrenceRows = rows || [];
+  const target = $("#manageOccurrences");
+  $("#occurrenceCount").textContent = filteredOccurrenceRows.length + " ocorrência(s) encontrada(s).";
+  target.innerHTML = filteredOccurrenceRows.length ? filteredOccurrenceRows.map(x => '<article class="manage-item"><strong>' + esc(x.category || "Ocorrência") + '</strong><p><b>Data:</b> ' + esc(date(x.created_at)) + '</p>' + (x.status ? '<p><b>Situação:</b> ' + esc(x.status) + '</p>' : "") + (x.name ? '<p><b>Nome:</b> ' + esc(x.name) + '</p>' : "") + (x.email ? '<p><b>E-mail:</b> ' + esc(x.email) + '</p>' : "") + (x.phone ? '<p><b>Telefone:</b> ' + esc(x.phone) + '</p>' : "") + (x.location ? '<p><b>Local:</b> ' + esc(x.location) + '</p>' : "") + '<p style="white-space:pre-wrap">' + esc(x.description || "") + '</p>' + (x.admin_notes ? '<p><b>Notas administrativas:</b> ' + esc(x.admin_notes) + '</p>' : "") + (x.private_notes ? '<p><b>Notas privadas:</b> ' + esc(x.private_notes) + '</p>' : "") + (x.attachment_url ? '<p><a href="' + esc(safeHttpUrl(x.attachment_url)) + '" target="_blank" rel="noopener noreferrer">Abrir anexo ↗</a></p>' : "") + '<div class="manage-actions"><button type="button" class="danger" data-delete="' + esc(x.id) + '" data-table="occurrences">Excluir</button></div></article>').join("") : '<p class="muted">Nenhuma ocorrência corresponde aos filtros.</p>';
+  target.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => removeRow("occurrences", b.dataset.delete));
+}
+function applyOccurrenceFilters() {
+  const cat=$("#occurrenceFilterCategory").value, st=$("#occurrenceFilterStatus").value, from=$("#occurrenceFilterFrom").value, to=$("#occurrenceFilterTo").value;
+  renderOccurrenceRecords(occurrenceRows.filter(x => { const d=x.created_at ? new Date(x.created_at).toISOString().slice(0,10) : ""; return (!cat || x.category===cat) && (!st || (x.status || "Sem situação")===st) && (!from || (d && d>=from)) && (!to || (d && d<=to)); }));
+}
+function csvField(v) { let s=String(v ?? "").replace(/\r?\n/g," "); if (/^[=+@-]/.test(s)) s="'"+s; return '"' + s.replace(/"/g, '""') + '"'; }
+function exportOccurrencesCsv() {
+  const keys=["created_at","category","status","name","email","phone","location","description","admin_notes","private_notes","attachment_url"];
+  const heads=["Data","Categoria","Situação","Nome","E-mail","Telefone","Local","Descrição","Notas administrativas","Notas privadas","Anexo"];
+  const csv="\uFEFF"+[heads,...filteredOccurrenceRows.map(x=>keys.map(k=>x[k] ?? ""))].map(r=>r.map(csvField).join(";")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); const link=document.createElement("a"); link.href=url; link.download="ocorrencias-cafca-"+new Date().toISOString().slice(0,10)+".csv"; link.click(); URL.revokeObjectURL(url);
+}
+function exportOccurrencesPdf() {
+  const w=window.open("","_blank"); if(!w){alert("Permita a abertura de janelas para gerar o PDF.");return;}
+  const rows=filteredOccurrenceRows.map(x=>'<article><h3>'+esc(x.category||"Ocorrência")+'</h3><p><b>Data:</b> '+esc(date(x.created_at))+' | <b>Situação:</b> '+esc(x.status||"Não informada")+'</p>'+(x.name?'<p><b>Nome:</b> '+esc(x.name)+'</p>':"")+(x.email?'<p><b>E-mail:</b> '+esc(x.email)+'</p>':"")+(x.phone?'<p><b>Telefone:</b> '+esc(x.phone)+'</p>':"")+(x.location?'<p><b>Local:</b> '+esc(x.location)+'</p>':"")+'<p style="white-space:pre-wrap">'+esc(x.description||"")+'</p>'+(x.admin_notes?'<p><b>Notas administrativas:</b> '+esc(x.admin_notes)+'</p>':"")+(x.private_notes?'<p><b>Notas privadas:</b> '+esc(x.private_notes)+'</p>':"")+'</article>').join("");
+  w.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório confidencial de ocorrências</title><style>body{font:12px Arial;padding:24px}article{border-bottom:1px solid #aaa;padding:12px 0;break-inside:avoid}p{line-height:1.5}</style><h1>Relatório confidencial de ocorrências — CAFCA</h1><p>Gerado em '+new Date().toLocaleString("pt-BR")+' · '+filteredOccurrenceRows.length+' registro(s)</p>'+(rows||"<p>Nenhuma ocorrência.</p>")+'<script>window.onload=function(){window.print()}<\/script></html>'); w.document.close();
+}
+["occurrenceFilterCategory","occurrenceFilterStatus","occurrenceFilterFrom","occurrenceFilterTo"].forEach(id => $("#"+id).addEventListener("change",applyOccurrenceFilters));
+$("#occurrenceFilterClear").addEventListener("click",()=>{["occurrenceFilterCategory","occurrenceFilterStatus","occurrenceFilterFrom","occurrenceFilterTo"].forEach(id=>$("#"+id).value="");applyOccurrenceFilters();});
+$("#occurrenceExportCsv").addEventListener("click",exportOccurrencesCsv); $("#occurrenceExportPdf").addEventListener("click",exportOccurrencesPdf);
+
 // ============================================
 // CARREGAR PAINEL ADMINISTRATIVO
 // ============================================
@@ -2339,7 +2368,12 @@ async function loadAdmin() {
   manage("#manageBooks", bo, "books", "title", "author");
   manage("#manageDocs", dc, "documents", "title", "description");
   manage("#manageRequests", req, "student_requests", "category", "message");
-  manage("#manageOccurrences", occ, "occurrences", "category", "description");
+  occurrenceRows = occ || [];
+  const catSel=$("#occurrenceFilterCategory"), stSel=$("#occurrenceFilterStatus");
+  const oldCat=catSel.value, oldSt=stSel.value;
+  catSel.innerHTML='<option value="">Todas as categorias</option>'+[...new Set(occurrenceRows.map(x=>x.category).filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(""); catSel.value=oldCat;
+  stSel.innerHTML='<option value="">Todas as situações</option>'+[...new Set(occurrenceRows.map(x=>x.status||"Sem situação"))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(""); stSel.value=oldSt;
+  applyOccurrenceFilters();
   renderPortalAdmin(portal);
   await renderLoans();
 }
