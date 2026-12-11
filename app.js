@@ -640,12 +640,12 @@ newsImageDialog.addEventListener("click", event => {
 const portalSections = {
   producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
   ufmg: "#portalUfmg", memoria: "#portalMemoria",
-  calouros: "#portalCalouros", noticias: "#portalNews"
+  calouros: "#portalCalouros", noticias: "#portalNews", contatos_fafich: "#portalFafichContacts"
 };
 const portalSectionNames = {
   biblioteca_digital: "Biblioteca Digital do CAFCA",
   ufmg: "Informações UFMG", memoria: "Memória do CAFCA",
-  calouros: "Espaço dos calouros", noticias: "Notícias e divulgação"
+  calouros: "Espaço dos calouros", noticias: "Notícias e divulgação", contatos_fafich: "Contatos institucionais da FAFICH"
 };
 function safeHttpUrl(value) {
   try {
@@ -658,6 +658,13 @@ function portalCards(rows) {
   return rows.map(x => {
     const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
     const img = safeHttpUrl(x.image_url), link = safeHttpUrl(x.source_url);
+    if (x.section === "calouros") {
+      return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3>${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver orientações e materiais</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar materiais e links ↗</a></p>` : ""}</div></details></article>`;
+    }
+    if (x.section === "contatos_fafich") {
+      const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
+      return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3>${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver contatos e atendimento</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${meta.contact_email ? `<p><b>E-mail:</b> <a href="mailto:${esc(meta.contact_email)}">${esc(meta.contact_email)}</a></p>` : ""}${meta.contact_phone ? `<p><b>Telefone:</b> <a href="tel:${esc(String(meta.contact_phone).replace(/[^+\\d]/g, ""))}">${esc(meta.contact_phone)}</a></p>` : ""}${meta.contact_location ? `<p><b>Local:</b> ${esc(meta.contact_location)}</p>` : ""}${meta.contact_hours ? `<p><b>Horário:</b> ${esc(meta.contact_hours)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Página oficial ↗</a></p>` : ""}</div></details></article>`;
+    }
     if (x.section === "biblioteca_digital") {
       return `<article class="content-card digital-book-compact-card">
         ${x.management ? `<span class="tag">${esc(x.management)}</span>` : ""}
@@ -702,7 +709,8 @@ async function loadPortalPublic() {
   for (const [section, sel] of Object.entries(portalSections)) {
     const el = $(sel);
     if (!el) continue;
-    const rows = (data || []).filter(x => x.section === section);
+    let rows = (data || []).filter(x => x.section === section);
+    if (section === "calouros" || section === "contatos_fafich") rows.sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0) || new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
     if (section === "biblioteca_digital") {
       const search = $("#digitalBookSearch");
       const term = String(search?.value || "").trim().toLocaleLowerCase("pt-BR");
