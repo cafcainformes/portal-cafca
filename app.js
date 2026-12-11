@@ -258,6 +258,7 @@ function applySiteSettings(settings = {}) {
   }
 
   renderAcademicContacts(settings);
+  applyCustomCopy(settings.text_overrides || {});
   const hero = $(".hero");
 
   if (hero && settings.hero_image_url) {
@@ -293,6 +294,7 @@ async function fillSettingsForm() {
   if (!form) return;
 
   const settings = await loadSiteSettings();
+  buildCustomCopyEditor();
 
   for (const key of settingFields) {
     if (form.elements[key]) {
@@ -309,6 +311,80 @@ async function fillSettingsForm() {
       (settings.collegiate_hours || []).map(x => [x.date, x.time, x.location, x.notes].join(" | ")).join("\n");
   }
 }
+
+
+function getCustomCopyTargets() {
+  const roots = [...document.querySelectorAll("header, main, footer")];
+  const excluded = ".content-card,.manage-item,.card-grid,.document-row,dialog,#admin,form,.admin-area";
+  const targets = [];
+  roots.forEach(root => {
+    root.querySelectorAll("*").forEach(el => {
+      if (el.closest(excluded) || el.matches("#menuToggle,.nav-admin,script,style,svg")) return;
+      if (el.children.length) return;
+      const value = (el.textContent || "").trim();
+      if (!value || !/[A-Za-zÀ-ÿ0-9]/.test(value)) return;
+      const section = el.closest("section[id]");
+      const base = section || root;
+      const baseKey = section ? section.id : root.tagName.toLowerCase();
+      const parts = [];
+      let node = el;
+      while (node && node !== base) {
+        const parent = node.parentElement;
+        if (!parent) break;
+        parts.unshift(String(Array.prototype.indexOf.call(parent.children, node)));
+        node = parent;
+      }
+      targets.push({el,key:baseKey+"/"+parts.join("."),section:section?.id || (root.tagName==="HEADER"?"Cabeçalho":"Rodapé"),value});
+    });
+  });
+  return targets;
+}
+
+function applyCustomCopy(overrides = siteSettings.text_overrides || {}) {
+  getCustomCopyTargets().forEach(item => {
+    if (Object.prototype.hasOwnProperty.call(overrides,item.key)) item.el.textContent = overrides[item.key];
+  });
+}
+
+function buildCustomCopyEditor() {
+  const target=$("#customCopyEditorList");
+  if(!target)return;
+  const overrides=siteSettings.text_overrides || {};
+  const items=getCustomCopyTargets();
+  target.innerHTML=items.map((item,index)=>'<label class="custom-copy-item" data-copy-search="'+esc((item.section+" "+item.value).toLocaleLowerCase("pt-BR"))+'"><span>'+esc(item.section)+' · '+esc(item.value.slice(0,90))+'</span><textarea rows="2" data-custom-copy-input="'+esc(item.key)+'" aria-label="Editar texto '+(index+1)+'">'+esc(Object.prototype.hasOwnProperty.call(overrides,item.key)?overrides[item.key]:item.value)+'</textarea></label>').join("") || '<p class="muted">Não foram encontrados textos fixos para editar.</p>';
+  $("#customCopySearch").oninput=()=>{
+    const term=$("#customCopySearch").value.trim().toLocaleLowerCase("pt-BR");
+    target.querySelectorAll(".custom-copy-item").forEach(item=>item.hidden=!item.dataset.copySearch.includes(term));
+  };
+}
+
+$("#saveCustomCopy")?.addEventListener("click",async()=>{
+  const button=$("#saveCustomCopy"),status=$("#customCopyStatus");
+  button.disabled=true;status.textContent="Salvando textos...";
+  try{
+    const overrides={...(siteSettings.text_overrides||{})};
+    document.querySelectorAll("[data-custom-copy-input]").forEach(input=>{overrides[input.dataset.customCopyInput]=input.value;});
+    const settings={...siteSettings,text_overrides:overrides};
+    const {error}=await db.from("site_settings").upsert({id:true,content:settings,updated_at:new Date().toISOString()},{onConflict:"id"});
+    if(error)throw error;
+    siteSettings=settings;applyCustomCopy(overrides);
+    status.textContent="Textos personalizados e publicados com sucesso.";
+    buildCustomCopyEditor();
+  }catch(error){console.error(error);status.textContent="Não foi possível salvar: "+(error.message||"verifique as permissões.");}
+  finally{button.disabled=false;}
+});
+
+$("#resetCustomCopy")?.addEventListener("click",async()=>{
+  if(!confirm("Restaurar os textos fixos para a redação original do site? Esta ação remove as personalizações feitas nesta lista."))return;
+  const button=$("#resetCustomCopy"),status=$("#customCopyStatus");button.disabled=true;
+  try{
+    const settings={...siteSettings};delete settings.text_overrides;
+    const {error}=await db.from("site_settings").upsert({id:true,content:settings,updated_at:new Date().toISOString()},{onConflict:"id"});
+    if(error)throw error;
+    siteSettings=settings;location.reload();
+  }catch(error){status.textContent="Não foi possível restaurar: "+(error.message||"erro desconhecido.");button.disabled=false;}
+});
+
 
 $("#siteSettingsForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -2118,7 +2194,7 @@ async function renderLoans() {
 
         ${loan.returned_at ? `<p><b>Devolvido em:</b> ${esc(date(loan.returned_at))}</p>` : ""}
         <small>Solicitação recebida: ${esc(date(loan.created_at))}</small>
-        <div class="manage-actions">${actions}</div>
+        <div class="manage-actions">${actions}${loan.status !== "Emprestado" ? `<button type="button" class="danger" data-loan-action="excluir" data-loan-id="${esc(loan.id)}">Excluir reserva / registro</button>` : `<small class="muted">Empréstimo em andamento: registre a devolução antes de excluir o histórico.</small>`}</div>
       </article>
     `;
   }).join("");
@@ -2135,6 +2211,25 @@ $("#manageLoans").addEventListener("click", async e => {
   const id = button.dataset.loanId;
   const action = button.dataset.loanAction;
   const changes = {};
+
+  if (action === "excluir") {
+    if (!confirm("Deseja excluir permanentemente esta reserva ou registro? Esta ação não poderá ser desfeita.")) return;
+    button.disabled = true;
+    try {
+      const { data: currentLoan, error: fetchError } = await db.from("book_loans").select("status").eq("id", id).single();
+      if (fetchError) throw fetchError;
+      if (currentLoan.status === "Emprestado") throw new Error("Este livro ainda está emprestado. Registre a devolução antes de excluir o registro.");
+      const { error } = await db.from("book_loans").delete().eq("id", id);
+      if (error) throw error;
+      await renderLoans();
+      alert("Reserva / registro excluído com sucesso.");
+    } catch (error) {
+      console.error("Erro ao excluir reserva:", error);
+      alert("Não foi possível excluir: " + (error.message || "erro desconhecido."));
+      button.disabled = false;
+    }
+    return;
+  }
 
   if (action === "aprovar") {
     if (!confirm("Deseja aprovar esta solicitação?")) return;
