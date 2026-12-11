@@ -741,6 +741,15 @@
       <button type="submit" class="btn btn-primary">Salvar personalização</button>
       <p id="siteSettingsStatus" class="status" aria-live="polite"></p>
     </form>
+
+    <div class="form-card all-copy-editor">
+      <h3>Personalizar os demais textos do site</h3>
+      <p class="muted">Aqui você pode editar os textos fixos das seções públicas, títulos, explicações, botões e links. Use a busca para localizar um trecho. Os conteúdos cadastrados nas áreas administrativas (notícias, atas, documentos, oportunidades, livros etc.) continuam sendo editados nas respectivas abas.</p>
+      <label>Buscar texto<input id="customCopySearch" type="search" placeholder="Digite uma palavra para localizar o texto"></label>
+      <div id="customCopyEditorList" class="custom-copy-list"><p class="muted">Carregando textos do site…</p></div>
+      <div class="manage-actions"><button type="button" id="saveCustomCopy" class="btn btn-primary">Salvar todos os textos</button><button type="button" id="resetCustomCopy" class="btn btn-ghost">Restaurar textos originais</button></div>
+      <p id="customCopyStatus" class="status" aria-live="polite"></p>
+    </div>
   </div>
 </section>
 
