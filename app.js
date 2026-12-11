@@ -658,16 +658,31 @@ function portalCards(rows) {
   return rows.map(x => {
     const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
     const img = safeHttpUrl(x.image_url), link = safeHttpUrl(x.source_url);
+    if (x.section === "biblioteca_digital") {
+      return `<article class="content-card digital-book-compact-card">
+        ${x.management ? `<span class="tag">${esc(x.management)}</span>` : ""}
+        <h3>${esc(x.title)}</h3>
+        ${x.author_name ? `<p><b>Autoria:</b> ${esc(x.author_name)}</p>` : ""}
+        <details class="card-details">
+          <summary>Ver todas as informações</summary>
+          <div class="card-details-content">
+            ${img ? `<img src="${esc(img)}" alt="${esc(x.title)}" loading="lazy">` : ""}
+            ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
+            ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar livro no Google Drive ↗</a></p>` : ""}
+          </div>
+        </details>
+      </article>`;
+    }
     return `<article class="content-card">
       ${img ? `<img src="${esc(img)}" alt="${esc(x.title)}" loading="lazy" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin:10px 0;">` : ""}
-      ${x.section === "biblioteca_digital" ? (x.management ? `<span class="tag">${esc(x.management)}</span>` : "") : `<span class="tag">${esc(meta.work_type || "CAFCA")}</span>`}
+      <span class="tag">${esc(meta.work_type || "CAFCA")}</span>
       <h3>${esc(x.title)}</h3>
       ${x.author_name ? `<p><b>Autoria:</b> ${esc(x.author_name)}</p>` : ""}
-      ${x.section === "biblioteca_digital" ? "" : (x.semester ? `<p><b>Período:</b> ${esc(x.semester)}</p>` : "")}
-      ${x.management && x.section !== "biblioteca_digital" ? `<p><b>Gestão:</b> ${esc(x.management)}</p>` : ""}
+      ${x.semester ? `<p><b>Período:</b> ${esc(x.semester)}</p>` : ""}
+      ${x.management ? `<p><b>Gestão:</b> ${esc(x.management)}</p>` : ""}
       ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
-      ${x.content && x.section !== "biblioteca_digital" ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
-      ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${x.section === "biblioteca_digital" ? "Acessar livro no Google Drive ↗" : "Acessar material / notícia ↗"}</a></p>` : ""}
+      ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
+      ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar material / notícia ↗</a></p>` : ""}
     </article>`;
   }).join("");
 }
