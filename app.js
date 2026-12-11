@@ -662,7 +662,6 @@ function portalCards(rows) {
       return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3>${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver orientações e materiais</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar materiais e links ↗</a></p>` : ""}</div></details></article>`;
     }
     if (x.section === "contatos_fafich") {
-      const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
       return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3>${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver contatos e atendimento</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${meta.contact_email ? `<p><b>E-mail:</b> <a href="mailto:${esc(meta.contact_email)}">${esc(meta.contact_email)}</a></p>` : ""}${meta.contact_phone ? `<p><b>Telefone:</b> <a href="tel:${esc(String(meta.contact_phone).replace(/[^+\\d]/g, ""))}">${esc(meta.contact_phone)}</a></p>` : ""}${meta.contact_location ? `<p><b>Local:</b> ${esc(meta.contact_location)}</p>` : ""}${meta.contact_hours ? `<p><b>Horário:</b> ${esc(meta.contact_hours)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Página oficial ↗</a></p>` : ""}</div></details></article>`;
     }
     if (x.section === "biblioteca_digital") {
@@ -798,7 +797,16 @@ function renderPortalAdmin(rows = []) {
   });
   const labels = { pendente:"Pendente de avaliação", aprovado:"Aprovado — aguardando publicação", publicado:"Publicado", recusado:"Recusado" };
   const digitalBooks = ordered.filter(x => x.section === "biblioteca_digital");
-  const freshers = ordered.filter(x => x.section === "calouros");
+  const freshers = ordered.filter(x => x.section === "calouros").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
+  const fafichContacts = ordered.filter(x => x.section === "contatos_fafich").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
+  const fafichList = $("#manageFafichContacts");
+  if (fafichList) fafichList.innerHTML = fafichContacts.length ? fafichContacts.map(x => `
+    <article class="manage-item"><strong>${esc(x.title)}</strong>
+      ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
+      ${x.extra_links?.contact_email ? `<p>${esc(x.extra_links.contact_email)}</p>` : ""}
+      <label>Ordem de exibição<input type="number" step="1" value="${Number(x.extra_links?.display_order ?? 0)}" data-fafich-order="${esc(x.id)}"></label>
+      <div class="manage-actions"><button type="button" data-fafich-save-order="${esc(x.id)}">Salvar ordem</button><button type="button" data-fafich-edit="${esc(x.id)}">Editar</button><button type="button" class="danger" data-fafich-delete="${esc(x.id)}">Excluir</button></div>
+    </article>`).join("") : '<p class="muted">Nenhum contato cadastrado.</p>';
   const freshersList = $("#manageFreshersList");
   if (freshersList) freshersList.innerHTML = freshers.length ? freshers.map(x => `
     <article class="manage-item">
@@ -806,10 +814,11 @@ function renderPortalAdmin(rows = []) {
       ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
       ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
       ${safeHttpUrl(x.source_url) ? `<p><a href="${esc(safeHttpUrl(x.source_url))}" target="_blank" rel="noopener noreferrer">Abrir material ↗</a></p>` : ""}
-      <div class="manage-actions"><button type="button" class="danger" data-freshers-delete="${esc(x.id)}">Excluir</button></div>
+      <label>Ordem de exibição<input type="number" step="1" value="${Number(x.extra_links?.display_order ?? 0)}" data-freshers-order="${esc(x.id)}"></label>
+      <div class="manage-actions"><button type="button" data-freshers-save-order="${esc(x.id)}">Salvar ordem</button><button type="button" class="danger" data-freshers-delete="${esc(x.id)}">Excluir</button></div>
     </article>
   `).join("") : '<p class="muted">Nenhum conteúdo cadastrado para os calouros.</p>';
-  const otherContents = ordered.filter(x => x.section !== "biblioteca_digital");
+  const otherContents = ordered.filter(x => !["biblioteca_digital", "contatos_fafich"].includes(x.section));
   digitalTarget.innerHTML = `
     <div class="admin-columns" style="margin-bottom:30px;">
       <form id="digitalBookForm" class="form-card">
@@ -962,6 +971,17 @@ function renderPortalAdmin(rows = []) {
   });
 
   $("#manageFreshersList").addEventListener("click", async e => {
+    const orderButton = e.target.closest("[data-freshers-save-order]");
+    if (orderButton) {
+      const id = orderButton.dataset.freshersSaveOrder;
+      const row = freshers.find(x => String(x.id) === id);
+      const input = $("#manageFreshersList").querySelector(`[data-freshers-order="${id}"]`);
+      const extra_links = { ...(row?.extra_links && typeof row.extra_links === "object" ? row.extra_links : {}), display_order: Number(input?.value || 0) };
+      const { error } = await db.from("portal_conteudos").update({ extra_links }).eq("id", id).eq("section", "calouros");
+      if (error) alert("Não foi possível salvar a ordem: " + error.message);
+      else { await loadAdmin(); await loadPublic(); }
+      return;
+    }
     const button = e.target.closest("[data-freshers-delete]");
     if (!button) return;
     if (!confirm("Tem certeza de que deseja excluir este conteúdo do Espaço dos calouros?")) return;
@@ -976,6 +996,68 @@ function renderPortalAdmin(rows = []) {
       alert("Não foi possível excluir: " + (error.message || "verifique as permissões."));
       button.disabled = false;
     }
+  });
+
+  $("#fafichContactForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const form = e.currentTarget, d = new FormData(form), button = form.querySelector('button[type="submit"]');
+    const status = $("#fafichContactStatus"), rawUrl = String(d.get("source_url") || "").trim();
+    const source_url = rawUrl ? safeHttpUrl(rawUrl) : null;
+    if (rawUrl && !source_url) { status.textContent = "O link deve começar com http:// ou https://."; return; }
+    button.disabled = true; status.textContent = "Salvando contato institucional…";
+    try {
+      const { error } = await db.from("portal_conteudos").insert({
+        section: "contatos_fafich", title: String(d.get("title") || "").trim(),
+        summary: String(d.get("summary") || "").trim() || null,
+        content: String(d.get("content") || "").trim() || null, source_url,
+        extra_links: {
+          contact_email: String(d.get("contact_email") || "").trim(),
+          contact_phone: String(d.get("contact_phone") || "").trim(),
+          contact_location: String(d.get("contact_location") || "").trim(),
+          contact_hours: String(d.get("contact_hours") || "").trim(),
+          display_order: Number(d.get("display_order") || 0)
+        }, status: "publicado", published_at: new Date().toISOString()
+      });
+      if (error) throw error;
+      form.reset(); form.elements.display_order.value = "0";
+      status.textContent = "Contato adicionado.";
+      await loadAdmin(); await loadPublic();
+    } catch (error) { console.error(error); status.textContent = "Não foi possível salvar: " + error.message; }
+    finally { button.disabled = false; }
+  });
+
+  $("#manageFafichContacts").addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const id = b.dataset.fafichDelete || b.dataset.fafichEdit || b.dataset.fafichSaveOrder;
+    const row = fafichContacts.find(x => String(x.id) === id); if (!row) return;
+    if (b.dataset.fafichDelete) {
+      if (!confirm("Excluir este contato institucional?")) return;
+      const { error } = await db.from("portal_conteudos").delete().eq("id", row.id).eq("section", "contatos_fafich");
+      if (error) alert("Não foi possível excluir: " + error.message); else { await loadAdmin(); await loadPublic(); }
+      return;
+    }
+    if (b.dataset.fafichSaveOrder) {
+      const input = $("#manageFafichContacts").querySelector(`[data-fafich-order="${id}"]`);
+      const extra_links = { ...(row.extra_links || {}), display_order: Number(input?.value || 0) };
+      const { error } = await db.from("portal_conteudos").update({ extra_links }).eq("id", row.id);
+      if (error) alert("Não foi possível salvar a ordem: " + error.message); else { await loadAdmin(); await loadPublic(); }
+      return;
+    }
+    const title = prompt("Setor / serviço:", row.title || ""); if (title === null) return;
+    const summary = prompt("Atendimento / finalidade:", row.summary || ""); if (summary === null) return;
+    const content = prompt("Informações adicionais:", row.content || ""); if (content === null) return;
+    const email = prompt("E-mail institucional:", row.extra_links?.contact_email || ""); if (email === null) return;
+    const phone = prompt("Telefone:", row.extra_links?.contact_phone || ""); if (phone === null) return;
+    const location = prompt("Localização / sala:", row.extra_links?.contact_location || ""); if (location === null) return;
+    const hours = prompt("Horário de atendimento:", row.extra_links?.contact_hours || ""); if (hours === null) return;
+    const rawUrl = prompt("Página oficial (vazio para remover):", row.source_url || ""); if (rawUrl === null) return;
+    const source_url = rawUrl.trim() ? safeHttpUrl(rawUrl.trim()) : null;
+    if (rawUrl.trim() && !source_url) { alert("O link deve começar com http:// ou https://."); return; }
+    const { error } = await db.from("portal_conteudos").update({
+      title: title.trim(), summary: summary.trim() || null, content: content.trim() || null, source_url,
+      extra_links: { ...(row.extra_links || {}), contact_email: email.trim(), contact_phone: phone.trim(), contact_location: location.trim(), contact_hours: hours.trim() }
+    }).eq("id", row.id);
+    if (error) alert("Não foi possível atualizar: " + error.message); else { await loadAdmin(); await loadPublic(); }
   });
 
   $("#freshersForm").addEventListener("submit", async e => {
@@ -999,12 +1081,14 @@ function renderPortalAdmin(rows = []) {
         summary: String(d.get("summary") || "").trim() || null,
         content: String(d.get("content") || "").trim() || null,
         source_url,
+        extra_links: { display_order: Number(d.get("display_order") || 0) },
         status: "publicado",
         published_at: new Date().toISOString()
       });
       if (error) throw error;
       form.reset();
       form.elements.title.value = "Boas-vindas à Filosofia";
+      form.elements.display_order.value = "0";
       await loadAdmin();
       await loadPublic();
       alert("Espaço dos calouros atualizado e publicado!");
