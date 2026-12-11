@@ -32,6 +32,8 @@
     <a href="#memoria">Memória do CAFCA</a>
     <a href="#calouros">Espaço dos calouros</a>
     <a href="#noticias">Notícias</a>
+    <a href="#contatos-docentes">E-mails docentes</a>
+    <a href="#horarios-colegiado">Atendimento colegiado</a>
     <a href="#participar">Participar</a>
     <a class="nav-alert" href="#ocorrencia">Registrar ocorrência</a>
     <button id="openLogin" class="nav-admin">Área administrativa</button>
@@ -238,6 +240,26 @@
   </div>
 </section>
 
+<section class="section sand" id="contatos-docentes">
+  <div class="section-title">
+    <div><p class="eyebrow">CONTATOS ACADÊMICOS</p><h2>E-mails dos professores e do Colegiado</h2></div>
+    <p>Contatos institucionais para comunicação com docentes e setores do curso.</p>
+  </div>
+  <div id="teacherContacts" class="card-grid">
+    <p class="muted">Carregando contatos…</p>
+  </div>
+</section>
+
+<section class="section" id="horarios-colegiado">
+  <div class="section-title">
+    <div><p class="eyebrow">ATENDIMENTO ACADÊMICO</p><h2>Horários de atendimento do Colegiado</h2></div>
+    <p>Consulte os dias, horários e locais de atendimento do mês.</p>
+  </div>
+  <div id="collegiateHours" class="card-grid">
+    <p class="muted">Carregando horários…</p>
+  </div>
+</section>
+
 <section class="section" id="participar">
   <div class="section-title">
     <div>
@@ -417,6 +439,7 @@
     <button data-tab="tab-occurrences">Ocorrências privadas</button>
     <button data-tab="tab-loans">Empréstimos</button>
     <button data-tab="tab-customize">Personalizar site</button>
+    <button data-tab="tab-academic-contacts">Contatos e atendimento</button>
   </div>
 
   <div id="tab-events" class="admin-tab active">
@@ -594,6 +617,32 @@
       Controle de movimentações do acervo. O registro é administrativo; combine retirada e devolução presencialmente.
     </p>
     <div id="manageLoans" class="manage-list"></div>
+  </div>
+
+  <div id="tab-academic-contacts" class="admin-tab">
+    <div class="admin-columns">
+      <form id="teacherContactsForm" class="form-card">
+        <h3>E-mails dos professores e do Colegiado</h3>
+        <p class="fineprint">Cadastre um contato por linha, no formato: Nome | Disciplina ou setor | E-mail. Exemplo: Maria Silva | Teoria do Conhecimento | maria@ufmg.br</p>
+        <label>Lista de contatos
+          <textarea name="contacts" rows="12" placeholder="Nome | Disciplina ou setor | E-mail"></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">Salvar contatos</button>
+        <p id="teacherContactsStatus" class="status" aria-live="polite"></p>
+      </form>
+      <form id="collegiateHoursForm" class="form-card">
+        <h3>Horários de atendimento do Colegiado</h3>
+        <label>Mês de referência
+          <input name="month" type="month">
+        </label>
+        <p class="fineprint">Cadastre um horário por linha, no formato: Data | Horário | Local | Observações. Exemplo: 15/12/2026 | 14h às 17h | Sala do Colegiado | Atendimento presencial.</p>
+        <label>Agenda do mês
+          <textarea name="hours" rows="12" placeholder="Data | Horário | Local | Observações"></textarea>
+        </label>
+        <button type="submit" class="btn btn-primary">Salvar horários</button>
+        <p id="collegiateHoursStatus" class="status" aria-live="polite"></p>
+      </form>
+    </div>
   </div>
 
   <div id="tab-customize" class="admin-tab">
