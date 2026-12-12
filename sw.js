@@ -1,4 +1,4 @@
-const CACHE_NAME = "cafca-portal-shell-v7";
+const CACHE_NAME = "cafca-portal-shell-v8";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -9,6 +9,8 @@ const APP_SHELL = [
   "/cafca-icon.svg",
   "/cafca-icon-192.svg",
   "/cafca-icon-512.svg",
+  "/cafca-icon-192.png",
+  "/cafca-icon-512.png",
   "/cafca-icon-192.png",
   "/cafca-icon-512.png",
   "/offline.html"
