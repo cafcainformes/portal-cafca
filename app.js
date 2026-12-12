@@ -2546,6 +2546,140 @@ function exportOccurrencesPdf() {
 $("#occurrenceFilterClear").addEventListener("click",()=>{["occurrenceFilterCategory","occurrenceFilterStatus","occurrenceFilterFrom","occurrenceFilterTo"].forEach(id=>$("#"+id).value="");applyOccurrenceFilters();});
 $("#occurrenceExportCsv").addEventListener("click",exportOccurrencesCsv); $("#occurrenceExportPdf").addEventListener("click",exportOccurrencesPdf);
 
+
+ // ============================================
+ // CENTRAL DE NOTIFICAÇÕES DO CAFCA
+ // ============================================
+
+function renderPublicNotifications(rows) {
+  const target = $("#publicNotifications");
+  if (!target) return;
+  const active = (rows || []).filter(row => !row.expires_at || new Date(row.expires_at) > new Date());
+  target.innerHTML = active.length ? active.map(row => {
+    const link = safeHttpUrl(row.target_url);
+    const categoryClass = row.category === "Urgente" ? "notification-urgent" : "";
+    return `<article class="notification-card ${categoryClass}">
+      <div class="notification-meta"><span class="tag">${esc(row.category)}</span><time>${esc(date(row.published_at || row.created_at))}</time></div>
+      <h3>${esc(row.title)}</h3>
+      <p>${esc(row.message).replace(/\n/g, "<br>")}</p>
+      ${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar informações ↗</a>` : ""}
+    </article>`;
+  }).join("") : '<p class="muted">Nenhum aviso publicado no momento.</p>';
+}
+
+async function loadPublicNotifications() {
+  const { data, error } = await db.from("cafca_notifications").select("*")
+    .eq("published", true)
+    .order("published_at", { ascending: false })
+    .limit(30);
+  if (error) {
+    console.error("Erro ao carregar avisos:", error);
+    $("#publicNotifications").innerHTML = '<p class="muted">Não foi possível carregar os avisos neste momento.</p>';
+    return;
+  }
+  renderPublicNotifications(data || []);
+}
+
+async function loadAdminNotifications() {
+  const target = $("#manageNotifications");
+  if (!target) return;
+  const { data, error } = await db.from("cafca_notifications").select("*")
+    .order("created_at", { ascending: false });
+  if (error) {
+    target.innerHTML = '<p class="muted">Não foi possível carregar os avisos.</p>';
+    console.error("Erro ao carregar avisos administrativos:", error);
+    return;
+  }
+  target.innerHTML = data?.length ? data.map(row => {
+    const link = safeHttpUrl(row.target_url);
+    return `<article class="manage-item notification-admin-item">
+      <div class="notification-meta"><span class="tag">${esc(row.category)}</span><span class="notification-state ${row.published ? "is-published" : "is-draft"}">${row.published ? "Publicado" : "Rascunho"}</span></div>
+      <strong>${esc(row.title)}</strong>
+      <p style="white-space:pre-wrap">${esc(row.message)}</p>
+      ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a></p>` : ""}
+      <small>Criado em ${esc(date(row.created_at))}${row.expires_at ? " · Validade: " + esc(date(row.expires_at)) : ""}</small>
+      <div class="manage-actions">
+        <button type="button" data-notification-toggle="${esc(row.id)}" data-published="${row.published ? "true" : "false}">${row.published ? "Retirar do portal" : "Publicar"}</button>
+        <button type="button" class="danger" data-notification-delete="${esc(row.id)}">Excluir</button>
+      </div>
+    </article>`;
+  }).join("") : '<p class="muted">Nenhum aviso cadastrado.</p>';
+
+  target.querySelectorAll("[data-notification-toggle]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const publish = button.dataset.published !== "true";
+      button.disabled = true;
+      const { error } = await db.from("cafca_notifications").update({
+        published: publish,
+        published_at: publish ? new Date().toISOString() : null
+      }).eq("id", button.dataset.notificationToggle);
+      if (error) {
+        alert("Não foi possível atualizar o aviso: " + error.message);
+        button.disabled = false;
+        return;
+      }
+      await loadAdminNotifications();
+      await loadPublicNotifications();
+    });
+  });
+  target.querySelectorAll("[data-notification-delete]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!confirm("Deseja excluir definitivamente este aviso?")) return;
+      button.disabled = true;
+      const { error } = await db.from("cafca_notifications").delete().eq("id", button.dataset.notificationDelete);
+      if (error) {
+        alert("Não foi possível excluir o aviso: " + error.message);
+        button.disabled = false;
+        return;
+      }
+      await loadAdminNotifications();
+      await loadPublicNotifications();
+    });
+  });
+}
+
+$("#notificationForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const status = $("#notificationStatus");
+  const data = new FormData(form);
+  const title = String(data.get("title") || "").trim();
+  const message = String(data.get("message") || "").trim();
+  const rawLink = String(data.get("target_url") || "").trim();
+  const target_url = rawLink ? safeHttpUrl(rawLink) : null;
+  if (rawLink && !target_url) {
+    status.textContent = "O link precisa começar com http:// ou https://.";
+    return;
+  }
+  const rawExpiry = String(data.get("expires_at") || "").trim();
+  const expires_at = rawExpiry ? new Date(rawExpiry).toISOString() : null;
+  const published = data.get("published") === "true";
+  if (title.length < 3 || message.length < 3) {
+    status.textContent = "Informe um título e uma mensagem com pelo menos 3 caracteres.";
+    return;
+  }
+  button.disabled = true;
+  status.textContent = "Salvando aviso…";
+  const { error } = await db.from("cafca_notifications").insert({
+    title, message, category: data.get("category") || "Comunicado",
+    target_url, expires_at, published,
+    published_at: published ? new Date().toISOString() : null,
+    created_by: currentUser?.id || null
+  });
+  if (error) {
+    console.error("Erro ao salvar aviso:", error);
+    status.textContent = "Não foi possível salvar o aviso: " + error.message;
+    button.disabled = false;
+    return;
+  }
+  form.reset();
+  status.textContent = published ? "Aviso publicado no portal." : "Aviso salvo como rascunho.";
+  await loadAdminNotifications();
+  await loadPublicNotifications();
+  button.disabled = false;
+});
+
 // ============================================
 // CARREGAR PAINEL ADMINISTRATIVO
 // ============================================
@@ -2573,6 +2707,7 @@ async function loadAdmin() {
   const stats=$("#adminDashboardStats"); if(stats) stats.innerHTML=[["Agenda",ev?.length||0],["Livros",bo?.length||0],["Documentos",dc?.length||0],["Mensagens",req?.length||0],["Ocorrências",occ?.length||0],["Conteúdos do portal",portal?.length||0]].map(([label,value])=>`<article class="admin-stat"><span>${label}</span><strong>${value}</strong></article>`).join("");
   renderPortalAdmin(portal);
   await renderLoans();
+  await loadAdminNotifications();
 }
 
 // ============================================
