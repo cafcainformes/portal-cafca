@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Portal do CAFCA — UFMG",
+  "short_name": "CAFCA",
+  "description": "Portal do Centro Acadêmico de Filosofia da UFMG.",
+  "lang": "pt-BR",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f3ed",
+  "theme_color": "#263d36",
+  "icons": [
+    {
+      "src": "/cafca-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
