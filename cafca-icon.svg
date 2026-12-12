@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#263d36"/>
-  <circle cx="256" cy="256" r="174" fill="none" stroke="#d4b18b" stroke-width="10"/>
-  <text x="256" y="330" text-anchor="middle" font-family="Georgia,serif" font-size="260" fill="#fff">C</text>
-  <path d="M160 382h192" stroke="#d4b18b" stroke-width="10" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#000"/>
+  <g fill="none" stroke="#f00000" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M140 166l-49-42 55-19 M228 112l-13-58 72-16 M351 104l12-42 36 8 M423 157l38-10-3 39 M69 300l-44 45 20-83 76 15 M173 394l-68 42 65-15 2-65 M301 400l-39-67 M368 296l47 44 31-38"/>
+  </g>
+  <path d="M138 326 C142 245 208 162 294 128 C316 119 339 125 353 145 C365 163 361 184 349 204 C373 207 392 221 395 243 C401 280 365 305 326 327 C266 361 204 398 158 383 C137 376 129 353 138 326Z" fill="#f00000"/>
+  <path d="M326 125 C350 107 390 113 404 139 C416 161 407 190 385 207 C365 222 337 216 321 198 C306 181 307 145 326 125Z" fill="#f00000"/>
+  <g fill="#f00000" font-family="Arial,Helvetica,sans-serif" font-weight="500" font-size="73" letter-spacing="1">
+    <text x="190" y="482" transform="rotate(-24 190 482)">CAFCA</text>
+  </g>
 </svg>
