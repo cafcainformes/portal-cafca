@@ -1,4 +1,4 @@
-const CACHE_NAME = "cafca-portal-shell-v4";
+const CACHE_NAME = "cafca-portal-shell-v5";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -31,8 +31,6 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
 
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-
-  // Dados, autenticação e arquivos do Supabase nunca entram no cache offline.
   if (/\/(rest|auth|functions|storage)\/v1\//.test(url.pathname)) return;
 
   if (request.mode === "navigate") {
@@ -60,7 +58,6 @@ self.addEventListener("fetch", event => {
     }))
   );
 });
-
 
 self.addEventListener("push", event => {
   let payload = {};
