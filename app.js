@@ -1,7 +1,32 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, VAPID_PUBLIC_KEY } from "./config.js";
 
-const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const ADMIN_REMEMBER_KEY = "cafca_admin_remember";
+
+const authStorage = {
+  getItem(key) {
+    const remember = localStorage.getItem(ADMIN_REMEMBER_KEY) !== "false";
+    return (remember ? localStorage : sessionStorage).getItem(key);
+  },
+  setItem(key, value) {
+    const remember = localStorage.getItem(ADMIN_REMEMBER_KEY) !== "false";
+    if (remember) {
+      localStorage.setItem(key, value);
+      sessionStorage.removeItem(key);
+    } else {
+      sessionStorage.setItem(key, value);
+      localStorage.removeItem(key);
+    }
+  },
+  removeItem(key) {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+};
+
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { storage: authStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 const $ = s => document.querySelector(s);
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
@@ -1724,6 +1749,8 @@ $("#loginForm").onsubmit = async e => {
   e.preventDefault();
 
   const f = Object.fromEntries(new FormData(e.currentTarget));
+  const remember = $("#rememberAdmin")?.checked !== false;
+  localStorage.setItem(ADMIN_REMEMBER_KEY, remember ? "true" : "false");
 
   const { data, error } = await db.auth.signInWithPassword({
     email: f.email,
@@ -1757,6 +1784,28 @@ $("#loginForm").onsubmit = async e => {
   await loadAdmin();
   await fillSettingsForm();
 };
+
+async function restoreAdminSession() {
+  const { data: { session }, error } = await db.auth.getSession();
+  if (error || !session?.user) return;
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
+    .select("role,full_name")
+    .eq("id", session.user.id)
+    .single();
+
+  if (profileError || profile?.role !== "admin") {
+    await db.auth.signOut();
+    return;
+  }
+
+  currentUser = session.user;
+  $("#admin").classList.remove("hidden");
+  $("#adminEmail").textContent = session.user.email || "";
+  await loadAdmin();
+  await fillSettingsForm();
+}
 
 // ============================================
 // SAIR DA ÁREA ADMINISTRATIVA
@@ -3034,3 +3083,6 @@ $("#documentForm").onsubmit = async e => {
 
 setupStudentWorkForm();
 loadPublic();
+restoreAdminSession().catch(error => {
+  console.error("Não foi possível restaurar a sessão administrativa:", error);
+});
