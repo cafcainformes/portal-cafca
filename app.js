@@ -1483,6 +1483,7 @@ async function loadPublic() {
 
   }
   await loadPortalPublic();
+  await loadPublicNotifications();
   runGlobalSearch();
 }
 
@@ -2599,7 +2600,7 @@ async function loadAdminNotifications() {
       ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a></p>` : ""}
       <small>Criado em ${esc(date(row.created_at))}${row.expires_at ? " · Validade: " + esc(date(row.expires_at)) : ""}</small>
       <div class="manage-actions">
-        <button type="button" data-notification-toggle="${esc(row.id)}" data-published="${row.published ? "true" : "false}">${row.published ? "Retirar do portal" : "Publicar"}</button>
+        <button type="button" data-notification-toggle="${esc(row.id)}" data-published="${row.published ? "true" : "false"}">${row.published ? "Retirar do portal" : "Publicar"}</button>
         <button type="button" class="danger" data-notification-delete="${esc(row.id)}">Excluir</button>
       </div>
     </article>`;
