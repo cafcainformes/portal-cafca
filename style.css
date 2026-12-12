@@ -528,3 +528,10 @@ button, input, select, textarea { max-width: 100%; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Expansão uniforme das listas públicas do portal */
+.show-more-details[open] > summary { font-size: 0; }
+.show-more-details[open] > summary::after { content: "− Ver menos"; font-size: 13px; }
+.show-more-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.show-more-grid.card-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
