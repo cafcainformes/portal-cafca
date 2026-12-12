@@ -2674,7 +2674,12 @@ $("#notificationForm")?.addEventListener("submit", async event => {
     return;
   }
   const rawExpiry = String(data.get("expires_at") || "").trim();
-  const expires_at = rawExpiry ? new Date(rawExpiry).toISOString() : null;
+  const parsedExpiry = rawExpiry ? new Date(rawExpiry) : null;
+  if (parsedExpiry && Number.isNaN(parsedExpiry.getTime())) {
+    status.textContent = "Informe uma data de validade válida.";
+    return;
+  }
+  const expires_at = parsedExpiry ? parsedExpiry.toISOString() : null;
   const published = data.get("published") === "true";
   if (title.length < 3 || message.length < 3) {
     status.textContent = "Informe um título e uma mensagem com pelo menos 3 caracteres.";
