@@ -60,3 +60,33 @@ self.addEventListener("fetch", event => {
     }))
   );
 });
+
+
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch { payload = { body: event.data?.text() || "" }; }
+  const title = payload.title || "Aviso do CAFCA";
+  const options = {
+    body: payload.body || "Há um novo comunicado no Portal do CAFCA.",
+    icon: "/cafca-icon.svg",
+    badge: "/cafca-icon.svg",
+    tag: payload.category ? "cafca-" + payload.category : "cafca-aviso",
+    data: { url: payload.url || "/#avisos" },
+    renotify: false
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/#avisos", self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(clients => {
+    for (const client of clients) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  }));
+});
