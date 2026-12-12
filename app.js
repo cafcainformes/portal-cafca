@@ -2600,7 +2600,7 @@ async function loadAdminNotifications() {
       ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a></p>` : ""}
       <small>Criado em ${esc(date(row.created_at))}${row.expires_at ? " · Validade: " + esc(date(row.expires_at)) : ""}</small>
       <div class="manage-actions">
-        <button type="button" data-notification-toggle="${esc(row.id)}" data-published="${row.published ? "true" : "false"}">${row.published ? "Retirar do portal" : "Publicar"}</button>
+        <button type="button" data-notification-toggle="${esc(row.id)}" data-published="${row.published ? "true" : "false"}">${row.published ? "Retirar do portal" : "Publicar"}</button>${row.published ? `<button type="button" data-notification-send="${esc(row.id)}">Enviar notificação push</button>` : ""}
         <button type="button" class="danger" data-notification-delete="${esc(row.id)}">Excluir</button>
       </div>
     </article>`;
@@ -2623,6 +2623,26 @@ async function loadAdminNotifications() {
       await loadPublicNotifications();
     });
   });
+  target.querySelectorAll("[data-notification-send]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (!confirm("Enviar este aviso aos dispositivos que autorizaram notificações?")) return;
+      button.disabled = true;
+      button.textContent = "Enviando…";
+      const { data, error } = await db.functions.invoke("send-cafca-push", {
+        body: { notification_id: button.dataset.notificationSend }
+      });
+      if (error || data?.error) {
+        alert("Não foi possível enviar: " + (data?.error || error.message));
+        button.disabled = false;
+        button.textContent = "Enviar notificação push";
+        return;
+      }
+      alert(`Envio concluído. Enviadas: ${data.sent}. Falhas: ${data.failed}. Dispositivos inscritos: ${data.total}.`);
+      button.disabled = false;
+      button.textContent = "Enviar novamente";
+    });
+  });
+
   target.querySelectorAll("[data-notification-delete]").forEach(button => {
     button.addEventListener("click", async () => {
       if (!confirm("Deseja excluir definitivamente este aviso?")) return;
@@ -2680,6 +2700,98 @@ $("#notificationForm")?.addEventListener("submit", async event => {
   await loadPublicNotifications();
   button.disabled = false;
 });
+
+
+ // ============================================
+ // INSCRIÇÃO DE NOTIFICAÇÕES PUSH
+ // ============================================
+
+function base64UrlToUint8Array(value) {
+  const padding = "=".repeat((4 - value.length % 4) % 4);
+  const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+}
+
+function setPushStatus(message, isError = false) {
+  const status = $("#pushOptInStatus");
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle("error", isError);
+}
+
+async function savePushSubscription(subscription, action) {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/register-cafca-push`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: SUPABASE_ANON_KEY
+    },
+    body: JSON.stringify(action === "subscribe"
+      ? { action, subscription: subscription.toJSON() }
+      : { action, endpoint: subscription.endpoint })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Não foi possível atualizar sua inscrição.");
+  return result;
+}
+
+async function updatePushButton() {
+  const button = $("#enablePushButton");
+  if (!button) return;
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+    button.disabled = true;
+    button.textContent = "Não disponível neste navegador";
+    setPushStatus("Este navegador não oferece suporte a notificações push. Experimente instalar o portal no Android ou usar um navegador compatível.", true);
+    return;
+  }
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.getSubscription();
+  if (subscription) {
+    button.textContent = "Desativar notificações";
+    setPushStatus("Este dispositivo está inscrito para receber avisos.");
+  }
+}
+
+$("#enablePushButton")?.addEventListener("click", async () => {
+  const button = $("#enablePushButton");
+  button.disabled = true;
+  try {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      throw new Error("Seu navegador não oferece suporte a notificações push.");
+    }
+    if (!VAPID_PUBLIC_KEY) {
+      throw new Error("A configuração das notificações ainda está sendo concluída. Tente novamente mais tarde.");
+    }
+    const registration = await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+
+    if (subscription) {
+      await savePushSubscription(subscription, "unsubscribe");
+      await subscription.unsubscribe();
+      $("#enablePushButton").textContent = "Ativar notificações";
+      setPushStatus("Notificações desativadas neste dispositivo.");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("A permissão não foi concedida. Você pode autorizá-la nas configurações do navegador.");
+    subscription = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: base64UrlToUint8Array(VAPID_PUBLIC_KEY)
+    });
+    await savePushSubscription(subscription, "subscribe");
+    $("#enablePushButton").textContent = "Desativar notificações";
+    setPushStatus("Pronto! Este dispositivo está inscrito para receber avisos do CAFCA.");
+  } catch (error) {
+    console.error("Erro ao configurar notificações:", error);
+    setPushStatus(error.message || "Não foi possível configurar as notificações.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+updatePushButton().catch(error => console.warn("Não foi possível verificar a inscrição push:", error));
 
 // ============================================
 // CARREGAR PAINEL ADMINISTRATIVO
