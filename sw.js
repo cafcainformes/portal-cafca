@@ -1,4 +1,4 @@
-const CACHE_NAME = "cafca-portal-shell-v17";
+const CACHE_NAME = "cafca-portal-shell-v18";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -6,11 +6,7 @@ const APP_SHELL = [
   "/app.js",
   "/config.js",
   "/manifest.json",
-  "/cafca-icon.svg",
-  "/cafca-icon-192.svg",
-  "/cafca-icon-512.svg",
-  "/cafca-icon-192.png",
-  "/cafca-icon-512.png",
+  
   "/cafca-icon-192.png",
   "/cafca-icon-512.png",
   "/offline.html"
@@ -71,8 +67,8 @@ self.addEventListener("push", event => {
   const title = payload.title || "Aviso do CAFCA";
   const options = {
     body: payload.body || "Há um novo comunicado no Portal do CAFCA.",
-    icon: "/cafca-icon-512.svg",
-    badge: "/cafca-icon-192.svg",
+    icon: "/cafca-icon-512.png",
+    badge: "/cafca-icon-192.png",
     tag: payload.category ? "cafca-" + payload.category : "cafca-aviso",
     data: { url: payload.url || "/#avisos" },
     renotify: false
