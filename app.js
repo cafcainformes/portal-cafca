@@ -143,8 +143,20 @@ async function uploadContentImage(file) {
 // ============================================
 
 $("#menuToggle").onclick = () => {
-  $("#mainNav").classList.toggle("open");
+  const nav = $("#mainNav");
+  const button = $("#menuToggle");
+  const isOpen = nav.classList.toggle("open");
+  button.setAttribute("aria-expanded", String(isOpen));
+  button.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
 };
+
+$("#mainNav").querySelectorAll("a[href^='#']").forEach(link => {
+  link.addEventListener("click", () => {
+    $("#mainNav").classList.remove("open");
+    $("#menuToggle").setAttribute("aria-expanded", "false");
+    $("#menuToggle").setAttribute("aria-label", "Abrir menu");
+  });
+});
 
 $("#openLogin").onclick = () => {
   $("#loginDialog").showModal();
