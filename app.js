@@ -48,6 +48,54 @@ const settingFields = [
   "footer_description"
 ];
 
+
+// ============================================
+// PWA / INSTALAÇÃO NO CELULAR
+// ============================================
+
+let deferredInstallPrompt = null;
+const installAppButton = $("#installAppButton");
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .then(registration => console.info("Portal CAFCA disponível para uso como PWA.", registration.scope))
+      .catch(error => console.error("Não foi possível registrar o modo offline:", error));
+  });
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installAppButton) installAppButton.textContent = "Instalar";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  if (installAppButton) {
+    installAppButton.textContent = "Portal instalado";
+    installAppButton.disabled = true;
+  }
+});
+
+installAppButton?.addEventListener("click", async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice?.outcome === "accepted") {
+      installAppButton.textContent = "Portal instalado";
+      installAppButton.disabled = true;
+    }
+    deferredInstallPrompt = null;
+    return;
+  }
+
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(isIOS
+    ? 'Para instalar o Portal do CAFCA no iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".'
+    : 'Se a opção de instalação não apareceu automaticamente, abra o menu do navegador (⋮) e escolha "Instalar app" ou "Adicionar à tela inicial".');
+});
+
 // ============================================
 // NOTIFICAÇÕES
 // ============================================
