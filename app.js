@@ -2741,6 +2741,14 @@ async function savePushSubscription(subscription, action) {
   return result;
 }
 
+function pushSubscriptionUsesCurrentKey(subscription) {
+  const actual = subscription?.options?.applicationServerKey;
+  if (!actual || !VAPID_PUBLIC_KEY) return true;
+  const expected = base64UrlToUint8Array(VAPID_PUBLIC_KEY);
+  const received = new Uint8Array(actual);
+  return expected.length === received.length && expected.every((byte, index) => byte === received[index]);
+}
+
 async function updatePushButton() {
   const button = $("#enablePushButton");
   if (!button) return;
@@ -2751,10 +2759,34 @@ async function updatePushButton() {
     return;
   }
   const registration = await navigator.serviceWorker.ready;
-  const subscription = await registration.pushManager.getSubscription();
+  let subscription = await registration.pushManager.getSubscription();
+  if (subscription && !pushSubscriptionUsesCurrentKey(subscription)) {
+    button.disabled = true;
+    setPushStatus("Atualizando a inscrição de notificações deste dispositivo…");
+    await savePushSubscription(subscription, "unsubscribe");
+    await subscription.unsubscribe();
+    subscription = null;
+    try {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: base64UrlToUint8Array(VAPID_PUBLIC_KEY)
+      });
+      await savePushSubscription(subscription, "subscribe");
+      setPushStatus("Inscrição atualizada. Este dispositivo já pode receber os avisos do CAFCA.");
+    } catch (error) {
+      setPushStatus("A inscrição antiga foi removida, mas não foi possível criar a nova: " + (error.message || "erro desconhecido"), true);
+      throw error;
+    } finally {
+      button.disabled = false;
+    }
+  }
   if (subscription) {
     button.textContent = "Desativar notificações";
-    setPushStatus("Este dispositivo está inscrito para receber avisos.");
+    if (!$("#pushOptInStatus")?.classList.contains("error")) {
+      setPushStatus("Este dispositivo está inscrito para receber avisos.");
+    }
+  } else {
+    button.textContent = "Ativar notificações";
   }
 }
 
