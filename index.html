@@ -476,7 +476,30 @@
     <button data-tab="tab-academic-contacts">Contatos e atendimento</button>
   </div>
 
-  <div id="tab-overview" class="admin-tab active"><h3>Visão geral do portal</h3><p class="fineprint">Acompanhamento dos conteúdos cadastrados e orientações para continuidade administrativa.</p><div id="adminDashboardStats" class="admin-stats"></div><div class="admin-security-note"><h3>Segurança e continuidade</h3><ul><li>Mantenha contas administrativas individuais e revise os acessos a cada transição de gestão.</li><li>Ative autenticação em dois fatores nas contas administrativas.</li><li>Não compartilhe senhas; remova acessos de quem não precisa mais deles.</li><li>Faça cópias periódicas dos documentos e confira se os arquivos podem ser recuperados.</li><li>Trate ocorrências como dados confidenciais e compartilhe somente quando necessário.</li></ul></div></div>
+  
+  <div id="tab-notifications" class="admin-tab">
+    <h3>Central de Notificações</h3>
+    <p class="fineprint">Cadastre avisos públicos do CAFCA. Você pode salvar como rascunho ou publicar imediatamente na página inicial. A publicação no portal já funciona; o envio de notificações push para celulares será ativado na próxima etapa, após a configuração das chaves de segurança.</p>
+    <div class="admin-columns">
+      <form id="notificationForm" class="form-card">
+        <h3>Novo aviso</h3>
+        <label>Título<input name="title" maxlength="180" required placeholder="Ex.: Assembleia Geral do CAFCA"></label>
+        <label>Mensagem<textarea name="message" rows="5" maxlength="5000" required placeholder="Escreva o aviso de forma clara e objetiva."></textarea></label>
+        <label>Categoria<select name="category" required><option>Comunicado</option><option>Assembleia</option><option>Evento</option><option>Oportunidade</option><option>Urgente</option></select></label>
+        <label>Link complementar (opcional)<input name="target_url" type="url" placeholder="https://"></label>
+        <label>Validade (opcional)<input name="expires_at" type="datetime-local"></label>
+        <label class="notification-publish-check"><input name="published" type="checkbox" value="true"> Publicar imediatamente no portal</label>
+        <button type="submit" class="btn btn-primary">Salvar aviso</button>
+        <p id="notificationStatus" class="status" role="status" aria-live="polite"></p>
+      </form>
+      <section>
+        <h3>Avisos cadastrados</h3>
+        <div id="manageNotifications" class="manage-list"><p class="muted">Carregando avisos…</p></div>
+      </section>
+    </div>
+  </div>
+
+<div id="tab-overview" class="admin-tab active"><h3>Visão geral do portal</h3><p class="fineprint">Acompanhamento dos conteúdos cadastrados e orientações para continuidade administrativa.</p><div id="adminDashboardStats" class="admin-stats"></div><div class="admin-security-note"><h3>Segurança e continuidade</h3><ul><li>Mantenha contas administrativas individuais e revise os acessos a cada transição de gestão.</li><li>Ative autenticação em dois fatores nas contas administrativas.</li><li>Não compartilhe senhas; remova acessos de quem não precisa mais deles.</li><li>Faça cópias periódicas dos documentos e confira se os arquivos podem ser recuperados.</li><li>Trate ocorrências como dados confidenciais e compartilhe somente quando necessário.</li></ul></div></div>
   
   <div id="tab-events" class="admin-tab">
     <div class="admin-columns">
