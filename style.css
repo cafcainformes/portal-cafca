@@ -556,3 +556,19 @@ button, input, select, textarea { max-width: 100%; }
 @media(max-width:520px) {
   .install-app-button { padding: 7px 9px; font-size: 11px; }
 }
+
+
+/* Central de avisos públicos e administrativos */
+.notification-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+.notification-card { background:#fff; border:1px solid var(--line,#dedbd2); border-left:4px solid var(--green,#263d36); border-radius:8px; padding:20px; min-width:0; }
+.notification-card.notification-urgent { border-left-color:#a94442; }
+.notification-card h3 { margin:12px 0 8px; }
+.notification-card p { line-height:1.6; overflow-wrap:anywhere; }
+.notification-meta { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; color:var(--muted,#626b64); font-size:12px; }
+.notification-state { display:inline-flex; border-radius:30px; padding:4px 9px; font-size:11px; font-weight:700; }
+.notification-state.is-published { background:#e6f1e8; color:#245b35; }
+.notification-state.is-draft { background:#f0eee8; color:#665f50; }
+.notification-admin-item { overflow-wrap:anywhere; }
+.notification-publish-check { display:flex; align-items:center; gap:10px; }
+.notification-publish-check input { width:auto; }
+@media(max-width:650px) { .notification-list { grid-template-columns:minmax(0,1fr); } .notification-card { padding:16px; } }
