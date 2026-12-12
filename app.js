@@ -834,7 +834,13 @@ async function loadPortalPublic() {
         ? renderWithShowMore(filtered, book => portalCards([book]), "livros")
         : '<p class="muted">Nenhum livro encontrado com esse título.</p>';
     } else {
-      el.innerHTML = portalCards(rows);
+      const label = ({
+        producao: "produções", ufmg: "informações", memoria: "registros",
+        calouros: "conteúdos", oportunidades: "oportunidades",
+        contatos_fafich: "contatos", atas_assembleias: "registros",
+        comunicacao_gestao: "comunicados"
+      })[section] || "itens";
+      el.innerHTML = renderWithShowMore(rows, item => portalCards([item]), label);
     }
   }
 }
@@ -1403,7 +1409,8 @@ async function loadPublic() {
     }
 
     if (kind === "event" || kind === "news") {
-      $(target).innerHTML = cards(data, kind);
+      const label = kind === "event" ? "atividades" : "publicações";
+      $(target).innerHTML = renderWithShowMore(data || [], item => cards([item], kind), label);
     }
     if (kind === "book") {
       window.bookRows = data || [];
@@ -1411,20 +1418,19 @@ async function loadPublic() {
     }
 
     if (kind === "doc") {
-      $(target).innerHTML = data?.length
-        ? data.map(x => `
-            <div class="document-row">
-              <div>
-                <b>${esc(x.title)}</b>
-                <p>${esc(x.description || "Documento do CAFCA")}</p>
-              </div>
-              <div class="document-actions">
-                ${x.file_url ? `<a href="${esc(x.file_url)}" target="_blank" rel="noopener noreferrer">Abrir arquivo ↗</a>` : ""}
-                ${x.drive_url ? `<a href="${esc(x.drive_url)}" target="_blank" rel="noopener noreferrer">Abrir no Google Drive ↗</a>` : ""}
-              </div>
-            </div>
-          `).join("")
-        : '<p class="muted">Nenhum documento publicado.</p>';
+      const documentRows = data || [];
+      $(target).innerHTML = renderWithShowMore(documentRows, x => `
+        <div class="document-row">
+          <div>
+            <b>${esc(x.title)}</b>
+            <p>${esc(x.description || "Documento do CAFCA")}</p>
+          </div>
+          <div class="document-actions">
+            ${x.file_url ? `<a href="${esc(x.file_url)}" target="_blank" rel="noopener noreferrer">Abrir arquivo ↗</a>` : ""}
+            ${x.drive_url ? `<a href="${esc(x.drive_url)}" target="_blank" rel="noopener noreferrer">Abrir no Google Drive ↗</a>` : ""}
+          </div>
+        </div>
+      `, "documentos");
     }
 
   }
