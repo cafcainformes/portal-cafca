@@ -493,7 +493,7 @@ function renderAcademicContacts(settings = siteSettings) {
   const hoursTarget = $("#collegiateHours");
   if (contactsTarget) {
     const contacts = Array.isArray(settings.teacher_contacts) ? settings.teacher_contacts : [];
-    contactsTarget.innerHTML = contacts.length ? contacts.map(person => `
+    contactsTarget.innerHTML = contacts.length ? renderWithShowMore(contacts, person => `
       <article class="content-card academic-contact-card">
         <details class="card-details contact-details">
           <summary>${person.name ? esc(person.name) : "Professor(a)"}</summary>
@@ -503,7 +503,7 @@ function renderAcademicContacts(settings = siteSettings) {
           </div>
         </details>
       </article>
-    `).join("") : '<p class="muted">Os contatos ainda não foram cadastrados.</p>';
+    `, "contatos") : '<p class="muted">Os contatos ainda não foram cadastrados.</p>';
   }
   if (hoursTarget) {
     const hours = Array.isArray(settings.collegiate_hours) ? settings.collegiate_hours : [];
@@ -635,6 +635,13 @@ $("#closeLoanDialog").onclick = () => loanDialog.close();
 // CARDS PÚBLICOS
 // ============================================
 
+function renderWithShowMore(rows, renderCard, label, limit = 4) {
+  if (!rows?.length) return '<p class="muted">Nenhum conteúdo publicado nesta seção.</p>';
+  const visible = rows.slice(0, limit).map(renderCard).join("");
+  if (rows.length <= limit) return visible;
+  const remaining = rows.slice(limit).map(renderCard).join("");
+  return visible + '<div class="show-more-wrap"><details class="show-more-details"><summary>Ver mais ' + (label ? label + ' ' : '') + '(' + (rows.length - limit) + ')</summary><div class="show-more-grid card-grid">' + remaining + '</div></details></div>';
+}
 function cards(rows, kind) {
   if (!rows?.length) {
     return '<p class="muted">Nenhum conteúdo publicado nesta seção.</p>';
@@ -812,7 +819,7 @@ async function loadPortalPublic() {
         ? rows.filter(x => String(x.title || "").toLocaleLowerCase("pt-BR").includes(term))
         : rows;
       el.innerHTML = filtered.length
-        ? portalCards(filtered)
+        ? renderWithShowMore(filtered, book => portalCards([book]), "livros")
         : '<p class="muted">Nenhum livro encontrado com esse título.</p>';
     } else {
       el.innerHTML = portalCards(rows);
@@ -835,7 +842,7 @@ $("#digitalBookSearch")?.addEventListener("input", async event => {
     String(x.title || "").toLocaleLowerCase("pt-BR").includes(term)
   );
   $("#digitalLibrary").innerHTML = filtered.length
-    ? portalCards(filtered)
+    ? renderWithShowMore(filtered, book => portalCards([book]), "livros")
     : '<p class="muted">Nenhum livro encontrado com esse título.</p>';
 });
 function setupStudentWorkForm() {
@@ -1383,8 +1390,12 @@ async function loadPublic() {
       continue;
     }
 
-    if (kind === "event" || kind === "book" || kind === "news") {
+    if (kind === "event" || kind === "news") {
       $(target).innerHTML = cards(data, kind);
+    }
+    if (kind === "book") {
+      window.bookRows = data || [];
+      $(target).innerHTML = renderWithShowMore(window.bookRows, book => cards([book], "book"), "livros");
     }
 
     if (kind === "doc") {
@@ -1404,9 +1415,6 @@ async function loadPublic() {
         : '<p class="muted">Nenhum documento publicado.</p>';
     }
 
-    if (kind === "book") {
-      window.bookRows = data || [];
-    }
   }
   await loadPortalPublic();
   runGlobalSearch();
@@ -1437,7 +1445,7 @@ $("#bookSearch").addEventListener("input", () => {
     ).toLowerCase().includes(q)
   );
 
-  $("#books").innerHTML = cards(filtered, "book");
+  $("#books").innerHTML = renderWithShowMore(filtered, book => cards([book], "book"), "livros");
 });
 
 // ============================================
