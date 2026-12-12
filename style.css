@@ -535,3 +535,24 @@ button, input, select, textarea { max-width: 100%; }
 .show-more-details[open] > summary::after { content: "− Ver menos"; font-size: 13px; }
 .show-more-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .show-more-grid.card-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+
+
+/* Instalação do Portal CAFCA como aplicativo web */
+.install-app-button {
+  flex: none;
+  border: 1px solid var(--green);
+  border-radius: 4px;
+  padding: 8px 12px;
+  background: #fff;
+  color: var(--green);
+  font: 700 12px system-ui, sans-serif;
+  cursor: pointer;
+}
+.install-app-button:hover { background: var(--sand); }
+.install-app-button:disabled { opacity: .65; cursor: default; }
+@media(max-width:900px) {
+  .install-app-button { margin-left: auto; }
+}
+@media(max-width:520px) {
+  .install-app-button { padding: 7px 9px; font-size: 11px; }
+}
