@@ -474,3 +474,7 @@
 #globalSearchResults:not(:empty){margin-top:18px}
 
 .all-copy-editor{margin-top:24px}.custom-copy-list{display:grid;gap:12px;max-height:650px;overflow:auto;padding:4px}.custom-copy-item{display:grid;gap:5px;padding:10px;border:1px solid var(--line);border-radius:5px;background:#fff}.custom-copy-item span{font-size:12px;color:var(--muted);font-weight:650}.custom-copy-item textarea{width:100%;min-height:56px}.custom-copy-item[hidden]{display:none}
+
+
+/* Listas extensas: mostrar quatro itens e expandir sob demanda */
+.show-more-wrap{grid-column:1/-1;width:100%;margin-top:4px}.show-more-details{width:100%}.show-more-details>summary{display:table;margin:8px auto 0;padding:9px 18px;border:1px solid var(--green);border-radius:4px;color:var(--green);background:#fff;font-size:13px;font-weight:750;cursor:pointer;list-style:none;text-align:center}.show-more-details>summary::-webkit-details-marker{display:none}.show-more-details>summary::after{content:" +";font-weight:800}.show-more-details[open]>summary::after{content:" −"}.show-more-grid{margin-top:18px}
