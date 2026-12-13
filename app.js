@@ -1499,8 +1499,8 @@ async function loadPublic() {
             <p>${esc(x.description || "Documento do CAFCA")}</p>
           </div>
           <div class="document-actions">
-            ${x.file_url ? `<a href="${esc(x.file_url)}" target="_blank" rel="noopener noreferrer">Abrir arquivo ↗</a>` : ""}
-            ${x.drive_url ? `<a href="${esc(x.drive_url)}" target="_blank" rel="noopener noreferrer">Abrir no Google Drive ↗</a>` : ""}
+            ${x.file_url ? `<a href="${esc(x.file_url)}" target="_self" aria-label="Visualizar ou baixar ${esc(x.title)}">Visualizar PDF ↗</a>` : ""}
+            ${x.drive_url ? `<a href="${esc(x.drive_url)}" target="_blank" rel="noopener noreferrer">Abrir pasta no Google Drive ↗</a>` : ""}
           </div>
         </div>
       `, "documentos");
