@@ -802,23 +802,38 @@ newsImageDialog.innerHTML = `
 document.body.appendChild(newsImageDialog);
 
 let newsImageReturnScrollY = 0;
-let newsImagePreviousScrollBehavior = "";
-function restoreNewsImageScroll() {
-  document.documentElement.style.scrollBehavior = "auto";
-  window.scrollTo(0, newsImageReturnScrollY);
-  requestAnimationFrame(() => {
-    document.documentElement.style.scrollBehavior = newsImagePreviousScrollBehavior;
-  });
+let newsImagePreviousBodyStyle = null;
+function lockNewsImageBackground() {
+  newsImageReturnScrollY = window.scrollY || window.pageYOffset || 0;
+  newsImagePreviousBodyStyle = {
+    position: document.body.style.position,
+    top: document.body.style.top,
+    left: document.body.style.left,
+    right: document.body.style.right,
+    width: document.body.style.width,
+    overflow: document.body.style.overflow
+  };
+  document.body.style.position = "fixed";
+  document.body.style.top = `-${newsImageReturnScrollY}px`;
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.body.style.width = "100%";
+  document.body.style.overflow = "hidden";
+}
+function unlockNewsImageBackground() {
+  if (!newsImagePreviousBodyStyle) return;
+  const previous = newsImagePreviousBodyStyle;
+  Object.assign(document.body.style, previous);
+  newsImagePreviousBodyStyle = null;
+  window.scrollTo({ top: newsImageReturnScrollY, left: 0, behavior: "instant" });
 }
 function openNewsImage(trigger) {
-  newsImageReturnScrollY = window.scrollY;
-  newsImagePreviousScrollBehavior = document.documentElement.style.scrollBehavior;
+  lockNewsImageBackground();
   const preview = $("#newsImagePreview");
   preview.src = trigger.dataset.imageSrc;
   preview.alt = trigger.dataset.imageAlt || "Imagem da notícia";
   $("#newsImageCaption").textContent = trigger.dataset.imageAlt || "";
   newsImageDialog.showModal();
-  requestAnimationFrame(restoreNewsImageScroll);
 }
 document.addEventListener("click", event => {
   const trigger = event.target.closest(".news-image-open");
@@ -836,7 +851,7 @@ document.addEventListener("click", event => {
 newsImageDialog.addEventListener("click", event => {
   if (event.target === newsImageDialog) newsImageDialog.close();
 });
-newsImageDialog.addEventListener("close", restoreNewsImageScroll);
+newsImageDialog.addEventListener("close", unlockNewsImageBackground);
 
 // NOVAS SEÇÕES DO PORTAL CAFCA
 const portalSections = {
