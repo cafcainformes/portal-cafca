@@ -37,6 +37,7 @@
       <a href="#quem-somos">Quem somos</a>
       <a href="#avisos">Avisos</a>
       <a href="#agenda">Agenda</a>
+      <a href="#noticias">Notícias</a>
       <a href="#oportunidades">Oportunidades</a>
       <a href="#busca-geral">Buscar</a>
     </div>
@@ -137,6 +138,14 @@
   <div id="events" class="card-grid">
     <p class="muted">Carregando agenda…</p>
   </div>
+</section>
+
+<section class="section sand" id="noticias">
+  <div class="section-title">
+    <div><p class="eyebrow">INFORMAÇÃO E ORGANIZAÇÃO</p><h2>Notícias e comunicados</h2></div>
+    <p>Publicações, posicionamentos e informações do CAFCA.</p>
+  </div>
+  <div id="news" class="card-grid"><p class="muted">Carregando notícias…</p></div>
 </section>
 
 <section class="section sand" id="biblioteca">
@@ -494,6 +503,7 @@
     <button data-tab="tab-overview" class="active">Visão geral</button>
     <button data-tab="tab-notifications">Central de Notificações</button>
     <button data-tab="tab-events">Agenda</button>
+    <button data-tab="tab-news">Notícias</button>
     <button data-tab="tab-books">Biblioteca</button>
     <button data-tab="tab-portal">Conteúdos do portal</button>
     <button data-tab="tab-digital-library">Biblioteca Digital</button>
@@ -587,6 +597,26 @@
         </p>
         <div id="manageEvents" class="manage-list"></div>
       </div>
+    </div>
+  </div>
+
+  <div id="tab-news" class="admin-tab">
+    <div class="admin-columns">
+      <form id="newsForm" class="form-card">
+        <h3>Publicar notícia ou comunicado</h3>
+        <label>Título<input name="title" maxlength="220" required></label>
+        <label>Texto da publicação<textarea name="content" rows="7" maxlength="12000" required></textarea></label>
+        <div class="form-grid">
+          <label>Tipo<select name="publication_type" required>
+            <option value="Notícia">Notícia</option><option value="Comunicado">Comunicado</option><option value="Posicionamento">Posicionamento</option><option value="Convocatória">Convocatória</option><option value="Informe">Informe</option>
+          </select></label>
+          <label>Tema / categoria<input name="publication_topic" maxlength="100" placeholder="Ex.: CAFCA, UFMG, Filosofia" required></label>
+        </div>
+        <label>Imagem da publicação<input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <p class="fineprint">Imagem opcional: JPG, PNG ou WEBP, até 5 MB. Ao salvar, a publicação será exibida no portal.</p>
+        <button type="submit" class="btn btn-primary">Publicar</button>
+      </form>
+      <div><h3>Publicações cadastradas</h3><p class="fineprint">Edite o texto, substitua ou retire a imagem e exclua publicações.</p><div id="manageNews" class="manage-list"></div></div>
     </div>
   </div>
 
