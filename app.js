@@ -892,6 +892,7 @@ async function loadPortalPublic() {
     });
     return;
   }
+  window.portalContentRows = data || [];
   for (const [section, sel] of Object.entries(portalSections)) {
     const el = $(sel);
     if (!el) continue;
@@ -1483,6 +1484,7 @@ async function loadPublic() {
 
     if (kind === "event" || kind === "news") {
       const label = kind === "event" ? "atividades" : "publicações";
+      if (kind === "event") window.eventRows = data || [];
       $(target).innerHTML = renderWithShowMore(data || [], item => cards([item], kind), label);
     }
     if (kind === "book") {
@@ -1550,12 +1552,64 @@ function renderPublicDocuments() {
 $("#documentSearch")?.addEventListener("input", renderPublicDocuments);
 $("#documentTypeFilter")?.addEventListener("change", renderPublicDocuments);
 
+function normalizeSearchText(value) {
+  return String(value || "").toLocaleLowerCase("pt-BR")
+    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+}
+
 function runGlobalSearch() {
- const input=$("#globalSearch"), target=$("#globalSearchResults"); if(!input||!target)return;
- const term=input.value.trim().toLocaleLowerCase("pt-BR"); if(!term){target.innerHTML="";return;}
- const groups=[["Agenda","#agenda","#events"],["Biblioteca","#biblioteca","#books"],["Biblioteca Digital","#biblioteca","#digitalLibrary"],["Documentos","#documentos","#documents"],["Atas e assembleias","#atas-assembleias","#portalMinutes"],["Comunicação da gestão","#comunicacao-gestao","#portalManagementComms"],["Informações UFMG","#ufmg","#portalUfmg"],["Memória do CAFCA","#memoria","#portalMemoria"],["Produção estudantil","#producao","#portalProducao"]];
- const results=[]; for(const [name,anchor,selector] of groups){const el=$(selector);if(!el)continue;el.querySelectorAll(".content-card,.document-row").forEach(card=>{const t=card.textContent||"";if(t.toLocaleLowerCase("pt-BR").includes(term))results.push({name,anchor,title:(card.querySelector("h3,b,strong")?.textContent||name).trim(),snippet:t.trim().replace(/\s+/g," ").slice(0,180)});});}
- target.innerHTML=results.length?results.slice(0,30).map(x=>'<article class="content-card"><span class="tag">'+esc(x.name)+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.snippet)+'</p><a href="'+x.anchor+'">Ver seção ↗</a></article>').join(""):'<p class="muted">Nenhum resultado encontrado. Experimente outros termos.</p>';
+  const input = $("#globalSearch");
+  const target = $("#globalSearchResults");
+  if (!input || !target) return;
+
+  const term = normalizeSearchText(input.value.trim());
+  if (!term) {
+    target.innerHTML = "";
+    return;
+  }
+
+  const results = [];
+  const addRows = (rows, name, anchor, fields) => {
+    (rows || []).forEach(row => {
+      const searchable = fields.map(field => row[field] || "").join(" ");
+      if (!normalizeSearchText(searchable).includes(term)) return;
+      const title = String(row.title || row.name || name).trim();
+      const snippet = String(row.summary || row.description || row.content || searchable)
+        .replace(/\\s+/g, " ").trim().slice(0, 180);
+      results.push({ name, anchor, title, snippet });
+    });
+  };
+
+  addRows(window.eventRows, "Agenda", "#agenda", ["title", "description", "location", "event_date"]);
+  addRows(window.bookRows, "Biblioteca", "#biblioteca", ["title", "author", "publisher", "category", "status"]);
+  addRows(window.documentRows, "Documentos", "#documentos", ["title", "description"]);
+  const sectionInfo = {
+    producao: ["Produção estudantil", "#producao"],
+    biblioteca_digital: ["Biblioteca Digital", "#biblioteca"],
+    ufmg: ["Informações UFMG", "#ufmg"],
+    memoria: ["Memória do CAFCA", "#memoria"],
+    calouros: ["Espaço dos calouros", "#calouros"],
+    oportunidades: ["Oportunidades", "#oportunidades"],
+    contatos_fafich: ["Contatos institucionais", "#contatos-fafich"],
+    atas_assembleias: ["Atas e assembleias", "#atas-assembleias"],
+    comunicacao_gestao: ["Comunicação da gestão", "#comunicacao-gestao"]
+  };
+  (window.portalContentRows || []).forEach(row => {
+    const info = sectionInfo[row.section];
+    if (!info) return;
+    addRows([row], info[0], info[1], [
+      "title", "summary", "content", "source_url", "author_name", "semester", "management"
+    ]);
+  });
+
+  target.innerHTML = results.length
+    ? results.slice(0, 30).map(item => `<article class="content-card">
+        <span class="tag">${esc(item.name)}</span>
+        <h3>${esc(item.title)}</h3>
+        <p>${esc(item.snippet)}</p>
+        <a href="${esc(item.anchor)}">Ver seção ↗</a>
+      </article>`).join("")
+    : '<p class="muted">Nenhum resultado encontrado. Experimente outros termos.</p>';
 }
 $("#globalSearch")?.addEventListener("input",runGlobalSearch);
 
