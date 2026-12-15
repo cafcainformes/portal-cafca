@@ -1449,6 +1449,7 @@ async function loadPublic() {
 
   const specs = [
     ["events", "#events", "event", "display_order"],
+    ["news", "#news", "news", "created_at"],
     ["books", "#books", "book", "title"],
     ["documents", "#documents", "doc", "created_at"],
   ];
@@ -1485,6 +1486,7 @@ async function loadPublic() {
     if (kind === "event" || kind === "news") {
       const label = kind === "event" ? "atividades" : "publicações";
       if (kind === "event") window.eventRows = data || [];
+      if (kind === "news") window.newsRows = data || [];
       $(target).innerHTML = renderWithShowMore(data || [], item => cards([item], kind), label);
     }
     if (kind === "book") {
@@ -1581,6 +1583,7 @@ function runGlobalSearch() {
   };
 
   addRows(window.eventRows, "Agenda", "#agenda", ["title", "description", "location", "event_date"]);
+  addRows(window.newsRows, "Notícias e comunicados", "#noticias", ["title", "content", "category"]);
   addRows(window.bookRows, "Biblioteca", "#biblioteca", ["title", "author", "publisher", "category", "status"]);
   addRows(window.documentRows, "Documentos", "#documentos", ["title", "description"]);
   const sectionInfo = {
@@ -2975,8 +2978,9 @@ updatePushButton().catch(error => console.warn("Não foi possível verificar a i
 // ============================================
 
 async function loadAdmin() {
-  const [ev, bo, dc, req, occ, portal] = await Promise.all([
+  const [ev, bo, nw, dc, req, occ, portal] = await Promise.all([
     fetchTable("events", "display_order", true),
+    fetchTable("news"),
     fetchTable("books", "title"),
     fetchTable("documents"),
     fetchTable("student_requests"),
@@ -2985,6 +2989,7 @@ async function loadAdmin() {
   ]);
 
   manage("#manageEvents", ev, "events", "title", "description");
+  manage("#manageNews", nw, "news", "title", "content");
   manage("#manageBooks", bo, "books", "title", "author");
   manage("#manageDocs", dc, "documents", "title", "description");
   manage("#manageRequests", req, "student_requests", "category", "message");
@@ -2994,7 +2999,7 @@ async function loadAdmin() {
   catSel.innerHTML='<option value="">Todas as categorias</option>'+[...new Set(occurrenceRows.map(x=>x.category).filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(""); catSel.value=oldCat;
   stSel.innerHTML='<option value="">Todas as situações</option>'+[...new Set(occurrenceRows.map(x=>x.status||"Sem situação"))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(""); stSel.value=oldSt;
   applyOccurrenceFilters();
-  const stats=$("#adminDashboardStats"); if(stats) stats.innerHTML=[["Agenda",ev?.length||0],["Livros",bo?.length||0],["Documentos",dc?.length||0],["Mensagens",req?.length||0],["Ocorrências",occ?.length||0],["Conteúdos do portal",portal?.length||0]].map(([label,value])=>`<article class="admin-stat"><span>${label}</span><strong>${value}</strong></article>`).join("");
+  const stats=$("#adminDashboardStats"); if(stats) stats.innerHTML=[["Agenda",ev?.length||0],["Notícias",nw?.length||0],["Livros",bo?.length||0],["Documentos",dc?.length||0],["Mensagens",req?.length||0],["Ocorrências",occ?.length||0],["Conteúdos do portal",portal?.length||0]].map(([label,value])=>`<article class="admin-stat"><span>${label}</span><strong>${value}</strong></article>`).join("");
   renderPortalAdmin(portal);
   await renderLoans();
   await loadAdminNotifications();
@@ -3113,6 +3118,7 @@ async function insertForm(id, table, transform = {}) {
 }
 
 insertForm("#eventForm", "events");
+insertForm("#newsForm", "news");
 insertForm("#bookForm", "books");
 
 // ============================================
