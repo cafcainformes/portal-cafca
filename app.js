@@ -1491,19 +1491,8 @@ async function loadPublic() {
     }
 
     if (kind === "doc") {
-      const documentRows = data || [];
-      $(target).innerHTML = renderWithShowMore(documentRows, x => `
-        <div class="document-row">
-          <div>
-            <b>${esc(x.title)}</b>
-            <p>${esc(x.description || "Documento do CAFCA")}</p>
-          </div>
-          <div class="document-actions">
-            ${x.file_url ? `<a href="${esc(x.file_url)}" target="_self" aria-label="Visualizar ou baixar ${esc(x.title)}">Visualizar PDF ↗</a>` : ""}
-            ${x.drive_url ? `<a href="${esc(x.drive_url)}" target="_blank" rel="noopener noreferrer">Abrir pasta no Google Drive ↗</a>` : ""}
-          </div>
-        </div>
-      `, "documentos");
+      window.documentRows = data || [];
+      renderPublicDocuments();
     }
 
   }
@@ -1512,6 +1501,54 @@ async function loadPublic() {
   runGlobalSearch();
 }
 
+
+function getDocumentType(document) {
+  const text = ((document.title || "") + " " + (document.description || "")).toLocaleLowerCase("pt-BR");
+  if (/\\bata(s)?\\b|assembleia|reunião|deliberaç/.test(text)) return "ata";
+  if (/comunicado|comunicação|informe|nota pública|nota oficial/.test(text)) return "comunicado";
+  if (/edital|chamada pública|seleção/.test(text)) return "edital";
+  return "outro";
+}
+
+function renderPublicDocuments() {
+  const term = ($("#documentSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
+  const type = $("#documentTypeFilter")?.value || "";
+  const rows = (window.documentRows || []).filter(document => {
+    const text = ((document.title || "") + " " + (document.description || "")).toLocaleLowerCase("pt-BR");
+    return (!term || text.includes(term)) && (!type || getDocumentType(document) === type);
+  });
+  const target = $("#documents");
+  if (!target) return;
+  const labels = { ata: "Ata", comunicado: "Comunicado", edital: "Edital", outro: "Documento" };
+  target.innerHTML = rows.length ? rows.map((x, index) => {
+    const title = esc(x.title || "Documento do CAFCA");
+    const url = safeHttpUrl(x.file_url);
+    const drive = safeHttpUrl(x.drive_url);
+    return `<article class="document-row">
+      <div class="document-main">
+        <span class="document-type">${labels[getDocumentType(x)]}</span>
+        <b>${title}</b>
+        <p>${esc(x.description || "Documento público do CAFCA.")}</p>
+      </div>
+      <div class="document-actions">
+        ${url ? `<details class="document-preview">
+          <summary>Visualizar no portal</summary>
+          <div class="document-viewer">
+            <iframe src="${esc(url)}#view=FitH" title="Visualização: ${title}" loading="lazy"></iframe>
+            <p>Se a pré-visualização não funcionar no seu aparelho, <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">abra o PDF em outra guia</a>.</p>
+          </div>
+        </details>
+        <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir PDF: ${title}">Abrir PDF ↗</a>` : ""}
+        ${drive ? `<a href="${esc(drive)}" target="_blank" rel="noopener noreferrer">Abrir pasta no Google Drive ↗</a>` : ""}
+      </div>
+    </article>`;
+  }).join("") : '<p class="muted">Nenhum documento corresponde à sua busca.</p>';
+  const count = $("#documentCount");
+  if (count) count.textContent = rows.length + (rows.length === 1 ? " documento encontrado" : " documentos encontrados");
+}
+
+$("#documentSearch")?.addEventListener("input", renderPublicDocuments);
+$("#documentTypeFilter")?.addEventListener("change", renderPublicDocuments);
 
 function runGlobalSearch() {
  const input=$("#globalSearch"), target=$("#globalSearchResults"); if(!input||!target)return;
