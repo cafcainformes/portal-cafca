@@ -790,7 +790,7 @@ function cards(rows, kind) {
   }).join("");
 }
 
-// Visualização ampliada das imagens de notícias
+// Visualização ampliada das imagens de notícias sem alterar a posição da página
 const newsImageDialog = document.createElement("dialog");
 newsImageDialog.id = "newsImageDialog";
 newsImageDialog.className = "news-image-dialog";
@@ -801,20 +801,42 @@ newsImageDialog.innerHTML = `
 `;
 document.body.appendChild(newsImageDialog);
 
+let newsImageReturnScrollY = 0;
+let newsImagePreviousScrollBehavior = "";
+function restoreNewsImageScroll() {
+  document.documentElement.style.scrollBehavior = "auto";
+  window.scrollTo(0, newsImageReturnScrollY);
+  requestAnimationFrame(() => {
+    document.documentElement.style.scrollBehavior = newsImagePreviousScrollBehavior;
+  });
+}
+function openNewsImage(trigger) {
+  newsImageReturnScrollY = window.scrollY;
+  newsImagePreviousScrollBehavior = document.documentElement.style.scrollBehavior;
+  const preview = $("#newsImagePreview");
+  preview.src = trigger.dataset.imageSrc;
+  preview.alt = trigger.dataset.imageAlt || "Imagem da notícia";
+  $("#newsImageCaption").textContent = trigger.dataset.imageAlt || "";
+  newsImageDialog.showModal();
+  requestAnimationFrame(restoreNewsImageScroll);
+}
 document.addEventListener("click", event => {
   const trigger = event.target.closest(".news-image-open");
   if (trigger) {
-    const preview = $("#newsImagePreview");
-    preview.src = trigger.dataset.imageSrc;
-    preview.alt = trigger.dataset.imageAlt || "Imagem da notícia";
-    $("#newsImageCaption").textContent = trigger.dataset.imageAlt || "";
-    newsImageDialog.showModal();
+    event.preventDefault();
+    event.stopPropagation();
+    openNewsImage(trigger);
+    return;
   }
-  if (event.target.closest(".news-image-close")) newsImageDialog.close();
+  if (event.target.closest(".news-image-close")) {
+    event.preventDefault();
+    newsImageDialog.close();
+  }
 });
 newsImageDialog.addEventListener("click", event => {
   if (event.target === newsImageDialog) newsImageDialog.close();
 });
+newsImageDialog.addEventListener("close", restoreNewsImageScroll);
 
 // NOVAS SEÇÕES DO PORTAL CAFCA
 const portalSections = {
