@@ -1504,7 +1504,7 @@ async function loadPublic() {
 
 function getDocumentType(document) {
   const text = ((document.title || "") + " " + (document.description || "")).toLocaleLowerCase("pt-BR");
-  if (/\\bata(s)?\\b|assembleia|reunião|deliberaç/.test(text)) return "ata";
+  if (/\bata(s)?\b|assembleia|reunião|deliberaç/.test(text)) return "ata";
   if (/comunicado|comunicação|informe|nota pública|nota oficial/.test(text)) return "comunicado";
   if (/edital|chamada pública|seleção/.test(text)) return "edital";
   return "outro";
