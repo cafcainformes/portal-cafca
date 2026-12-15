@@ -579,3 +579,13 @@ button, input, select, textarea { max-width: 100%; }
 #pushOptInStatus { flex-basis:100%; margin:0; }
 #pushOptInStatus.error { color:#a33b35; }
 @media(max-width:600px) { .push-optin { align-items:stretch; } .push-optin button { width:100%; } }
+
+
+/* Navegação organizada por temas, com grupos claros no celular */
+.nav-group { display: contents; }
+.nav-group-label { display: none; }
+@media (max-width: 900px) {
+  .topbar nav .nav-group { display: grid; width: 100%; gap: 2px; padding: 8px 0 10px; border-bottom: 1px solid var(--line); }
+  .topbar nav .nav-group:last-child { border-bottom: 0; }
+  .topbar nav .nav-group-label { display: block; padding: 8px 8px 4px; color: var(--terra); font-size: 10px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+}
