@@ -790,50 +790,38 @@ function cards(rows, kind) {
   }).join("");
 }
 
-// Visualização ampliada das imagens de notícias sem alterar a posição da página
-const newsImageDialog = document.createElement("dialog");
+// Visualização ampliada em sobreposição fixa, sem diálogo nativo ou alteração do scroll.
+const newsImageDialog = document.createElement("div");
 newsImageDialog.id = "newsImageDialog";
 newsImageDialog.className = "news-image-dialog";
+newsImageDialog.hidden = true;
+newsImageDialog.setAttribute("role", "dialog");
+newsImageDialog.setAttribute("aria-modal", "true");
+newsImageDialog.setAttribute("aria-label", "Imagem ampliada da notícia");
 newsImageDialog.innerHTML = `
-  <button type="button" class="news-image-close" aria-label="Fechar imagem">×</button>
-  <img id="newsImagePreview" alt="">
-  <p id="newsImageCaption"></p>
+  <div class="news-image-dialog-content">
+    <button type="button" class="news-image-close" aria-label="Fechar imagem">×</button>
+    <img id="newsImagePreview" alt="">
+    <p id="newsImageCaption"></p>
+  </div>
 `;
 document.body.appendChild(newsImageDialog);
 
-let newsImageReturnScrollY = 0;
-let newsImagePreviousBodyStyle = null;
-function lockNewsImageBackground() {
-  newsImageReturnScrollY = window.scrollY || window.pageYOffset || 0;
-  newsImagePreviousBodyStyle = {
-    position: document.body.style.position,
-    top: document.body.style.top,
-    left: document.body.style.left,
-    right: document.body.style.right,
-    width: document.body.style.width,
-    overflow: document.body.style.overflow
-  };
-  document.body.style.position = "fixed";
-  document.body.style.top = `-${newsImageReturnScrollY}px`;
-  document.body.style.left = "0";
-  document.body.style.right = "0";
-  document.body.style.width = "100%";
-  document.body.style.overflow = "hidden";
-}
-function unlockNewsImageBackground() {
-  if (!newsImagePreviousBodyStyle) return;
-  const previous = newsImagePreviousBodyStyle;
-  Object.assign(document.body.style, previous);
-  newsImagePreviousBodyStyle = null;
-  window.scrollTo({ top: newsImageReturnScrollY, left: 0, behavior: "instant" });
+let newsImageTrigger = null;
+function closeNewsImage() {
+  if (newsImageDialog.hidden) return;
+  newsImageDialog.hidden = true;
+  if (newsImageTrigger?.isConnected) newsImageTrigger.focus({ preventScroll: true });
+  newsImageTrigger = null;
 }
 function openNewsImage(trigger) {
-  lockNewsImageBackground();
+  newsImageTrigger = trigger;
   const preview = $("#newsImagePreview");
   preview.src = trigger.dataset.imageSrc;
   preview.alt = trigger.dataset.imageAlt || "Imagem da notícia";
   $("#newsImageCaption").textContent = trigger.dataset.imageAlt || "";
-  newsImageDialog.showModal();
+  newsImageDialog.hidden = false;
+  newsImageDialog.querySelector(".news-image-close").focus({ preventScroll: true });
 }
 document.addEventListener("click", event => {
   const trigger = event.target.closest(".news-image-open");
@@ -845,13 +833,15 @@ document.addEventListener("click", event => {
   }
   if (event.target.closest(".news-image-close")) {
     event.preventDefault();
-    newsImageDialog.close();
+    closeNewsImage();
   }
 });
 newsImageDialog.addEventListener("click", event => {
-  if (event.target === newsImageDialog) newsImageDialog.close();
+  if (event.target === newsImageDialog) closeNewsImage();
 });
-newsImageDialog.addEventListener("close", unlockNewsImageBackground);
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !newsImageDialog.hidden) closeNewsImage();
+});
 
 // NOVAS SEÇÕES DO PORTAL CAFCA
 const portalSections = {
