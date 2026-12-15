@@ -1554,7 +1554,7 @@ $("#documentTypeFilter")?.addEventListener("change", renderPublicDocuments);
 
 function normalizeSearchText(value) {
   return String(value || "").toLocaleLowerCase("pt-BR")
-    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
 function runGlobalSearch() {
@@ -1575,7 +1575,7 @@ function runGlobalSearch() {
       if (!normalizeSearchText(searchable).includes(term)) return;
       const title = String(row.title || row.name || name).trim();
       const snippet = String(row.summary || row.description || row.content || searchable)
-        .replace(/\\s+/g, " ").trim().slice(0, 180);
+        .replace(/\s+/g, " ").trim().slice(0, 180);
       results.push({ name, anchor, title, snippet });
     });
   };
