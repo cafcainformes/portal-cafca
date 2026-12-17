@@ -925,3 +925,76 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   .academic-guide-links a { font-size:14px; }
   .academic-guide-updates { margin-top:28px; }
 }
+
+
+/* Página inicial: busca e atalhos com hierarquia visual mais clara */
+.portal-search-strip {
+  padding: 26px 8vw 20px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.portal-search-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(190px, .72fr) minmax(280px, 1.5fr);
+  gap: 28px;
+  align-items: start;
+}
+.portal-search-inner h2 {
+  margin: 0;
+  font: 27px/1.15 Georgia, serif;
+}
+.portal-search-inner .eyebrow { margin-bottom: 7px; }
+.portal-search-control { min-width: 0; }
+.portal-search-control .search {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c9c2ba;
+  border-radius: 4px;
+  padding: 14px 16px;
+  background: #faf9f7;
+}
+.portal-search-control .search:focus {
+  outline: 3px solid #a7192030;
+  border-color: var(--terra);
+}
+#globalSearchResults:not(:empty) { margin-top: 12px; }
+.quick-access { padding-top: 28px; padding-bottom: 30px; }
+.quick-access-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.quick-access-card { padding: 16px; }
+.quick-access-card strong { font-size: 18px; }
+.quick-access-secondary { margin-top: 17px; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.quick-access-secondary a {
+  color: var(--terra);
+  font-size: 12px;
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (max-width: 1050px) {
+  .quick-access-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .portal-search-strip { padding: 24px 7vw 18px; }
+  .portal-search-inner { grid-template-columns: 1fr; gap: 12px; }
+  .quick-access-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .quick-access-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .quick-access-card { padding: 13px; }
+  .quick-access-card strong { font-size: 16px; }
+  .quick-access-card > span:last-child { font-size: 11px; }
+  .quick-access-number { font-size: 9px; }
+  .quick-access-secondary { gap: 10px 16px; }
+}
