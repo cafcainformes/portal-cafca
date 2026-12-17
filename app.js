@@ -1058,6 +1058,7 @@ function setupStudentWorkForm() {
         course: String(d.get("course") || "").trim(),
         work_type: String(d.get("work_type") || "").trim()
       },
+      website: String(d.get("website") || "").trim(),
       status: "pendente", published_at: null
     };
     if (!payload.title || !payload.summary || !payload.content ||
