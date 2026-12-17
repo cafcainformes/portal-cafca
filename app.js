@@ -103,22 +103,34 @@ window.addEventListener("appinstalled", () => {
   }
 });
 
+const isStandalonePWA = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+if (isStandalonePWA && installAppButton) {
+  installAppButton.textContent = "Portal instalado";
+  installAppButton.disabled = true;
+}
+
 installAppButton?.addEventListener("click", async () => {
   if (deferredInstallPrompt) {
-    deferredInstallPrompt.prompt();
-    const choice = await deferredInstallPrompt.userChoice;
-    if (choice?.outcome === "accepted") {
-      installAppButton.textContent = "Portal instalado";
-      installAppButton.disabled = true;
-    }
+    const installEvent = deferredInstallPrompt;
     deferredInstallPrompt = null;
+    try {
+      await installEvent.prompt();
+      const choice = await installEvent.userChoice;
+      if (choice?.outcome === "accepted") {
+        installAppButton.textContent = "Portal instalado";
+        installAppButton.disabled = true;
+      }
+    } catch (error) {
+      console.error("Não foi possível iniciar a instalação do Portal do CAFCA:", error);
+      alert("Não foi possível abrir a instalação agora. Atualize o portal e tente novamente.");
+    }
     return;
   }
 
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   alert(isIOS
     ? 'Para instalar o Portal do CAFCA no iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".'
-    : 'Se a opção de instalação não apareceu automaticamente, abra o menu do navegador (⋮) e escolha "Instalar app" ou "Adicionar à tela inicial".');
+    : 'Para instalar como aplicativo no Android, abra o menu do Chrome (⋮) e procure a opção "Instalar app". Se aparecer somente "Adicionar à tela inicial", não selecione essa opção: ela pode criar apenas um atalho.');
 });
 
 // ============================================
@@ -1532,27 +1544,35 @@ function renderPublicManagements(rows) {
     </article>`;
   }).join("") : '<p class="muted">Nenhuma gestão encontrada. O acervo será ampliado à medida que os registros históricos forem reunidos.</p>';
 }
+let publicManagementsRequest = null;
 async function loadPublicManagements() {
   const target = $("#publicManagements");
   if (!target) return;
-  target.innerHTML = '<p class="muted">Carregando histórico das gestões…</p>';
-  try {
-    const request = db.from("cafca_gestoes").select("*").eq("published", true)
-      .order("display_order", {ascending:true}).order("start_year", {ascending:false});
-    const timeout = new Promise(resolve => setTimeout(() => resolve({timedOut:true}), 12000));
-    const result = await Promise.race([request, timeout]);
-    if (result.timedOut) {
-      target.innerHTML = '<p class="muted">O histórico está demorando para responder. Verifique sua conexão e atualize a página para tentar novamente.</p>';
-      return;
+  if (publicManagementsRequest) return publicManagementsRequest;
+
+  publicManagementsRequest = (async () => {
+    target.innerHTML = '<p class="muted">Carregando histórico das gestões…</p>';
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    try {
+      const {data, error} = await db.from("cafca_gestoes").select("*").eq("published", true)
+        .order("display_order", {ascending:true}).order("start_year", {ascending:false})
+        .abortSignal(controller.signal);
+      if (error) throw error;
+      window.cafcaManagementRows = data || [];
+      renderPublicManagements(window.cafcaManagementRows);
+    } catch (error) {
+      console.error("Erro ao carregar gestões do CAFCA:", error);
+      const timedOut = error?.name === "AbortError" || controller.signal.aborted;
+      target.innerHTML = timedOut
+        ? '<p class="muted">O histórico está demorando para responder. Verifique sua conexão e tente novamente.</p>'
+        : '<p class="muted">Não foi possível carregar o histórico das gestões neste momento. Tente novamente mais tarde.</p>';
+    } finally {
+      clearTimeout(timeoutId);
+      publicManagementsRequest = null;
     }
-    const {data, error} = result;
-    if (error) throw error;
-    window.cafcaManagementRows = data || [];
-    renderPublicManagements(window.cafcaManagementRows);
-  } catch (error) {
-    console.error("Erro ao carregar gestões do CAFCA:", error);
-    target.innerHTML = '<p class="muted">Não foi possível carregar o histórico das gestões neste momento. Atualize a página para tentar novamente.</p>';
-  }
+  })();
+  return publicManagementsRequest;
 }
 $("#managementSearch")?.addEventListener("input", () => renderPublicManagements(window.cafcaManagementRows || []));
 
@@ -1562,7 +1582,6 @@ $("#managementSearch")?.addEventListener("input", () => renderPublicManagements(
 
 async function loadPublic() {
   await loadSiteSettings();
-  await loadPublicManagements();
 
   const specs = [
     ["events", "#events", "event", "display_order"],
