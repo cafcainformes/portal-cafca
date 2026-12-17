@@ -872,3 +872,24 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   .brand b { font-size: 16px; }
   .top-admin { padding: 8px 9px; font-size: 11px; }
 }
+
+
+/* Revisão da abertura institucional — dezembro/2026 */
+.hero {
+  min-height: 420px;
+  padding-top: 62px;
+  padding-bottom: 62px;
+}
+.hero-copy { max-width: 900px; }
+.hero h1 { max-width: 900px; }
+.quick-access { padding-top: 38px; padding-bottom: 42px; }
+.quick-access-heading { margin-bottom: 18px; }
+@media (max-width: 650px) {
+  .hero { padding: 42px 7vw 44px; min-height: 0; }
+  .hero h1 { font-size: clamp(34px, 9vw, 44px); line-height: 1.08; margin-bottom: 15px; }
+  .hero-copy > p:not(.eyebrow) { font-size: 16px; line-height: 1.55; margin-bottom: 0; }
+  .hero-actions { margin-top: 22px; gap: 9px; }
+  .hero-actions .btn { flex: 1 1 100%; min-height: 46px; }
+  .quick-access { padding-top: 30px; padding-bottom: 32px; }
+  .quick-access-heading h2 { font-size: 27px; }
+}
