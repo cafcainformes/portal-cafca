@@ -871,6 +871,21 @@ function portalCards(rows) {
       const pdfUrl = safeHttpUrl(meta.pdf_url);
       return `<article class="content-card compact-info-card">${type ? `<span class="tag">${esc(type)}</span>` : ""}${x.title ? `<h3>${esc(x.title)}</h3>` : ""}${date ? `<p class="fineprint">Data: ${date}</p>` : ""}${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver conteúdo completo</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${pdfUrl ? `<p><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF ↗</a></p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link / Google Drive ↗</a></p>` : ""}</div></details></article>`;
     }
+    if (x.section === "memoria") {
+      const recordType = meta.record_type || x.management || "Registro histórico";
+      const recordDate = meta.record_date
+        ? new Date(meta.record_date + "T12:00:00").toLocaleDateString("pt-BR")
+        : (x.semester || "");
+      const hasDetails = Boolean(x.content || link);
+      return `<article class="content-card memory-card">
+        <span class="tag">${esc(recordType)}</span>
+        ${img ? `<button type="button" class="news-image-open memory-image-open" data-image-src="${esc(img)}" data-image-alt="${esc(x.title)}" aria-label="Ampliar imagem: ${esc(x.title)}"><img src="${esc(img)}" alt="${esc(x.title)}" loading="lazy"></button>` : ""}
+        <h3>${esc(x.title)}</h3>
+        ${recordDate ? `<p class="memory-date">${esc(recordDate)}</p>` : ""}
+        ${x.summary ? `<p class="memory-summary">${esc(x.summary)}</p>` : ""}
+        ${hasDetails ? `<details class="card-details memory-details"><summary>Ver registro completo</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar documento ou material ↗</a></p>` : ""}</div></details>` : ""}
+      </article>`;
+    }
     if (x.section === "oportunidades") { const m=x.extra_links||{}; const extras=[["Prazo",m.deadline],["Modalidade",m.mode],["Bolsa / remuneração",m.pay],["Carga horária",m.hours],["Localização",m.location]].filter(v=>v[1]).map(v=>`<p><b>${v[0]}:</b> ${esc(v[1])}</p>`).join(""); return `<article class="content-card compact-info-card"><span class="tag">${esc(m.opportunity_type||"Oportunidade")}</span><h3>${esc(x.title)}</h3>${m.organization?`<p><b>Instituição:</b> ${esc(m.organization)}</p>`:""}${x.summary?`<p>${esc(x.summary)}</p>`:""}<details class="card-details"><summary>Ver detalhes e requisitos</summary><div class="card-details-content">${x.content?`<p style="white-space:pre-wrap">${esc(x.content)}</p>`:""}${extras}${link?`<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver oportunidade / inscrever-se ↗</a></p>`:""}</div></details></article>`; }
     if (x.section === "calouros") {
       return `<article class="content-card compact-info-card"><h3>${esc(x.title)}</h3><details class="card-details"><summary>Ver orientações e materiais</summary><div class="card-details-content">${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar materiais e links ↗</a></p>` : ""}</div></details></article>`;
@@ -925,7 +940,16 @@ async function loadPortalPublic() {
     if (!el) continue;
     let rows = (data || []).filter(x => x.section === section);
     if (["calouros", "contatos_fafich", "atas_assembleias", "comunicacao_gestao"].includes(section)) rows.sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0) || new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
-    if (section === "biblioteca_digital") {
+    if (section === "memoria") {
+      const term = String($("#memorySearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
+      const filtered = term ? rows.filter(x =>
+        [x.title, x.summary, x.content, x.management, x.semester, x.extra_links?.record_type]
+          .some(value => String(value || "").toLocaleLowerCase("pt-BR").includes(term))
+      ) : rows;
+      el.innerHTML = filtered.length
+        ? renderWithShowMore(filtered, item => portalCards([item]), "registros")
+        : '<p class="muted">Nenhum registro encontrado na Memória do CAFCA.</p>';
+    } else if (section === "biblioteca_digital") {
       const search = $("#digitalBookSearch");
       const term = String(search?.value || "").trim().toLocaleLowerCase("pt-BR");
       const filtered = term
@@ -945,6 +969,19 @@ async function loadPortalPublic() {
     }
   }
 }
+
+$("#memorySearch")?.addEventListener("input", event => {
+  const term = String(event.currentTarget.value || "").trim().toLocaleLowerCase("pt-BR");
+  const rows = (window.portalContentRows || []).filter(x => x.section === "memoria");
+  const filtered = term ? rows.filter(x =>
+    [x.title, x.summary, x.content, x.management, x.semester, x.extra_links?.record_type]
+      .some(value => String(value || "").toLocaleLowerCase("pt-BR").includes(term))
+  ) : rows;
+  const target = $("#portalMemoria");
+  if (target) target.innerHTML = filtered.length
+    ? renderWithShowMore(filtered, item => portalCards([item]), "registros")
+    : '<p class="muted">Nenhum registro encontrado na Memória do CAFCA.</p>';
+});
 
 $("#digitalBookSearch")?.addEventListener("input", async event => {
   const term = String(event.currentTarget.value || "").trim().toLocaleLowerCase("pt-BR");
