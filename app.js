@@ -1535,15 +1535,24 @@ function renderPublicManagements(rows) {
 async function loadPublicManagements() {
   const target = $("#publicManagements");
   if (!target) return;
-  const { data, error } = await db.from("cafca_gestoes").select("*").eq("published", true)
-    .order("display_order", {ascending:true}).order("start_year", {ascending:false});
-  if (error) {
+  target.innerHTML = '<p class="muted">Carregando histórico das gestões…</p>';
+  try {
+    const request = db.from("cafca_gestoes").select("*").eq("published", true)
+      .order("display_order", {ascending:true}).order("start_year", {ascending:false});
+    const timeout = new Promise(resolve => setTimeout(() => resolve({timedOut:true}), 12000));
+    const result = await Promise.race([request, timeout]);
+    if (result.timedOut) {
+      target.innerHTML = '<p class="muted">O histórico está demorando para responder. Verifique sua conexão e atualize a página para tentar novamente.</p>';
+      return;
+    }
+    const {data, error} = result;
+    if (error) throw error;
+    window.cafcaManagementRows = data || [];
+    renderPublicManagements(window.cafcaManagementRows);
+  } catch (error) {
     console.error("Erro ao carregar gestões do CAFCA:", error);
-    target.innerHTML = '<p class="muted">Não foi possível carregar o histórico das gestões neste momento.</p>';
-    return;
+    target.innerHTML = '<p class="muted">Não foi possível carregar o histórico das gestões neste momento. Atualize a página para tentar novamente.</p>';
   }
-  window.cafcaManagementRows = data || [];
-  renderPublicManagements(window.cafcaManagementRows);
 }
 $("#managementSearch")?.addEventListener("input", () => renderPublicManagements(window.cafcaManagementRows || []));
 
@@ -3405,6 +3414,8 @@ $("#documentForm").onsubmit = async e => {
 // ============================================
 
 setupStudentWorkForm();
+// Carrega o acervo de gestões independentemente das demais configurações do portal.
+loadPublicManagements();
 loadPublic();
 restoreAdminSession().catch(error => {
   console.error("Não foi possível restaurar a sessão administrativa:", error);
