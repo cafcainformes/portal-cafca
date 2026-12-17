@@ -3300,16 +3300,33 @@ $("#manageHistoricalManagements")?.addEventListener("click", async event => {
   await loadPublicManagements();
 });
 
+function renderPortalAdminLoadError(error) {
+  console.error("Erro ao carregar conteúdos administrativos do portal:", error);
+  const message = '<p class="muted" role="alert">Não foi possível carregar os conteúdos administrativos. Verifique sua conexão e atualize o painel. Nenhum registro foi alterado.</p>';
+  ["#manageStudentWorks", "#managePortalContents", "#manageDigitalLibrary"].forEach(selector => {
+    const el = $(selector);
+    if (el) el.innerHTML = message;
+  });
+}
+
+async function fetchPortalAdminContents() {
+  const { data, error } = await db.from("portal_conteudos")
+    .select("*")
+    .order("created_at", { ascending: false });
+  return { data: data || [], error };
+}
+
 async function loadAdmin() {
-  const [ev, bo, nw, dc, req, occ, portal] = await Promise.all([
+  const [ev, bo, nw, dc, req, occ, portalResult] = await Promise.all([
     fetchTable("events", "display_order", true),
     fetchTable("news"),
     fetchTable("books", "title"),
     fetchTable("documents"),
     fetchTable("student_requests"),
     fetchTable("occurrences"),
-    fetchTable("portal_conteudos")
+    fetchPortalAdminContents()
   ]);
+  const portal = portalResult.data;
 
   manage("#manageEvents", ev, "events", "title", "description");
   manage("#manageNews", nw, "news", "title", "content");
@@ -3322,8 +3339,9 @@ async function loadAdmin() {
   catSel.innerHTML='<option value="">Todas as categorias</option>'+[...new Set(occurrenceRows.map(x=>x.category).filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(""); catSel.value=oldCat;
   stSel.innerHTML='<option value="">Todas as situações</option>'+[...new Set(occurrenceRows.map(x=>x.status||"Sem situação"))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(""); stSel.value=oldSt;
   applyOccurrenceFilters();
-  const stats=$("#adminDashboardStats"); if(stats) stats.innerHTML=[["Agenda",ev?.length||0],["Notícias",nw?.length||0],["Livros",bo?.length||0],["Documentos",dc?.length||0],["Mensagens",req?.length||0],["Ocorrências",occ?.length||0],["Conteúdos do portal",portal?.length||0]].map(([label,value])=>`<article class="admin-stat"><span>${label}</span><strong>${value}</strong></article>`).join("");
-  renderPortalAdmin(portal);
+  const stats=$("#adminDashboardStats"); if(stats) stats.innerHTML=[["Agenda",ev?.length||0],["Notícias",nw?.length||0],["Livros",bo?.length||0],["Documentos",dc?.length||0],["Mensagens",req?.length||0],["Ocorrências",occ?.length||0],["Conteúdos do portal",portalResult.error ? "—" : portal.length]].map(([label,value])=>`<article class="admin-stat"><span>${label}</span><strong>${value}</strong></article>`).join("");
+  if (portalResult.error) renderPortalAdminLoadError(portalResult.error);
+  else renderPortalAdmin(portal);
   await loadManagementHistoryAdmin();
   await renderLoans();
   await loadAdminNotifications();
