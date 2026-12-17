@@ -1070,8 +1070,11 @@ function setupStudentWorkForm() {
     try {
       // O arquivo de imagem do formulário não é enviado publicamente.
       // A gestão poderá adicionar a imagem após a avaliação.
-      const { error } = await db.from("portal_conteudos").insert(payload);
+      const { data: result, error } = await db.functions.invoke("submit-cafca-public-form", {
+        body: { type: "student_work", data: payload }
+      });
       if (error) throw error;
+      if (!result?.success) throw new Error(result?.error || "Não foi possível registrar a produção.");
       form.reset();
       status.textContent = "Recebemos sua produção! Ela ficará pendente até a avaliação da gestão do CAFCA. A gestão poderá incluir uma imagem após a aprovação.";
     } catch (error) {
@@ -1894,8 +1897,11 @@ $("#publicLoanForm").addEventListener("submit", async e => {
   status.textContent = "Enviando solicitação...";
 
   try {
-    const { error } = await db.from("book_loans").insert(payload);
+    const { data: result, error } = await db.functions.invoke("submit-cafca-public-form", {
+      body: { type: "book_loan", data: payload }
+    });
     if (error) throw error;
+    if (!result?.success) throw new Error(result?.error || "Não foi possível registrar a solicitação.");
 
     status.textContent =
       "Solicitação recebida! A gestão do CAFCA fará a avaliação e combinará a retirada.";
@@ -1981,12 +1987,14 @@ async function publicForm(id, table, required, statusId) {
     status.textContent = "Enviando sua mensagem...";
 
     try {
-      const { error: insertError } = await db.from(table).insert(payload);
-      if (insertError) throw insertError;
-
       const notificationType = isOccurrence
         ? "new_occurrence"
         : "new_request";
+      const { data: result, error: submitError } = await db.functions.invoke("submit-cafca-public-form", {
+        body: { type: notificationType, data: payload }
+      });
+      if (submitError) throw submitError;
+      if (!result?.success) throw new Error(result?.error || "Não foi possível registrar a mensagem.");
 
       const emailSent = await sendPublicFormNotification(
         notificationType,
