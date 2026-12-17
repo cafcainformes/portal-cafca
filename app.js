@@ -1940,7 +1940,8 @@ async function publicForm(id, table, required, statusId) {
       name: String(formData.get("name") || "").trim(),
       email: String(formData.get("email") || "").trim(),
       phone: String(formData.get("phone") || "").trim(),
-      category: String(formData.get("category") || "").trim()
+      category: String(formData.get("category") || "").trim(),
+      website: String(formData.get("website") || "").trim()
     };
 
     const isOccurrence = table === "occurrences";
@@ -1948,6 +1949,7 @@ async function publicForm(id, table, required, statusId) {
     if (isOccurrence) {
       payload.location = String(formData.get("location") || "").trim();
       payload.description = String(formData.get("description") || "").trim();
+      payload.consent = formData.get("consent") === "true";
     } else {
       payload.message = String(formData.get("message") || "").trim();
     }
