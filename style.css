@@ -666,3 +666,16 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 .memory-details { margin-top:auto; padding-top:5px; }
 @media(max-width:900px) { .memory-toolbar { align-items:stretch; flex-direction:column; gap:10px; } .memory-toolbar .search { width:100%; } }
 @media(max-width:650px) { .memory-image-open img { height:125px; } }
+
+/* Histórico das gestões do CAFCA */
+.management-history-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:20px; }
+.management-history-card { display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+.management-history-years { color:var(--terra); font-size:13px; font-weight:800; letter-spacing:.06em; }
+.management-history-card h3 { margin:0; }
+.management-history-card .memory-image-open { margin:0; }
+.management-history-card .memory-image-open img { height:190px; }
+.management-preline { white-space:pre-wrap; }
+.management-history-card .card-details { margin-top:auto; }
+.management-history-card .card-details-content h4 { margin:18px 0 6px; }
+.management-history-card .card-details-content h4:first-child { margin-top:0; }
+@media(max-width:650px) { .management-history-card .memory-image-open img { height:150px; } }
