@@ -1504,12 +1504,56 @@ function renderPortalAdmin(rows = []) {
   });
 }
 
+
+function renderPublicManagements(rows) {
+  const target = $("#publicManagements");
+  if (!target) return;
+  const term = String($("#managementSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
+  const filtered = (rows || []).filter(row => !term || [
+    row.name, row.term_label, row.start_year, row.end_year, row.members,
+    row.political_presentation, row.proposals, row.activities, row.historical_context
+  ].some(value => String(value || "").toLocaleLowerCase("pt-BR").includes(term)));
+  target.innerHTML = filtered.length ? filtered.map(row => {
+    const docs = Array.isArray(row.documents) ? row.documents : [];
+    const photo = safeHttpUrl(row.photo_url);
+    return `<article class="content-card management-history-card">
+      <div class="management-history-years">${esc(row.start_year)}–${esc(row.end_year)}</div>
+      ${photo ? `<button type="button" class="news-image-open memory-image-open" data-image-src="${esc(photo)}" data-image-alt="${esc(row.name)}"><img src="${esc(photo)}" alt="${esc(row.name)}" loading="lazy"></button>` : ""}
+      <h3>${esc(row.name)}</h3>
+      ${row.term_label ? `<p class="fineprint">${esc(row.term_label)}</p>` : ""}
+      ${row.historical_context ? `<p>${esc(row.historical_context)}</p>` : ""}
+      <details class="card-details"><summary>Conhecer esta gestão</summary><div class="card-details-content">
+        ${row.members ? `<h4>Composição</h4><p class="management-preline">${esc(row.members)}</p>` : ""}
+        ${row.political_presentation ? `<h4>Apresentação política</h4><p class="management-preline">${esc(row.political_presentation)}</p>` : ""}
+        ${row.proposals ? `<h4>Propostas</h4><p class="management-preline">${esc(row.proposals)}</p>` : ""}
+        ${row.activities ? `<h4>Atividades e realizações</h4><p class="management-preline">${esc(row.activities)}</p>` : ""}
+        ${docs.length ? `<h4>Documentos e materiais históricos</h4><ul>${docs.map(doc => `<li><a href="${esc(safeHttpUrl(doc.url))}" target="_blank" rel="noopener noreferrer">${esc(doc.title || "Abrir documento")} ↗</a></li>`).join("")}</ul>` : ""}
+      </div></details>
+    </article>`;
+  }).join("") : '<p class="muted">Nenhuma gestão encontrada. O acervo será ampliado à medida que os registros históricos forem reunidos.</p>';
+}
+async function loadPublicManagements() {
+  const target = $("#publicManagements");
+  if (!target) return;
+  const { data, error } = await db.from("cafca_gestoes").select("*").eq("published", true)
+    .order("display_order", {ascending:true}).order("start_year", {ascending:false});
+  if (error) {
+    console.error("Erro ao carregar gestões do CAFCA:", error);
+    target.innerHTML = '<p class="muted">Não foi possível carregar o histórico das gestões neste momento.</p>';
+    return;
+  }
+  window.cafcaManagementRows = data || [];
+  renderPublicManagements(window.cafcaManagementRows);
+}
+$("#managementSearch")?.addEventListener("input", () => renderPublicManagements(window.cafcaManagementRows || []));
+
 // ============================================
 // CARREGAMENTO DO SITE
 // ============================================
 
 async function loadPublic() {
   await loadSiteSettings();
+  await loadPublicManagements();
 
   const specs = [
     ["events", "#events", "event", "display_order"],
@@ -3041,6 +3085,123 @@ updatePushButton().catch(error => console.warn("Não foi possível verificar a i
 // CARREGAR PAINEL ADMINISTRATIVO
 // ============================================
 
+
+async function loadManagementHistoryAdmin() {
+  const target = $("#manageHistoricalManagements");
+  if (!target) return;
+  const { data, error } = await db.from("cafca_gestoes").select("*")
+    .order("display_order", {ascending:true}).order("start_year", {ascending:false});
+  if (error) {
+    target.innerHTML = '<p class="muted">Não foi possível carregar as gestões cadastradas.</p>';
+    console.error("Erro ao carregar gestões na administração:", error);
+    return;
+  }
+  window.cafcaManagementAdminRows = data || [];
+  target.innerHTML = data?.length ? data.map(row => `
+    <article class="manage-item">
+      <strong>${esc(row.name)} · ${esc(row.start_year)}–${esc(row.end_year)}</strong>
+      <p>${row.published ? "Publicado no portal" : "Rascunho"}</p>
+      <label>Ordem de exibição<input type="number" step="1" value="${Number(row.display_order || 0)}" data-management-order="${esc(row.id)}"></label>
+      <div class="manage-actions">
+        <button type="button" data-management-order-save="${esc(row.id)}">Salvar ordem</button>
+        <button type="button" data-management-edit="${esc(row.id)}">Editar</button>
+        <button type="button" data-management-toggle="${esc(row.id)}" data-published="${row.published ? "true" : "false"}">${row.published ? "Retirar do portal" : "Publicar"}</button>
+        <button type="button" class="danger" data-management-delete="${esc(row.id)}">Excluir</button>
+      </div>
+    </article>`).join("") : '<p class="muted">Nenhuma gestão cadastrada. Comece adicionando os registros históricos.</p>';
+}
+function resetManagementHistoryForm() {
+  const form = $("#managementHistoryForm");
+  if (!form) return;
+  form.reset();
+  form.elements.id.value = "";
+  form.elements.display_order.value = "0";
+  $("#managementFormHeading").textContent = "Cadastrar gestão";
+  $("#managementHistoryStatus").textContent = "";
+}
+$("#managementFormCancel")?.addEventListener("click", resetManagementHistoryForm);
+$("#managementHistoryForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget, button = form.querySelector('button[type="submit"]');
+  const status = $("#managementHistoryStatus"), data = new FormData(form);
+  const start = Number(data.get("start_year")), end = Number(data.get("end_year"));
+  const order = Number(data.get("display_order") || 0);
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1900 || end < start || end > 2200) {
+    status.textContent = "Confira os anos: o encerramento deve ser igual ou posterior ao início.";
+    return;
+  }
+  if (!Number.isInteger(order)) { status.textContent = "A ordem deve ser um número inteiro."; return; }
+  const rawDocs = String(data.get("documents") || "").split("\n").map(line => {
+    const [title, url] = line.split("|").map(part => part.trim());
+    return title && safeHttpUrl(url) ? {title, url:safeHttpUrl(url)} : null;
+  }).filter(Boolean);
+  const invalidDoc = String(data.get("documents") || "").split("\n").map(line => line.trim()).filter(Boolean).some(line => {
+    const parts = line.split("|"); return parts.length < 2 || !parts[0].trim() || !safeHttpUrl(parts.slice(1).join("|").trim());
+  });
+  if (invalidDoc) { status.textContent = "Confira os documentos: use uma linha por link no formato Nome | https://..."; return; }
+  const payload = {
+    name:String(data.get("name") || "").trim(), start_year:start, end_year:end,
+    term_label:String(data.get("term_label") || "").trim() || null,
+    members:String(data.get("members") || "").trim() || null,
+    political_presentation:String(data.get("political_presentation") || "").trim() || null,
+    proposals:String(data.get("proposals") || "").trim() || null,
+    activities:String(data.get("activities") || "").trim() || null,
+    historical_context:String(data.get("historical_context") || "").trim() || null,
+    documents:rawDocs, display_order:order, published:data.get("published") === "on"
+  };
+  const photo = data.get("photo");
+  button.disabled = true; status.textContent = "Salvando gestão…";
+  try {
+    if (photo?.size) payload.photo_url = await uploadContentImage(photo);
+    const id = String(data.get("id") || "").trim();
+    const result = id
+      ? await db.from("cafca_gestoes").update({...payload, updated_at:new Date().toISOString()}).eq("id", id)
+      : await db.from("cafca_gestoes").insert(payload);
+    if (result.error) throw result.error;
+    resetManagementHistoryForm();
+    await loadManagementHistoryAdmin();
+    await loadPublicManagements();
+    status.textContent = "Gestão salva com sucesso.";
+  } catch (error) {
+    console.error("Erro ao salvar gestão:", error);
+    status.textContent = "Não foi possível salvar: " + (error.message || "verifique as permissões.");
+  } finally { button.disabled = false; }
+});
+$("#manageHistoricalManagements")?.addEventListener("click", async event => {
+  const button = event.target.closest("button"); if (!button) return;
+  const row = (window.cafcaManagementAdminRows || []).find(item => item.id === (button.dataset.managementEdit || button.dataset.managementDelete || button.dataset.managementToggle || button.dataset.managementOrderSave));
+  if (!row) return;
+  if (button.dataset.managementEdit) {
+    const form = $("#managementHistoryForm");
+    for (const key of ["id","name","start_year","end_year","term_label","members","political_presentation","proposals","activities","historical_context","display_order"]) {
+      form.elements[key].value = row[key] ?? "";
+    }
+    form.elements.documents.value = (Array.isArray(row.documents) ? row.documents : []).map(doc => `${doc.title} | ${doc.url}`).join("\n");
+    form.elements.published.checked = Boolean(row.published);
+    $("#managementFormHeading").textContent = "Editar gestão";
+    $("#managementHistoryStatus").textContent = "Editando: " + row.name + ". A fotografia existente será mantida se nenhuma nova for enviada.";
+    form.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  if (button.dataset.managementOrderSave) {
+    const input = document.querySelector(`[data-management-order="${row.id}"]`);
+    const value = Number(input?.value);
+    if (!Number.isInteger(value)) { alert("Informe uma ordem inteira."); return; }
+    const {error} = await db.from("cafca_gestoes").update({display_order:value,updated_at:new Date().toISOString()}).eq("id",row.id);
+    if (error) alert("Não foi possível salvar a ordem: " + error.message);
+  } else if (button.dataset.managementToggle) {
+    const publish = button.dataset.published !== "true";
+    const {error} = await db.from("cafca_gestoes").update({published:publish,updated_at:new Date().toISOString()}).eq("id",row.id);
+    if (error) alert("Não foi possível alterar a publicação: " + error.message);
+  } else if (button.dataset.managementDelete) {
+    if (!confirm("Excluir definitivamente o registro desta gestão?")) return;
+    const {error} = await db.from("cafca_gestoes").delete().eq("id",row.id);
+    if (error) alert("Não foi possível excluir: " + error.message);
+  }
+  await loadManagementHistoryAdmin();
+  await loadPublicManagements();
+});
+
 async function loadAdmin() {
   const [ev, bo, nw, dc, req, occ, portal] = await Promise.all([
     fetchTable("events", "display_order", true),
@@ -3065,6 +3226,7 @@ async function loadAdmin() {
   applyOccurrenceFilters();
   const stats=$("#adminDashboardStats"); if(stats) stats.innerHTML=[["Agenda",ev?.length||0],["Notícias",nw?.length||0],["Livros",bo?.length||0],["Documentos",dc?.length||0],["Mensagens",req?.length||0],["Ocorrências",occ?.length||0],["Conteúdos do portal",portal?.length||0]].map(([label,value])=>`<article class="admin-stat"><span>${label}</span><strong>${value}</strong></article>`).join("");
   renderPortalAdmin(portal);
+  await loadManagementHistoryAdmin();
   await renderLoans();
   await loadAdminNotifications();
 }
