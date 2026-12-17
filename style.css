@@ -679,3 +679,56 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 .management-history-card .card-details-content h4 { margin:18px 0 6px; }
 .management-history-card .card-details-content h4:first-child { margin-top:0; }
 @media(max-width:650px) { .management-history-card .memory-image-open img { height:150px; } }
+
+
+/* Cartões compactos para atas, assembleias e informações da UFMG */
+.portal-record-card {
+  align-self: start;
+  gap: 9px;
+  padding: 18px;
+}
+.portal-record-card h3 {
+  font-size: 19px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.portal-record-card .portal-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  line-height: 1.5;
+  margin: 2px 0;
+}
+.portal-more {
+  margin-top: 3px;
+  border-top: 1px solid var(--line);
+  padding-top: 9px;
+}
+.portal-more > summary {
+  color: var(--terra);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 750;
+  list-style: none;
+  width: fit-content;
+}
+.portal-more > summary::-webkit-details-marker { display: none; }
+.portal-more > summary::after { content: "  +"; font-size: 16px; }
+.portal-more[open] > summary::after { content: "  −"; }
+.portal-more .card-details-content {
+  padding-top: 7px;
+}
+.portal-more .card-details-content p {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.portal-more .card-details-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+@media (max-width: 650px) {
+  .portal-record-card { padding: 16px; }
+  .portal-record-card h3 { font-size: 18px; }
+}
