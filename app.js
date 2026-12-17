@@ -1563,7 +1563,7 @@ function renderPublicManagements(rows) {
   const term = String($("#managementSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
   const filtered = (rows || []).filter(row => !term || [
     row.name, row.term_label, row.start_year, row.end_year, row.members,
-    row.political_presentation, row.proposals, row.activities, row.historical_context
+    row.political_presentation
   ].some(value => String(value || "").toLocaleLowerCase("pt-BR").includes(term)));
   target.innerHTML = filtered.length ? filtered.map(row => {
     const docs = Array.isArray(row.documents) ? row.documents : [];
@@ -1573,12 +1573,9 @@ function renderPublicManagements(rows) {
       ${photo ? `<button type="button" class="news-image-open memory-image-open" data-image-src="${esc(photo)}" data-image-alt="${esc(row.name)}"><img src="${esc(photo)}" alt="${esc(row.name)}" loading="lazy"></button>` : ""}
       <h3>${esc(row.name)}</h3>
       ${row.term_label ? `<p class="fineprint">${esc(row.term_label)}</p>` : ""}
-      ${row.historical_context ? `<p>${esc(row.historical_context)}</p>` : ""}
       <details class="card-details"><summary>Conhecer esta gestão</summary><div class="card-details-content">
         ${row.members ? `<h4>Composição</h4><p class="management-preline">${esc(row.members)}</p>` : ""}
-        ${row.political_presentation ? `<h4>Apresentação política</h4><p class="management-preline">${esc(row.political_presentation)}</p>` : ""}
-        ${row.proposals ? `<h4>Propostas</h4><p class="management-preline">${esc(row.proposals)}</p>` : ""}
-        ${row.activities ? `<h4>Atividades e realizações</h4><p class="management-preline">${esc(row.activities)}</p>` : ""}
+        ${row.political_presentation ? `<h4>Informações adicionais do registro histórico</h4><p class="management-preline">${esc(row.political_presentation)}</p>` : ""}
         ${docs.length ? `<h4>Documentos e materiais históricos</h4><ul>${docs.map(doc => `<li><a href="${esc(safeHttpUrl(doc.url))}" target="_blank" rel="noopener noreferrer">${esc(doc.title || "Abrir documento")} ↗</a></li>`).join("")}</ul>` : ""}
       </div></details>
     </article>`;
@@ -3212,9 +3209,6 @@ $("#managementHistoryForm")?.addEventListener("submit", async event => {
     term_label:String(data.get("term_label") || "").trim() || null,
     members:String(data.get("members") || "").trim() || null,
     political_presentation:String(data.get("political_presentation") || "").trim() || null,
-    proposals:String(data.get("proposals") || "").trim() || null,
-    activities:String(data.get("activities") || "").trim() || null,
-    historical_context:String(data.get("historical_context") || "").trim() || null,
     documents:rawDocs, display_order:order, published:data.get("published") === "on"
   };
   const photo = data.get("photo");
@@ -3241,7 +3235,7 @@ $("#manageHistoricalManagements")?.addEventListener("click", async event => {
   if (!row) return;
   if (button.dataset.managementEdit) {
     const form = $("#managementHistoryForm");
-    for (const key of ["id","name","start_year","end_year","term_label","members","political_presentation","proposals","activities","historical_context","display_order"]) {
+    for (const key of ["id","name","start_year","end_year","term_label","members","political_presentation","display_order"]) {
       form.elements[key].value = row[key] ?? "";
     }
     form.elements.documents.value = (Array.isArray(row.documents) ? row.documents : []).map(doc => `${doc.title} | ${doc.url}`).join("\n");
