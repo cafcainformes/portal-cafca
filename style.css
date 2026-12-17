@@ -998,3 +998,148 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   .quick-access-number { font-size: 9px; }
   .quick-access-secondary { gap: 10px 16px; }
 }
+
+
+/* Padronização visual das seções internas do portal */
+main > .section {
+  scroll-margin-top: 104px;
+}
+main > .section:not(.intro) {
+  padding-top: 62px;
+  padding-bottom: 62px;
+}
+main > .section-title,
+main > .section .section-title {
+  margin-bottom: 25px;
+}
+main > .section .section-title h2 {
+  max-width: 760px;
+  font-size: clamp(29px, 3vw, 39px);
+  line-height: 1.14;
+  letter-spacing: -.018em;
+}
+main > .section .section-title > p {
+  max-width: 440px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+main > .section .section-title .eyebrow {
+  margin-bottom: 10px;
+}
+main > .section > p.muted {
+  max-width: 900px;
+  margin: 0 0 22px;
+  line-height: 1.7;
+}
+main > .section .card-grid {
+  gap: 14px;
+  align-items: stretch;
+}
+main > .section .content-card {
+  height: 100%;
+  padding: 20px;
+  border-color: #e3ded8;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px #17171708;
+}
+main > .section .content-card h3 {
+  line-height: 1.22;
+}
+main > .section .content-card p {
+  line-height: 1.6;
+}
+main > .section .content-card a,
+main > .section .document-row a {
+  text-underline-offset: 3px;
+}
+main > .section .search {
+  max-width: 100%;
+  background: #fff;
+}
+main > .section .search:focus-visible,
+main > .section input:focus-visible,
+main > .section select:focus-visible,
+main > .section textarea:focus-visible,
+main > .section button:focus-visible,
+main > .section a:focus-visible {
+  outline: 3px solid #a7192038;
+  outline-offset: 2px;
+}
+main > .section .document-row {
+  padding: 17px 2px;
+}
+main > .section .document-row:last-child {
+  border-bottom: 0;
+}
+main > .section .student-hub-grid,
+main > .section .student-dates-links {
+  gap: 13px;
+}
+main > .section .student-hub-card,
+main > .section .student-dates-links a {
+  border-radius: 4px;
+  transition: border-color .18s ease, background .18s ease;
+}
+main > .section .student-hub-card:hover,
+main > .section .student-dates-links a:hover {
+  background: #fffdfb;
+}
+main > .section .memory-toolbar {
+  align-items: center;
+}
+main > .section .memory-toolbar .search {
+  flex: 0 1 360px;
+}
+main > .section .notification-card {
+  border-radius: 4px;
+}
+@media (max-width: 900px) {
+  main > .section:not(.intro) {
+    padding-top: 50px;
+    padding-bottom: 50px;
+  }
+  main > .section .section-title {
+    gap: 10px;
+    margin-bottom: 21px;
+  }
+  main > .section .section-title > p {
+    max-width: 680px;
+  }
+}
+@media (max-width: 650px) {
+  main > .section:not(.intro) {
+    padding-top: 42px;
+    padding-bottom: 42px;
+  }
+  main > .section .section-title {
+    margin-bottom: 18px;
+  }
+  main > .section .section-title h2 {
+    font-size: 29px;
+  }
+  main > .section .section-title > p {
+    font-size: 13px;
+  }
+  main > .section .content-card {
+    padding: 17px;
+  }
+  main > .section .document-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  main > .section .memory-toolbar {
+    align-items: stretch;
+  }
+  main > .section .memory-toolbar .search {
+    width: 100%;
+    flex-basis: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main > .section .student-hub-card,
+  main > .section .student-dates-links a {
+    transition: none;
+  }
+}
