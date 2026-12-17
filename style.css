@@ -829,3 +829,46 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   .quick-access-secondary { gap:10px 16px; }
   .student-hub-card, .student-dates-links a { padding:17px; }
 }
+
+
+/* Navegação simplificada e acesso administrativo visível em qualquer tela */
+.top-admin {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border: 1px solid #a71920;
+  border-radius: 4px;
+  background: #a71920;
+  color: #fff !important;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.top-admin:hover { background: #86151b; color: #fff !important; }
+@media (min-width: 901px) {
+  .topbar { flex-wrap: wrap; }
+  .topbar nav { flex: 1 0 100%; justify-content: center; gap: 18px; }
+  .topbar nav .nav-group { position: relative; display: inline-block; }
+  .topbar nav .nav-group-label { display: inline-block; cursor: pointer; color: #f5f2ed; font-size: 12px; font-weight: 700; list-style: none; }
+  .topbar nav .nav-group-label::-webkit-details-marker { display: none; }
+  .topbar nav .nav-group-label::after { content: " ▾"; color: #ef8589; }
+  .topbar nav .nav-group[open] { z-index: 30; }
+  .topbar nav .nav-group[open] > a { display: block; padding: 9px 13px; background: #242424; min-width: 210px; }
+  .topbar nav .nav-group[open] > a:first-of-type { margin-top: 8px; }
+}
+@media (max-width: 900px) {
+  .topbar { flex-wrap: wrap; }
+  .top-admin { order: 3; margin-left: auto; min-height: 40px; }
+  .menu { order: 2; }
+  #installAppButton { order: 1; }
+  .topbar nav { order: 4; }
+  .topbar nav .nav-group { display: block; width: 100%; padding: 0; border-bottom: 1px solid #ffffff30; }
+  .topbar nav .nav-group-label { display: block; padding: 12px 8px; color: #f08a8e; font-size: 12px; font-weight: 800; cursor: pointer; list-style: none; }
+  .topbar nav .nav-group-label::-webkit-details-marker { display: none; }
+  .topbar nav .nav-group-label::after { content: "＋"; float: right; color: #fff; }
+  .topbar nav .nav-group[open] .nav-group-label::after { content: "−"; }
+  .topbar nav .nav-group > a { display: block; padding: 9px 14px; min-height: 40px; }
+  .topbar nav .nav-group[open] { padding-bottom: 8px; }
+}
+@media (max-width: 420px) {
+  .brand b { font-size: 16px; }
+  .top-admin { padding: 8px 9px; font-size: 11px; }
+}
