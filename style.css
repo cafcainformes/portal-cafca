@@ -893,3 +893,17 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   .quick-access { padding-top: 30px; padding-bottom: 32px; }
   .quick-access-heading h2 { font-size: 27px; }
 }
+
+
+/* Identificação destacada da gestão responsável pelo portal */
+.brand small {
+  margin-top: 4px;
+  color: #f2a3a7;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  line-height: 1.35;
+}
+@media (max-width: 650px) {
+  .brand small { font-size: 9px; letter-spacing: .055em; }
+}
