@@ -1667,25 +1667,17 @@ async function loadPublic() {
     ["books", "#books", "book", "title"],
     ["documents", "#documents", "doc", "created_at"]
   ];
-
-  const settingsTask = withPublicLoadTimeout(loadSiteSettings(), "personalização")
-    .catch(error => console.warn("Personalização não carregada; mantendo textos padrão:", error));
-
+  const settingsTask = loadSiteSettings().catch(error =>
+    console.warn("Personalização não carregada; mantendo textos padrão:", error)
+  );
   const dataTasks = specs.map(async ([table, target, kind, order]) => {
     try {
       let query = db.from(table).select("*");
       if (table !== "books") query = query.eq("published", true);
-
-      if (table === "events") {
-        query = query.order("display_order", { ascending: true })
-          .order("event_date", { ascending: true, nullsFirst: false });
-      } else {
-        query = query.order(order, { ascending: table === "books" });
-      }
-
-      const { data, error } = await withPublicLoadTimeout(query, table);
+      if (table === "events") query = query.order("display_order", { ascending: true }).order("event_date", { ascending: true, nullsFirst: false });
+      else query = query.order(order, { ascending: table === "books" });
+      const { data, error } = await query;
       if (error) throw error;
-
       if (kind === "event" || kind === "news") {
         const label = kind === "event" ? "atividades" : "publicações";
         if (kind === "event") window.eventRows = data || [];
@@ -1700,29 +1692,20 @@ async function loadPublic() {
       }
     } catch (error) {
       console.error("Erro ao carregar " + table + ":", error);
-      const targetElement = $(target);
-      if (targetElement) targetElement.innerHTML =
-        '<p class="muted" role="alert">Não foi possível carregar esta seção. Tente novamente em instantes.</p>';
+      const element = $(target);
+      if (element) element.innerHTML = '<p class="muted" role="alert">Não foi possível carregar esta seção. Tente novamente em instantes.</p>';
     }
   });
-
-  const portalTask = withPublicLoadTimeout(loadPortalPublic(), "conteúdos do portal")
-    .catch(error => {
-      console.error("Falha ao carregar seções do portal:", error);
-      Object.values(portalSections).forEach(selector => {
-        const element = $(selector);
-        if (element) element.innerHTML =
-          '<p class="muted" role="alert">Não foi possível carregar esta seção. Tente novamente em instantes.</p>';
-      });
+  const portalTask = loadPortalPublic().catch(error => {
+    console.error("Falha ao carregar conteúdos do portal:", error);
+    Object.values(portalSections).forEach(selector => {
+      const element = $(selector);
+      if (element) element.innerHTML = '<p class="muted" role="alert">Não foi possível carregar esta seção. Tente novamente em instantes.</p>';
     });
-
+  });
   await Promise.all([settingsTask, ...dataTasks, portalTask]);
-
-  try {
-    await withPublicLoadTimeout(loadPublicNotifications(), "avisos", 8000);
-  } catch (error) {
-    console.warn("Avisos não carregados:", error);
-  }
+  try { await loadPublicNotifications(); }
+  catch (error) { console.warn("Avisos não carregados:", error); }
   runGlobalSearch();
 }
 
