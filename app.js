@@ -595,11 +595,32 @@ function parsePipeRows(value, fields) {
   }).filter(row => Object.values(row).some(Boolean));
 }
 
-function renderAcademicContacts(settings = siteSettings) {
+async function renderAcademicContacts(settings = siteSettings) {
   const contactsTarget = $("#teacherContacts");
   const hoursTarget = $("#collegiateHours");
   if (contactsTarget) {
-    contactsTarget.innerHTML = '<p class="muted">A divulgação de contatos individuais está temporariamente suspensa enquanto verificamos a autorização e os canais institucionais de atendimento. Consulte os canais oficiais da UFMG e da FAFICH.</p>';
+    contactsTarget.innerHTML = '<p class="muted">Carregando contatos docentes…</p>';
+    try {
+      const { data, error } = await db.from("teacher_contacts_private")
+        .select("contacts").eq("id", true).maybeSingle();
+      if (error) throw error;
+      const contacts = Array.isArray(data?.contacts) ? data.contacts : [];
+      contactsTarget.innerHTML = contacts.length ? contacts.map(person => {
+        const name = esc(person.name || "Docente");
+        const subject = person.subject ? `<p>${esc(person.subject)}</p>` : "";
+        const email = String(person.email || "").trim();
+        const emailLink = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)
+          ? `<p><a href="mailto:${esc(email)}">${esc(email)}</a></p>`
+          : "";
+        return name || subject || emailLink
+          ? `<article class="content-card academic-contact-card"><h3>${name}</h3>${subject}${emailLink}</article>`
+          : "";
+      }).filter(Boolean).join("") || '<p class="muted">A lista de contatos será atualizada em breve.</p>'
+      : '<p class="muted">A lista de contatos docentes será atualizada em breve.</p>';
+    } catch (error) {
+      console.error("Não foi possível carregar os contatos docentes públicos:", error);
+      contactsTarget.innerHTML = '<p class="muted">Os contatos docentes estão temporariamente indisponíveis. Tente novamente mais tarde.</p>';
+    }
   }
   if (hoursTarget) {
     const hours = Array.isArray(settings.collegiate_hours) ? settings.collegiate_hours : [];
@@ -659,7 +680,7 @@ $("#teacherContactsForm").addEventListener("submit", async event => {
       id: true, contacts, updated_at: new Date().toISOString()
     }, { onConflict: "id" });
     if (error) throw error;
-    status.textContent = "Contatos salvos na área administrativa restrita. A divulgação pública permanece suspensa até a verificação das autorizações.";
+    status.textContent = "Contatos salvos. A lista pública foi atualizada no portal.";
   } catch (error) {
     console.error("Erro ao salvar contatos privados:", error);
     status.textContent = "Não foi possível salvar: " + (error.message || "verifique a permissão administrativa.");
