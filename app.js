@@ -881,7 +881,22 @@ function portalCards(rows) {
       const type = meta.record_type || (x.section === "atas_assembleias" ? "Registro" : "Comunicado");
       const date = meta.record_date ? new Date(meta.record_date + "T12:00:00").toLocaleDateString("pt-BR") : "";
       const pdfUrl = safeHttpUrl(meta.pdf_url);
-      return `<article class="content-card compact-info-card">${type ? `<span class="tag">${esc(type)}</span>` : ""}${x.title ? `<h3>${esc(x.title)}</h3>` : ""}${date ? `<p class="fineprint">Data: ${date}</p>` : ""}${x.summary ? `<p>${esc(x.summary)}</p>` : ""}<details class="card-details"><summary>Ver conteúdo completo</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${pdfUrl ? `<p><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF ↗</a></p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link / Google Drive ↗</a></p>` : ""}</div></details></article>`;
+      return `<article class="content-card compact-info-card portal-record-card">${type ? `<span class="tag">${esc(type)}</span>` : ""}${x.title ? `<h3>${esc(x.title)}</h3>` : ""}${date ? `<p class="fineprint">Data: ${date}</p>` : ""}${x.summary ? `<p class="portal-preview">${esc(x.summary)}</p>` : ""}<details class="card-details portal-more"><summary>Ver mais</summary><div class="card-details-content">${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${pdfUrl ? `<p><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF ↗</a></p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link / Google Drive ↗</a></p>` : ""}</div></details></article>`;
+    }
+    if (x.section === "ufmg") {
+      const type = meta.record_type || "Informação UFMG";
+      const hasMore = Boolean(x.content || x.summary || link || img);
+      return `<article class="content-card compact-info-card portal-record-card">
+        <span class="tag">${esc(type)}</span>
+        <h3>${esc(x.title)}</h3>
+        ${x.summary ? `<p class="portal-preview">${esc(x.summary)}</p>` : ""}
+        ${hasMore ? `<details class="card-details portal-more"><summary>Ver mais</summary><div class="card-details-content">
+          ${x.summary ? `<p>${esc(x.summary)}</p>` : ""}
+          ${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}
+          ${img ? `<img src="${esc(img)}" alt="${esc(x.title)}" loading="lazy" class="portal-content-image">` : ""}
+          ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar notícia ou página oficial ↗</a></p>` : ""}
+        </div></details>` : ""}
+      </article>`;
     }
     if (x.section === "memoria") {
       const recordType = meta.record_type || x.management || "Registro histórico";
