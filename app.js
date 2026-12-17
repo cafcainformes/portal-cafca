@@ -1646,64 +1646,83 @@ $("#managementSearch")?.addEventListener("input", () => renderPublicManagements(
 // CARREGAMENTO DO SITE
 // ============================================
 
-async function loadPublic() {
-  await loadSiteSettings();
+async function withPublicLoadTimeout(promise, label, milliseconds = 12000) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Tempo limite ao carregar " + label + ".")), milliseconds);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
+async function loadPublic() {
   const specs = [
     ["events", "#events", "event", "display_order"],
     ["news", "#news", "news", "created_at"],
     ["books", "#books", "book", "title"],
-    ["documents", "#documents", "doc", "created_at"],
+    ["documents", "#documents", "doc", "created_at"]
   ];
 
-  for (const [table, target, kind, order] of specs) {
-    let q = db.from(table).select("*");
+  const settingsTask = withPublicLoadTimeout(loadSiteSettings(), "personalização")
+    .catch(error => console.warn("Personalização não carregada; mantendo textos padrão:", error));
 
-    if (table !== "books") {
-      q = q.eq("published", true);
-    }
+  const dataTasks = specs.map(async ([table, target, kind, order]) => {
+    try {
+      let query = db.from(table).select("*");
+      if (table !== "books") query = query.eq("published", true);
 
-    if (table === "events") {
-      q = q
-        .order("display_order", { ascending: true })
-        .order("event_date", {
-          ascending: true,
-          nullsFirst: false
-        });
-    } else {
-      q = q.order(order, {
-        ascending: table === "books"
-      });
-    }
+      if (table === "events") {
+        query = query.order("display_order", { ascending: true })
+          .order("event_date", { ascending: true, nullsFirst: false });
+      } else {
+        query = query.order(order, { ascending: table === "books" });
+      }
 
-    const { data, error } = await q;
+      const { data, error } = await withPublicLoadTimeout(query, table);
+      if (error) throw error;
 
-    if (error) {
-      $(target).innerHTML =
-        '<p class="muted">Não foi possível carregar esta seção no momento.</p>';
+      if (kind === "event" || kind === "news") {
+        const label = kind === "event" ? "atividades" : "publicações";
+        if (kind === "event") window.eventRows = data || [];
+        if (kind === "news") window.newsRows = data || [];
+        $(target).innerHTML = renderWithShowMore(data || [], item => cards([item], kind), label);
+      } else if (kind === "book") {
+        window.bookRows = data || [];
+        $(target).innerHTML = renderWithShowMore(window.bookRows, book => cards([book], "book"), "livros");
+      } else {
+        window.documentRows = data || [];
+        renderPublicDocuments();
+      }
+    } catch (error) {
       console.error("Erro ao carregar " + table + ":", error);
-      continue;
+      const targetElement = $(target);
+      if (targetElement) targetElement.innerHTML =
+        '<p class="muted" role="alert">Não foi possível carregar esta seção. Tente novamente em instantes.</p>';
     }
+  });
 
-    if (kind === "event" || kind === "news") {
-      const label = kind === "event" ? "atividades" : "publicações";
-      if (kind === "event") window.eventRows = data || [];
-      if (kind === "news") window.newsRows = data || [];
-      $(target).innerHTML = renderWithShowMore(data || [], item => cards([item], kind), label);
-    }
-    if (kind === "book") {
-      window.bookRows = data || [];
-      $(target).innerHTML = renderWithShowMore(window.bookRows, book => cards([book], "book"), "livros");
-    }
+  const portalTask = withPublicLoadTimeout(loadPortalPublic(), "conteúdos do portal")
+    .catch(error => {
+      console.error("Falha ao carregar seções do portal:", error);
+      Object.values(portalSections).forEach(selector => {
+        const element = $(selector);
+        if (element) element.innerHTML =
+          '<p class="muted" role="alert">Não foi possível carregar esta seção. Tente novamente em instantes.</p>';
+      });
+    });
 
-    if (kind === "doc") {
-      window.documentRows = data || [];
-      renderPublicDocuments();
-    }
+  await Promise.all([settingsTask, ...dataTasks, portalTask]);
 
+  try {
+    await withPublicLoadTimeout(loadPublicNotifications(), "avisos", 8000);
+  } catch (error) {
+    console.warn("Avisos não carregados:", error);
   }
-  await loadPortalPublic();
-  await loadPublicNotifications();
   runGlobalSearch();
 }
 
