@@ -382,6 +382,7 @@ async function loadSiteSettings() {
   }
 
   const settings = data?.content || {};
+  delete settings.teacher_contacts;
   applySiteSettings(settings);
   return settings;
 }
@@ -399,8 +400,17 @@ async function fillSettingsForm() {
     }
   }
   const contactsForm = $("#teacherContactsForm");
-  if (contactsForm) contactsForm.elements.contacts.value =
-    (settings.teacher_contacts || []).map(x => [x.name, x.subject, x.email].join(" | ")).join("\n");
+  if (contactsForm) {
+    const { data: privateData, error: contactsError } = await db
+      .from("teacher_contacts_private").select("contacts").eq("id", true).maybeSingle();
+    if (contactsError) {
+      console.error("Não foi possível carregar os contatos privados:", contactsError);
+      $("#teacherContactsStatus").textContent = "Acesso aos contatos restrito à conta administrativa autorizada.";
+    } else {
+      contactsForm.elements.contacts.value = (privateData?.contacts || [])
+        .map(x => [x.name, x.subject, x.email].join(" | ")).join("\n");
+    }
+  }
   const hoursForm = $("#collegiateHoursForm");
   if (hoursForm) {
     hoursForm.elements.month.value = settings.collegiate_month || "";
@@ -589,18 +599,7 @@ function renderAcademicContacts(settings = siteSettings) {
   const contactsTarget = $("#teacherContacts");
   const hoursTarget = $("#collegiateHours");
   if (contactsTarget) {
-    const contacts = Array.isArray(settings.teacher_contacts) ? settings.teacher_contacts : [];
-    contactsTarget.innerHTML = contacts.length ? renderWithShowMore(contacts, person => `
-      <article class="content-card academic-contact-card">
-        <details class="card-details contact-details">
-          <summary>${person.name ? esc(person.name) : "Professor(a)"}</summary>
-          <div class="card-details-content">
-            ${person.subject ? `<p>${esc(person.subject)}</p>` : ""}
-            ${person.email ? `<p class="academic-email"><a href="mailto:${esc(person.email)}">${esc(person.email).replace(/([@._+-])/g, "$1<wbr>")}</a></p>` : ""}
-          </div>
-        </details>
-      </article>
-    `, "contatos") : '<p class="muted">Os contatos ainda não foram cadastrados.</p>';
+    contactsTarget.innerHTML = '<p class="muted">A divulgação de contatos individuais está temporariamente suspensa enquanto verificamos a autorização e os canais institucionais de atendimento. Consulte os canais oficiais da UFMG e da FAFICH.</p>';
   }
   if (hoursTarget) {
     const hours = Array.isArray(settings.collegiate_hours) ? settings.collegiate_hours : [];
@@ -651,11 +650,22 @@ $("#teacherContactsForm").addEventListener("submit", async event => {
     $("#teacherContactsStatus").textContent = "Confira o endereço de e-mail: " + invalid.email;
     return;
   }
-  await saveAcademicSettings(
-    { teacher_contacts: contacts },
-    $("#teacherContactsStatus"),
-    form.querySelector('button[type="submit"]')
-  );
+  const button = form.querySelector('button[type="submit"]');
+  const status = $("#teacherContactsStatus");
+  button.disabled = true;
+  status.textContent = "Salvando contatos em área restrita...";
+  try {
+    const { error } = await db.from("teacher_contacts_private").upsert({
+      id: true, contacts, updated_at: new Date().toISOString()
+    }, { onConflict: "id" });
+    if (error) throw error;
+    status.textContent = "Contatos salvos na área administrativa restrita. A divulgação pública permanece suspensa até a verificação das autorizações.";
+  } catch (error) {
+    console.error("Erro ao salvar contatos privados:", error);
+    status.textContent = "Não foi possível salvar: " + (error.message || "verifique a permissão administrativa.");
+  } finally {
+    button.disabled = false;
+  }
 });
 
 $("#collegiateHoursForm").addEventListener("submit", async event => {
