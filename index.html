@@ -34,7 +34,7 @@
 
   <nav id="mainNav" aria-label="Navegação principal">
     <details class="nav-group">
-      <summary class="nav-group-label">Início e comunicação</summary>
+      <summary class="nav-group-label">Início</summary>
       <a href="#quem-somos">Quem somos</a>
       <a href="#avisos">Avisos</a>
       <a href="#agenda">Agenda</a>
@@ -54,7 +54,7 @@
       <a href="#contatos-docentes">Canais acadêmicos</a>
     </details>
     <details class="nav-group">
-      <summary class="nav-group-label">Acervo e memória</summary>
+      <summary class="nav-group-label">Acervo e transparência</summary>
       <a href="#biblioteca">Biblioteca</a>
       <a href="#documentos">Documentos</a>
       <a href="#atas-assembleias">Atas e assembleias</a>
@@ -64,8 +64,8 @@
       <a href="#gestoes">Histórico das gestões</a>
     </details>
     <details class="nav-group">
-      <summary class="nav-group-label">Participação e atendimento</summary>
-      <a href="#participar">Participar e falar com o CAFCA</a>
+      <summary class="nav-group-label">Participação</summary>
+      <a href="#participar">Fale com o CAFCA</a>
       <a class="nav-alert" href="#ocorrencia">Registrar ocorrência</a>
     </details>
   </nav>
@@ -98,32 +98,56 @@
   </div>
 </section>
 
-<section class="quick-access" aria-label="Acessos rápidos">
-  <div class="quick-access-heading">
-    <p class="eyebrow">ACESSO RÁPIDO</p>
-    <h2>Encontre o que precisa na vida acadêmica</h2>
+<section class="portal-search-strip" id="busca-geral" aria-label="Busca geral no portal">
+  <div class="portal-search-inner">
+    <div>
+      <p class="eyebrow">ENCONTRE RAPIDAMENTE</p>
+      <h2>O que você procura?</h2>
+    </div>
+    <div class="portal-search-control">
+      <label class="visually-hidden" for="globalSearch">Buscar em todo o portal</label>
+      <input id="globalSearch" class="search" type="search" placeholder="Buscar atas, documentos, livros, notícias..." aria-label="Buscar em todo o portal">
+      <div id="globalSearchResults" class="card-grid" aria-live="polite"></div>
+    </div>
   </div>
-  <div class="quick-access-grid student-priority-grid">
-    <a class="quick-access-card student-priority-card" href="#calouros">
-      <span class="quick-access-number">01 · INGRESSO</span>
-      <strong>Sou calouro(a)</strong>
-      <span>Orientações e informações para quem está chegando à Filosofia.</span>
+</section>
+
+<section class="quick-access" aria-label="Acessos principais">
+  <div class="quick-access-heading">
+    <p class="eyebrow">ACESSO DIRETO</p>
+    <h2>Por onde você quer começar?</h2>
+  </div>
+  <div class="quick-access-grid">
+    <a class="quick-access-card" href="#vida-graduacao">
+      <span class="quick-access-number">01 · UNIVERSIDADE</span>
+      <strong>Vida acadêmica</strong>
+      <span>Calouros, graduação, serviços e contatos.</span>
     </a>
-    <a class="quick-access-card student-priority-card" href="#vida-graduacao">
-      <span class="quick-access-number">02 · GRADUAÇÃO</span>
-      <strong>Já estou na graduação</strong>
-      <span>Serviços, contatos, oportunidades e informações acadêmicas.</span>
+    <a class="quick-access-card" href="#avisos">
+      <span class="quick-access-number">02 · INFORMES</span>
+      <strong>Avisos do CAFCA</strong>
+      <span>Comunicados e informações importantes.</span>
     </a>
-    <a class="quick-access-card student-priority-card" href="#datas-prazos">
-      <span class="quick-access-number">03 · ORGANIZE-SE</span>
-      <strong>Datas e prazos</strong>
-      <span>Agenda, atendimentos e caminhos para acompanhar datas importantes.</span>
+    <a class="quick-access-card" href="#agenda">
+      <span class="quick-access-number">03 · PROGRAMAÇÃO</span>
+      <strong>Agenda</strong>
+      <span>Encontros, atividades e mobilizações.</span>
+    </a>
+    <a class="quick-access-card" href="#documentos">
+      <span class="quick-access-number">04 · TRANSPARÊNCIA</span>
+      <strong>Documentos e atas</strong>
+      <span>Registros, editais e deliberações.</span>
+    </a>
+    <a class="quick-access-card" href="#participar">
+      <span class="quick-access-number">05 · DIÁLOGO</span>
+      <strong>Fale com o CAFCA</strong>
+      <span>Participe, envie sugestões e entre em contato.</span>
     </a>
   </div>
   <div class="quick-access-secondary">
-    <a href="#biblioteca">Biblioteca</a>
-    <a href="#documentos">Documentos</a>
-    <a href="#participar">Fale com o CAFCA</a>
+    <a href="#biblioteca">Biblioteca e acervo</a>
+    <a href="#oportunidades">Bolsas e oportunidades</a>
+    <a href="#memoria">Memória institucional</a>
   </div>
 </section>
 
@@ -232,7 +256,7 @@
   </div>
 </section>
 
-<section class="section sand" id="busca-geral"><div class="section-title"><div><p class="eyebrow">ENCONTRE NO PORTAL</p><h2>Busca geral</h2></div><p>Pesquise nos conteúdos publicados do CAFCA.</p></div><input id="globalSearch" class="search" type="search" placeholder="Buscar livros, documentos, atas, comunicados..." aria-label="Buscar em todo o portal"><div id="globalSearchResults" class="card-grid" aria-live="polite"></div></section>
+
 <section class="section" id="agenda">
   <div class="section-title">
     <div>
