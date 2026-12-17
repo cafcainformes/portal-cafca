@@ -49,6 +49,7 @@
       <a href="#comunicacao-gestao">Comunicação da gestão</a>
       <a href="#producao">Produção estudantil</a>
       <a href="#memoria">Memória do CAFCA</a>
+      <a href="#gestoes">Gestões do CAFCA</a>
     </div>
     <div class="nav-group">
       <span class="nav-group-label">Vida acadêmica</span>
@@ -289,6 +290,18 @@
   <div id="portalMemoria" class="card-grid">
     <p class="muted">Carregando memória do CAFCA…</p>
   </div>
+</section>
+
+<section class="section sand" id="gestoes">
+  <div class="section-title">
+    <div><p class="eyebrow">MEMÓRIA INSTITUCIONAL</p><h2>Gestões do CAFCA</h2></div>
+    <p>Conheça as pessoas, as propostas, as lutas e as realizações que construíram a história do nosso Centro Acadêmico.</p>
+  </div>
+  <div class="memory-toolbar">
+    <p class="fineprint">Cada gestão tem sua história. Consulte os registros e documentos de cada período.</p>
+    <input id="managementSearch" class="search" type="search" placeholder="Buscar gestão ou ano..." aria-label="Buscar gestões do CAFCA">
+  </div>
+  <div id="publicManagements" class="management-history-grid"><p class="muted">Carregando histórico das gestões…</p></div>
 </section>
 
 <section class="section sand" id="calouros">
@@ -661,6 +674,38 @@
     </div>
 
   </div>
+
+
+<div id="tab-management-history" class="admin-tab">
+  <h3>Acervo histórico das gestões</h3>
+  <p class="fineprint">Cadastre cada gestão, organize a ordem de exibição e publique somente quando as informações estiverem revisadas. Os campos podem ser completados aos poucos.</p>
+  <div class="admin-columns">
+    <form id="managementHistoryForm" class="form-card">
+      <h3 id="managementFormHeading">Cadastrar gestão</h3>
+      <input type="hidden" name="id">
+      <label>Nome da gestão<input name="name" maxlength="180" required placeholder="Ex.: Gestão Lélia Gonzalez"></label>
+      <div class="form-grid">
+        <label>Ano de início<input name="start_year" type="number" min="1900" max="2200" required placeholder="2026"></label>
+        <label>Ano de encerramento<input name="end_year" type="number" min="1900" max="2200" required placeholder="2027"></label>
+      </div>
+      <label>Período do mandato (opcional)<input name="term_label" maxlength="100" placeholder="Ex.: novembro de 2026 a novembro de 2027"></label>
+      <label>Fotografia oficial<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label>Composição da coordenação e integrantes<textarea name="members" rows="5" maxlength="12000" placeholder="Nomes, funções e demais integrantes."></textarea></label>
+      <label>Apresentação política<textarea name="political_presentation" rows="5" maxlength="12000" placeholder="Apresentação política da gestão e princípios que orientaram o mandato."></textarea></label>
+      <label>Propostas<textarea name="proposals" rows="5" maxlength="12000" placeholder="Propostas e compromissos apresentados."></textarea></label>
+      <label>Atividades, projetos e realizações<textarea name="activities" rows="6" maxlength="16000" placeholder="Principais ações, projetos, mobilizações e realizações."></textarea></label>
+      <label>Contexto histórico do período<textarea name="historical_context" rows="5" maxlength="12000" placeholder="Um pequeno texto sobre o contexto político, acadêmico e estudantil daquele período."></textarea></label>
+      <label>Documentos e materiais históricos
+        <textarea name="documents" rows="4" maxlength="12000" placeholder="Um por linha: Nome do documento | https://link-do-arquivo"></textarea>
+      </label>
+      <label>Ordem de exibição<input name="display_order" type="number" step="1" value="0"></label>
+      <label class="notification-publish-check"><input name="published" type="checkbox"> Publicar esta gestão no portal</label>
+      <div class="manage-actions"><button type="submit" class="btn btn-primary">Salvar gestão</button><button type="button" id="managementFormCancel" class="btn btn-outline">Limpar formulário</button></div>
+      <p id="managementHistoryStatus" class="status" role="status" aria-live="polite"></p>
+    </form>
+    <section><h3>Gestões cadastradas</h3><p class="fineprint">Use a ordem de exibição para definir a sequência pública. Em caso de empate, o ano mais recente aparece primeiro.</p><div id="manageHistoricalManagements" class="manage-list"><p class="muted">Carregando gestões…</p></div></section>
+  </div>
+</div>
 
   <div id="tab-freshers" class="admin-tab">
     <h3>Espaço dos calouros</h3>
