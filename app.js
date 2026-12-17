@@ -129,8 +129,8 @@ installAppButton?.addEventListener("click", async () => {
 
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   alert(isIOS
-    ? 'Para instalar o Portal do CAFCA no iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".'
-    : 'Para instalar como aplicativo no Android, abra o menu do Chrome (⋮) e procure a opção "Instalar app". Se aparecer somente "Adicionar à tela inicial", não selecione essa opção: ela pode criar apenas um atalho.');
+    ? 'A instalação pelo botão não está disponível neste momento. No iPhone, a instalação depende do menu Compartilhar do Safari.'
+    : 'O Chrome ainda não disponibilizou a instalação do Portal do CAFCA como aplicativo neste dispositivo. Não escolha "Criar atalho" ou "Adicionar à tela inicial", pois essas opções criam apenas um atalho. Tente novamente depois de atualizar o portal.');
 });
 
 // ============================================
