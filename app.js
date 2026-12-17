@@ -1059,7 +1059,8 @@ function setupStudentWorkForm() {
 function renderPortalAdmin(rows = []) {
   const target = $("#managePortalContents");
   const digitalTarget = $("#manageDigitalLibrary");
-  if (!target || !digitalTarget) return;
+  const studentTarget = $("#manageStudentWorks");
+  if (!target || !digitalTarget || !studentTarget) return;
   const ordered = [...rows].sort((a,b) => {
     const rank = { pendente:0, aprovado:1, publicado:2, recusado:3 };
     return (rank[a.status] ?? 4) - (rank[b.status] ?? 4) ||
@@ -1095,7 +1096,46 @@ function renderPortalAdmin(rows = []) {
       <div class="manage-actions"><button type="button" data-freshers-save-order="${esc(x.id)}">Salvar ordem</button><button type="button" class="danger" data-freshers-delete="${esc(x.id)}">Excluir</button></div>
     </article>
   `).join("") : '<p class="muted">Nenhum conteúdo cadastrado para os calouros.</p>';
-  const otherContents = ordered.filter(x => !["biblioteca_digital", "contatos_fafich", "atas_assembleias", "comunicacao_gestao"].includes(x.section));
+  const studentWorks = ordered.filter(x => x.section === "producao");
+  const workCounts = {pendente:0,aprovado:0,publicado:0,recusado:0};
+  studentWorks.forEach(x => { if (Object.prototype.hasOwnProperty.call(workCounts,x.status)) workCounts[x.status]++; });
+  studentTarget.innerHTML = `
+    <div class="admin-stats" style="margin:18px 0 24px;">
+      <article class="admin-stat"><span>Pendentes de avaliação</span><strong>${workCounts.pendente}</strong></article>
+      <article class="admin-stat"><span>Aprovados</span><strong>${workCounts.aprovado}</strong></article>
+      <article class="admin-stat"><span>Publicados</span><strong>${workCounts.publicado}</strong></article>
+      <article class="admin-stat"><span>Recusados</span><strong>${workCounts.recusado}</strong></article>
+    </div>
+    <div class="manage-list">
+      ${["pendente","aprovado","publicado","recusado"].map(status => {
+        const items = studentWorks.filter(x => x.status === status);
+        return `<section class="student-work-group">
+          <h3>${labels[status]} <small>(${items.length})</small></h3>
+          ${items.length ? items.map(x => {
+            const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
+            const img = safeHttpUrl(x.image_url);
+            return `<article class="manage-item">
+              <strong>${esc(x.title || "Produção sem título")}</strong>
+              <p><b>Autoria:</b> ${esc(x.author_name || "Não informada")}</p>
+              ${meta.course ? `<p><b>Curso/vínculo:</b> ${esc(meta.course)}</p>` : ""}
+              ${meta.work_type ? `<p><b>Tipo de produção:</b> ${esc(meta.work_type)}</p>` : ""}
+              ${meta.author_email ? `<p><b>E-mail:</b> ${esc(meta.author_email)}</p>` : ""}
+              ${x.summary ? `<p><b>Resumo:</b> ${esc(x.summary)}</p>` : ""}
+              ${x.content ? `<details class="card-details"><summary>Ver trabalho / conteúdo</summary><p style="white-space:pre-wrap">${esc(x.content)}</p></details>` : ""}
+              ${img ? `<img src="${esc(img)}" alt="${esc(x.title)}" style="display:block;max-width:320px;max-height:190px;object-fit:cover;border-radius:10px;margin:10px 0;">` : ""}
+              <label>Adicionar/substituir imagem<input type="file" accept="image/jpeg,image/png,image/webp" data-portal-image="${esc(x.id)}"></label>
+              <div class="manage-actions">
+                <button type="button" data-portal-edit="${esc(x.id)}">Editar texto</button>
+                ${status === "publicado" ? `<button type="button" data-portal-unpublish="${esc(x.id)}">Retirar do ar</button>` : `<button type="button" data-portal-publish="${esc(x.id)}">Publicar</button>`}
+                ${status !== "recusado" ? `<button type="button" class="danger" data-portal-reject="${esc(x.id)}">Recusar</button>` : ""}
+                <button type="button" class="danger" data-portal-delete="${esc(x.id)}">Excluir</button>
+              </div><small>Recebido em ${esc(date(x.created_at))}</small>
+            </article>`;
+          }).join("") : '<p class="muted">Nenhum trabalho nesta situação.</p>'}
+        </section>`;
+      }).join("")}
+    </div>`;
+  const otherContents = ordered.filter(x => !["producao", "biblioteca_digital", "contatos_fafich", "atas_assembleias", "comunicacao_gestao"].includes(x.section));
   digitalTarget.innerHTML = `
     <div class="admin-columns" style="margin-bottom:30px;">
       <form id="digitalBookForm" class="form-card">
@@ -1463,8 +1503,8 @@ function renderPortalAdmin(rows = []) {
     } finally { button.disabled = false; }
   });
 
-  const list = $("#portalAdminList");
-  list.addEventListener("click", async e => {
+  const lists = [$("#portalAdminList"), $("#manageStudentWorks")].filter(Boolean);
+  lists.forEach(list => list.addEventListener("click", async e => {
     const b = e.target.closest("button"); if (!b) return;
     const id = b.dataset.portalPublish || b.dataset.portalUnpublish ||
       b.dataset.portalReject || b.dataset.portalDelete || b.dataset.portalEdit;
@@ -1497,8 +1537,8 @@ function renderPortalAdmin(rows = []) {
     const { error } = await db.from("portal_conteudos").update(changes).eq("id", row.id);
     if (error) alert("Não foi possível atualizar: " + error.message);
     else { await loadAdmin(); await loadPublic(); }
-  });
-  list.querySelectorAll("[data-portal-image]").forEach(input => {
+  }));
+  lists.forEach(list => list.querySelectorAll("[data-portal-image]").forEach(input => {
     input.addEventListener("change", async () => {
       const file = input.files?.[0]; if (!file) return;
       input.disabled = true;
@@ -1513,7 +1553,7 @@ function renderPortalAdmin(rows = []) {
         input.disabled = false;
       }
     });
-  });
+  }));
 }
 
 
