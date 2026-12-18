@@ -674,7 +674,7 @@ async function renderAcademicContacts(settings = siteSettings) {
         .select("contacts").eq("id", true).maybeSingle();
       if (error) throw error;
       const contacts = Array.isArray(data?.contacts) ? data.contacts : [];
-      contactsTarget.innerHTML = contacts.length ? contacts.map(person => {
+      const contactCards = contacts.map(person => {
         const name = esc(person.name || "Docente");
         const subject = person.subject ? `<p>${esc(person.subject)}</p>` : "";
         const email = String(person.email || "").trim();
@@ -684,8 +684,10 @@ async function renderAcademicContacts(settings = siteSettings) {
         return name || subject || emailLink
           ? `<article class="content-card academic-contact-card"><h3>${name}</h3>${subject}${emailLink}</article>`
           : "";
-      }).filter(Boolean).join("") || '<p class="muted">A lista de contatos será atualizada em breve.</p>'
-      : '<p class="muted">A lista de contatos docentes será atualizada em breve.</p>';
+      }).filter(Boolean);
+      contactsTarget.innerHTML = contactCards.length
+        ? renderWithShowMore(contactCards, card => card, "contatos")
+        : '<p class="muted">A lista de contatos docentes será atualizada em breve.</p>';
     } catch (error) {
       console.error("Não foi possível carregar os contatos docentes públicos:", error);
       contactsTarget.innerHTML = '<p class="muted">Os contatos docentes estão temporariamente indisponíveis. Tente novamente mais tarde.</p>';
@@ -699,14 +701,14 @@ async function renderAcademicContacts(settings = siteSettings) {
       : "";
     hoursTarget.innerHTML = hours.length ? `
       <div class="academic-hours-heading"><h3>${esc(monthLabel ? monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1) : "Atendimento do Colegiado")}</h3></div>
-      ${hours.map(item => `
+      ${renderWithShowMore(hours, item => `
         <article class="content-card academic-contact-card">
           ${item.date ? `<h3>${esc(item.date)}</h3>` : ""}
           ${item.time ? `<p><b>Horário:</b> ${esc(item.time)}</p>` : ""}
           ${item.location ? `<p><b>Local:</b> ${esc(item.location)}</p>` : ""}
           ${item.notes ? `<p>${esc(item.notes)}</p>` : ""}
         </article>
-      `).join("")}
+      `, "horários")}
     ` : '<p class="muted">Os horários de atendimento deste mês ainda não foram divulgados.</p>';
   }
 }
@@ -832,12 +834,12 @@ $("#closeLoanDialog").onclick = () => loanDialog.close();
 // CARDS PÚBLICOS
 // ============================================
 
-function renderWithShowMore(rows, renderCard, label, limit = 4) {
+function renderWithShowMore(rows, renderCard, label, limit = 4, gridClass = "card-grid") {
   if (!rows?.length) return '<p class="muted">Nenhum conteúdo publicado nesta seção.</p>';
   const visible = rows.slice(0, limit).map(renderCard).join("");
   if (rows.length <= limit) return visible;
   const remaining = rows.slice(limit).map(renderCard).join("");
-  return visible + '<div class="show-more-wrap"><details class="show-more-details"><summary>Ver mais ' + (label ? label + ' ' : '') + '(' + (rows.length - limit) + ')</summary><div class="show-more-grid card-grid">' + remaining + '</div></details></div>';
+  return visible + '<div class="show-more-wrap"><details class="show-more-details"><summary>Ver mais ' + (label ? label + ' ' : '') + '(' + (rows.length - limit) + ')</summary><div class="show-more-grid ' + gridClass + '">' + remaining + '</div></details></div>';
 }
 function cards(rows, kind) {
   if (!rows?.length) {
@@ -1684,21 +1686,23 @@ function renderPublicManagements(rows) {
     row.name, row.term_label, row.start_year, row.end_year, row.members,
     row.political_presentation
   ].some(value => String(value || "").toLocaleLowerCase("pt-BR").includes(term)));
-  target.innerHTML = filtered.length ? filtered.map(row => {
-    const docs = Array.isArray(row.documents) ? row.documents : [];
-    const photo = safeHttpUrl(row.photo_url);
-    return `<article class="content-card management-history-card">
-      <div class="management-history-years">${esc(row.start_year)}–${esc(row.end_year)}</div>
-      ${photo ? `<button type="button" class="news-image-open memory-image-open" data-image-src="${esc(photo)}" data-image-alt="${esc(row.name)}"><img src="${esc(photo)}" alt="${esc(row.name)}" loading="lazy"></button>` : ""}
-      <h3>${esc(row.name)}</h3>
-      ${row.term_label ? `<p class="fineprint">${esc(row.term_label)}</p>` : ""}
-      <details class="card-details"><summary>Conhecer esta gestão</summary><div class="card-details-content">
-        ${row.members ? `<h4>Composição</h4><p class="management-preline">${esc(row.members)}</p>` : ""}
-        ${row.political_presentation ? `<h4>Informações adicionais do registro histórico</h4><p class="management-preline">${esc(row.political_presentation)}</p>` : ""}
-        ${docs.length ? `<h4>Documentos e materiais históricos</h4><ul>${docs.map(doc => `<li><a href="${esc(safeHttpUrl(doc.url))}" target="_blank" rel="noopener noreferrer">${esc(doc.title || "Abrir documento")} ↗</a></li>`).join("")}</ul>` : ""}
-      </div></details>
-    </article>`;
-  }).join("") : '<p class="muted">Nenhuma gestão encontrada. O acervo será ampliado à medida que os registros históricos forem reunidos.</p>';
+  target.innerHTML = filtered.length
+    ? renderWithShowMore(filtered, row => {
+        const docs = Array.isArray(row.documents) ? row.documents : [];
+        const photo = safeHttpUrl(row.photo_url);
+        return `<article class="content-card management-history-card">
+          <div class="management-history-years">${esc(row.start_year)}–${esc(row.end_year)}</div>
+          ${photo ? `<button type="button" class="news-image-open memory-image-open" data-image-src="${esc(photo)}" data-image-alt="${esc(row.name)}"><img src="${esc(photo)}" alt="${esc(row.name)}" loading="lazy"></button>` : ""}
+          <h3>${esc(row.name)}</h3>
+          ${row.term_label ? `<p class="fineprint">${esc(row.term_label)}</p>` : ""}
+          <details class="card-details"><summary>Conhecer esta gestão</summary><div class="card-details-content">
+            ${row.members ? `<h4>Composição</h4><p class="management-preline">${esc(row.members)}</p>` : ""}
+            ${row.political_presentation ? `<h4>Informações adicionais do registro histórico</h4><p class="management-preline">${esc(row.political_presentation)}</p>` : ""}
+            ${docs.length ? `<h4>Documentos e materiais históricos</h4><ul>${docs.map(doc => `<li><a href="${esc(safeHttpUrl(doc.url))}" target="_blank" rel="noopener noreferrer">${esc(doc.title || "Abrir documento")} ↗</a></li>`).join("")}</ul>` : ""}
+          </div></details>
+        </article>`;
+      }, "gestões")
+    : '<p class="muted">Nenhuma gestão encontrada. O acervo será ampliado à medida que os registros históricos forem reunidos.</p>';
 }
 let publicManagementsRequest = null;
 async function loadPublicManagements() {
@@ -1818,7 +1822,7 @@ function renderPublicDocuments() {
   const target = $("#documents");
   if (!target) return;
   const labels = { ata: "Ata", comunicado: "Comunicado", edital: "Edital", outro: "Documento" };
-  target.innerHTML = rows.length ? rows.map((x, index) => {
+  target.innerHTML = rows.length ? renderWithShowMore(rows, x => {
     const title = esc(x.title || "Documento do CAFCA");
     const url = safeHttpUrl(x.file_url);
     const drive = safeHttpUrl(x.drive_url);
@@ -1840,7 +1844,7 @@ function renderPublicDocuments() {
         ${drive ? `<a href="${esc(drive)}" target="_blank" rel="noopener noreferrer">Abrir pasta no Google Drive ↗</a>` : ""}
       </div>
     </article>`;
-  }).join("") : '<p class="muted">Nenhum documento corresponde à sua busca.</p>';
+  }, "documentos", 4, "document-list") : '<p class="muted">Nenhum documento corresponde à sua busca.</p>';
   const count = $("#documentCount");
   if (count) count.textContent = rows.length + (rows.length === 1 ? " documento encontrado" : " documentos encontrados");
 }
