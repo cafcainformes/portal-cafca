@@ -1028,3 +1028,35 @@ footer { background: #171717; border-top: 3px solid #a71920; }
     gap: 12px;
   }
 }
+
+
+/* Editor de textos: garantir que os títulos das seções permaneçam visíveis */
+#customCopyEditorList .custom-copy-group > summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  color: #202020 !important;
+  background: #f5f2ed !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#customCopyEditorList .custom-copy-group > summary strong,
+#customCopyEditorList .custom-copy-group > summary span {
+  display: inline-block !important;
+  color: #202020 !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#customCopyEditorList .custom-copy-group > summary span {
+  color: #66615e !important;
+  font-size: 11px !important;
+}
+#customCopyEditorList .custom-copy-group-fields {
+  display: grid !important;
+}
