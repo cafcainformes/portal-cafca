@@ -510,11 +510,22 @@ function buildCustomCopyEditor() {
         <textarea rows="2" data-custom-copy-input="${esc(item.key)}" aria-label="Editar texto ${index}">${esc(current)}</textarea>
       </label>`;
     }).join("");
-    return `<details class="custom-copy-group" data-copy-group="${esc(section)}" ${groupIndex === 0 ? "open" : ""}>
-      <summary><strong>${esc(section)}</strong><span>${sectionItems.length} textos</span></summary>
-      <div class="custom-copy-group-fields">${fields}</div>
-    </details>`;
+    return `<section class="custom-copy-group" data-copy-group="${esc(section)}">
+      <button type="button" class="custom-copy-toggle" aria-expanded="${groupIndex === 0 ? "true" : "false"}">
+        <span>${esc(section)}</span><small>${sectionItems.length} textos</small>
+      </button>
+      <div class="custom-copy-group-fields" ${groupIndex === 0 ? "" : "hidden"}>${fields}</div>
+    </section>`;
   }).join("") || '<p class="muted">Não foram encontrados textos fixos para editar.</p>';
+
+  target.querySelectorAll(".custom-copy-toggle").forEach(button => {
+    button.addEventListener("click", () => {
+      const fields = button.nextElementSibling;
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      fields.hidden = expanded;
+    });
+  });
 
   const search = $("#customCopySearch");
   const updateSearch = () => {
@@ -528,7 +539,15 @@ function buildCustomCopyEditor() {
         if (match) visible += 1;
       });
       group.hidden = visible === 0;
-      if (term && visible) group.open = true;
+      const panel = group.querySelector(".custom-copy-group-fields");
+      const toggle = group.querySelector(".custom-copy-toggle");
+      if (term && visible) {
+        panel.hidden = false;
+        toggle.setAttribute("aria-expanded", "true");
+      } else if (!term) {
+        const expanded = toggle.getAttribute("aria-expanded") === "true";
+        panel.hidden = !expanded;
+      }
     });
     const count = target.querySelectorAll(".custom-copy-item:not([hidden])").length;
     const countLabel = $("#customCopyResultsCount");
