@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/cafca-icon-192.svg">
 <meta name="description" content="Portal institucional do Centro Acadêmico de Filosofia da UFMG. Informação, participação, vida acadêmica e memória estudantil.">
 <title>Portal do CAFCA — UFMG</title>
-<link rel="stylesheet" href="style.css?v=20261218-links-underlined">
+<link rel="stylesheet" href="style.css?v=20261218-custom-copy-groups">
 <style id="portal-search-layout-fix">
 .portal-search-strip .portal-search-inner {
   display: flex !important;
@@ -1184,9 +1184,10 @@
     </form>
 
     <div class="form-card all-copy-editor">
-      <h3>Personalizar os demais textos do site</h3>
-      <p class="muted">Aqui você pode editar os textos fixos das seções públicas, títulos, explicações, botões e links. Use a busca para localizar um trecho. Os conteúdos cadastrados nas áreas administrativas (notícias, atas, documentos, oportunidades, livros etc.) continuam sendo editados nas respectivas abas.</p>
-      <label>Buscar texto<input id="customCopySearch" type="search" placeholder="Digite uma palavra para localizar o texto"></label>
+      <h3>Todos os textos fixos do portal</h3>
+      <p class="muted">Edite os textos visíveis do cabeçalho, menu, páginas e rodapé, incluindo títulos, descrições, botões, links, orientações, textos alternativos de imagens e mensagens acessíveis. Os conteúdos cadastrados dinamicamente — como notícias, agenda, livros, documentos, atas e oportunidades — continuam sendo gerenciados nas abas próprias, para não duplicar informações.</p>
+      <label>Buscar em todo o portal<input id="customCopySearch" type="search" placeholder="Digite uma palavra, título ou trecho"></label>
+      <p id="customCopyResultsCount" class="fineprint" aria-live="polite"></p>
       <div id="customCopyEditorList" class="custom-copy-list"><p class="muted">Carregando textos do site…</p></div>
       <div class="manage-actions"><button type="button" id="saveCustomCopy" class="btn btn-primary">Salvar todos os textos</button><button type="button" id="resetCustomCopy" class="btn btn-ghost">Restaurar textos originais</button></div>
       <p id="customCopyStatus" class="status" aria-live="polite"></p>
@@ -1194,6 +1195,6 @@
   </div>
 </section>
 
-<script type="module" src="app.js?v=20261217-contacts-public1"></script>
+<script type="module" src="app.js?v=20261218-custom-copy-groups"></script>
 </body>
 </html>
