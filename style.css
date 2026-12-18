@@ -1124,3 +1124,26 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 #customCopyEditorList .custom-copy-heading small { display:inline!important; color:#625d58!important; font:600 11px/1.4 Inter,system-ui,sans-serif!important; }
 #customCopyEditorList .custom-copy-group-fields { display:grid!important; gap:9px; padding:12px; }
 #customCopyEditorList .custom-copy-item[hidden], #customCopyEditorList .custom-copy-group[hidden] { display:none!important; }
+
+/* Padronização das listas expansíveis em todas as áreas públicas */
+.show-more-details > summary {
+  border-color: var(--terra);
+  color: var(--terra);
+}
+.show-more-details > summary:hover {
+  background: #f8f3f0;
+}
+.show-more-grid.document-list {
+  display: grid;
+  gap: 0;
+}
+.show-more-grid.document-list .document-row:first-child {
+  border-top: 1px solid var(--line);
+}
+.management-history-grid .show-more-wrap {
+  grid-column: 1 / -1;
+}
+.academic-contact-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
