@@ -495,37 +495,16 @@ function buildCustomCopyEditor() {
   });
 
   let index = 0;
-  target.innerHTML = [...groups.entries()].map(([section, sectionItems], groupIndex) => {
+  target.innerHTML = [...groups.entries()].map(([section, sectionItems]) => {
     const fields = sectionItems.map(item => {
       index += 1;
-      const current = Object.prototype.hasOwnProperty.call(overrides, item.key)
-        ? overrides[item.key] : item.value;
-      const label = item.attr
-        ? item.attr.toUpperCase() + " — " + item.value.slice(0, 90)
-        : item.value.slice(0, 110);
-      const searchable = (section + " " + item.value + " " + current + " " + label)
-        .toLocaleLowerCase("pt-BR");
-      return `<label class="custom-copy-item" data-copy-search="${esc(searchable)}">
-        <span>${esc(label)}</span>
-        <textarea rows="2" data-custom-copy-input="${esc(item.key)}" aria-label="Editar texto ${index}">${esc(current)}</textarea>
-      </label>`;
-    }).join("");
-    return `<section class="custom-copy-group" data-copy-group="${esc(section)}">
-      <button type="button" class="custom-copy-toggle" aria-expanded="${groupIndex === 0 ? "true" : "false"}">
-        <span>${esc(section)}</span><small>${sectionItems.length} textos</small>
-      </button>
-      <div class="custom-copy-group-fields" ${groupIndex === 0 ? "" : "hidden"}>${fields}</div>
-    </section>`;
-  }).join("") || '<p class="muted">Não foram encontrados textos fixos para editar.</p>';
-
-  target.querySelectorAll(".custom-copy-toggle").forEach(button => {
-    button.addEventListener("click", () => {
-      const fields = button.nextElementSibling;
-      const expanded = button.getAttribute("aria-expanded") === "true";
-      button.setAttribute("aria-expanded", String(!expanded));
-      fields.hidden = expanded;
-    });
-  });
+      const current = Object.prototype.hasOwnProperty.call(overrides, item.key) ? overrides[item.key] : item.value;
+      const label = item.attr ? item.attr.toUpperCase() + " — " + item.value.slice(0, 90) : item.value.slice(0, 110);
+      const searchable = (section + " " + item.value + " " + current + " " + label).toLocaleLowerCase("pt-BR");
+      return `<label class="custom-copy-item" data-copy-search="${esc(searchable)}"><span>${esc(label)}</span><textarea rows="2" data-custom-copy-input="${esc(item.key)}" aria-label="Editar texto ${index}">${esc(current)}</textarea></label>`;
+    }).join('');
+    return `<section class="custom-copy-group" data-copy-group="${esc(section)}"><h4 class="custom-copy-heading"><span>${esc(section)}</span><small>${sectionItems.length} textos</small></h4><div class="custom-copy-group-fields">${fields}</div></section>`;
+  }).join('') || '<p class="muted">Não foram encontrados textos fixos para editar.</p>';
 
   const search = $("#customCopySearch");
   const updateSearch = () => {
@@ -539,21 +518,10 @@ function buildCustomCopyEditor() {
         if (match) visible += 1;
       });
       group.hidden = visible === 0;
-      const panel = group.querySelector(".custom-copy-group-fields");
-      const toggle = group.querySelector(".custom-copy-toggle");
-      if (term && visible) {
-        panel.hidden = false;
-        toggle.setAttribute("aria-expanded", "true");
-      } else if (!term) {
-        const expanded = toggle.getAttribute("aria-expanded") === "true";
-        panel.hidden = !expanded;
-      }
     });
     const count = target.querySelectorAll(".custom-copy-item:not([hidden])").length;
     const countLabel = $("#customCopyResultsCount");
-    if (countLabel) countLabel.textContent = term
-      ? count + " texto(s) encontrado(s)"
-      : items.length + " textos disponíveis para personalização";
+    if (countLabel) countLabel.textContent = term ? count + " texto(s) encontrado(s)" : items.length + " textos disponíveis para personalização";
   };
   search.oninput = updateSearch;
   updateSearch();
