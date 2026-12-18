@@ -1116,3 +1116,11 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 #customCopyEditorList .custom-copy-item[hidden] {
   display: none !important;
 }
+
+/* Editor de textos: seções permanentemente visíveis, sem acordeões */
+#customCopyEditorList .custom-copy-group { display:block; margin:0 0 14px; border:1px solid var(--line); border-radius:6px; background:#fff; overflow:visible; }
+#customCopyEditorList .custom-copy-heading { display:flex!important; align-items:center; justify-content:space-between; gap:12px; margin:0!important; padding:12px 15px!important; min-height:46px; background:#f1eee9!important; color:#242424!important; font:700 14px/1.4 Inter,system-ui,sans-serif!important; opacity:1!important; visibility:visible!important; }
+#customCopyEditorList .custom-copy-heading span { display:inline!important; color:#242424!important; font:inherit!important; }
+#customCopyEditorList .custom-copy-heading small { display:inline!important; color:#625d58!important; font:600 11px/1.4 Inter,system-ui,sans-serif!important; }
+#customCopyEditorList .custom-copy-group-fields { display:grid!important; gap:9px; padding:12px; }
+#customCopyEditorList .custom-copy-item[hidden], #customCopyEditorList .custom-copy-group[hidden] { display:none!important; }
