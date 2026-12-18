@@ -83,8 +83,12 @@ const installAppButton = $("#installAppButton");
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js")
-      .then(registration => console.info("Portal CAFCA disponível para uso como PWA.", registration.scope))
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" })
+      .then(async registration => {
+        console.info("Portal CAFCA disponível para uso como PWA.", registration.scope);
+        try { await registration.update(); }
+        catch (error) { console.warn("Não foi possível verificar uma atualização do aplicativo:", error); }
+      })
       .catch(error => console.error("Não foi possível registrar o modo offline:", error));
   });
 }
