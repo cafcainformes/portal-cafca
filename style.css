@@ -1060,3 +1060,59 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 #customCopyEditorList .custom-copy-group-fields {
   display: grid !important;
 }
+
+
+/* Grupos do editor com cabeçalho em botão, sem depender do comportamento de details/summary */
+#customCopyEditorList .custom-copy-group {
+  display: block;
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+#customCopyEditorList .custom-copy-toggle {
+  display: flex !important;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 0;
+  background: #f5f2ed !important;
+  color: #202020 !important;
+  text-align: left;
+  cursor: pointer;
+  font: 700 14px/1.4 Inter, system-ui, sans-serif !important;
+}
+#customCopyEditorList .custom-copy-toggle span,
+#customCopyEditorList .custom-copy-toggle small {
+  display: inline-block !important;
+  color: #202020 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#customCopyEditorList .custom-copy-toggle small {
+  color: #66615e !important;
+  font-size: 11px;
+  font-weight: 600;
+}
+#customCopyEditorList .custom-copy-toggle:after {
+  content: '+';
+  color: var(--terra);
+  font-size: 18px;
+}
+#customCopyEditorList .custom-copy-toggle[aria-expanded="true"]:after {
+  content: '−';
+}
+#customCopyEditorList .custom-copy-group-fields {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+}
+#customCopyEditorList .custom-copy-group-fields[hidden],
+#customCopyEditorList .custom-copy-group[hidden],
+#customCopyEditorList .custom-copy-item[hidden] {
+  display: none !important;
+}
