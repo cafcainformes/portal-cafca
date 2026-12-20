@@ -231,6 +231,22 @@ async function uploadContentImage(file) {
 // MENU E NAVEGAÇÃO
 // ============================================
 
+const dialogReturnFocus = new WeakMap();
+function openAccessibleDialog(dialog, opener = document.activeElement) {
+  if (!dialog || dialog.open) return;
+  if (opener instanceof HTMLElement && opener !== document.body) {
+    dialogReturnFocus.set(dialog, opener);
+  }
+  dialog.showModal();
+}
+document.addEventListener("close", event => {
+  const dialog = event.target;
+  if (!(dialog instanceof HTMLDialogElement)) return;
+  const opener = dialogReturnFocus.get(dialog);
+  dialogReturnFocus.delete(dialog);
+  if (opener?.isConnected) opener.focus();
+}, true);
+
 const mainNav = $("#mainNav");
 const menuToggle = $("#menuToggle");
 
@@ -260,8 +276,8 @@ document.addEventListener("keydown", event => {
   }
 });
 
-$("#openLogin").onclick = () => {
-  $("#loginDialog").showModal();
+$("#openLogin").onclick = event => {
+  openAccessibleDialog($("#loginDialog"), event.currentTarget);
 };
 
 $("#closeLogin").onclick = () => {
@@ -315,7 +331,7 @@ document.body.appendChild(recoveryDialog);
 
 db.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY" && session) {
-    recoveryDialog.showModal();
+    openAccessibleDialog(recoveryDialog, $("#openLogin"));
   }
 });
 
@@ -353,7 +369,7 @@ $("#finishRecovery").addEventListener("click", async () => {
   $("#loginStatus").textContent =
     "Sua senha foi atualizada. Entre com a nova senha.";
 
-  $("#loginDialog").showModal();
+  openAccessibleDialog($("#loginDialog"), $("#openLogin"));
 });
 
 // ============================================
@@ -1067,7 +1083,7 @@ function openBlogArticle(id, updateUrl=false) {
     (source ? '<p class="blog-source"><a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Acessar referência complementar ↗</a></p>' : '') +
     '<div class="blog-share-row"><button type="button" class="btn btn-outline" data-blog-share>Compartilhar artigo</button><span class="blog-permalink-label">Link permanente desta publicação</span></div>';
   if (updateUrl && location.hash !== new URL(href).hash) history.pushState({blogArticle:String(row.id)}, "", href);
-  if (!dialog.open) dialog.showModal();
+  if (!dialog.open) openAccessibleDialog(dialog, document.activeElement);
   target.querySelector("[data-blog-back]")?.addEventListener("click", event => {
     event.preventDefault();
     history.pushState({}, "", location.pathname + location.search + "#blog");
@@ -2209,7 +2225,7 @@ $("#books").addEventListener("click", e => {
   submit.disabled = false;
   submit.textContent = "Enviar solicitação";
 
-  loanDialog.showModal();
+  openAccessibleDialog(loanDialog, button);
 });
 
 // ============================================
