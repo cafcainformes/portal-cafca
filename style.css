@@ -1589,3 +1589,114 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   #events .content-card:hover { transform: none; }
 }
 
+/* Guia de chegada: percurso principal com leitura rápida e expansão progressiva */
+#primeiros-dias {
+  background: #f3f0e9;
+  border-top: 1px solid #e4ddd2;
+  border-bottom: 1px solid #e4ddd2;
+}
+#primeiros-dias > .section-title {
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #d9d1c5;
+}
+#primeiros-dias > .muted {
+  max-width: 820px;
+  margin: 0 auto 26px;
+  color: #5d5850;
+  font-size: 15px;
+  line-height: 1.75;
+}
+#primeiros-dias > .student-hub-grid {
+  max-width: 980px;
+  margin: 0 auto;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+}
+#primeiros-dias > .student-hub-grid .student-hub-card {
+  position: relative;
+  min-height: 142px;
+  padding: 23px 25px;
+  border: 1px solid #ded6ca;
+  border-left: 4px solid #80633f;
+  border-radius: 4px;
+  box-shadow: 0 4px 15px rgba(47,39,29,.035);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+#primeiros-dias > .student-hub-grid .student-hub-card::after {
+  content: "Acessar ↗";
+  margin-top: 5px;
+  color: #8a292c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+#primeiros-dias > .student-hub-grid .student-hub-card strong {
+  font-size: 21px;
+}
+#primeiros-dias > .student-hub-grid .student-hub-card span {
+  max-width: 560px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#primeiros-dias > .student-hub-grid .student-hub-card:hover {
+  transform: translateY(-2px);
+  border-color: #b9a78e;
+  border-left-color: #a71920;
+  box-shadow: 0 9px 22px rgba(47,39,29,.08);
+}
+#primeiros-dias .student-hub-more {
+  max-width: 980px;
+  margin: 18px auto 0;
+  padding: 0;
+  border: 0;
+}
+#primeiros-dias .student-hub-more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 15px;
+  border: 1px solid #b9ad9c;
+  border-radius: 3px;
+  background: #fff;
+  color: #762126;
+}
+#primeiros-dias .student-hub-more .student-hub-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 12px;
+}
+#primeiros-dias .student-hub-more .student-hub-card {
+  padding: 17px;
+  border-left-color: #b7a58c;
+}
+#primeiros-dias > .fineprint {
+  max-width: 980px;
+  margin: 24px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid #d9d1c5;
+  color: #71695e;
+  line-height: 1.65;
+}
+@media(max-width:900px) {
+  #primeiros-dias .student-hub-more .student-hub-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+@media(max-width:650px) {
+  #primeiros-dias > .student-hub-grid,
+  #primeiros-dias .student-hub-more .student-hub-grid {
+    grid-template-columns: 1fr;
+  }
+  #primeiros-dias > .student-hub-grid .student-hub-card {
+    min-height: 0;
+    padding: 19px;
+  }
+  #primeiros-dias > .muted { font-size: 14px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #primeiros-dias .student-hub-card { transition: none; }
+  #primeiros-dias .student-hub-card:hover { transform: none; }
+}
+
