@@ -868,7 +868,7 @@ function renderWithShowMore(rows, renderCard, label, limit = 4, gridClass = "car
   const visible = rows.slice(0, limit).map(renderCard).join("");
   if (rows.length <= limit) return visible;
   const remaining = rows.slice(limit).map(renderCard).join("");
-  return visible + '<div class="show-more-wrap"><details class="show-more-details"><summary>Ver mais ' + (label ? label + ' ' : '') + '(' + (rows.length - limit) + ')</summary><div class="show-more-grid ' + gridClass + '">' + remaining + '</div></details></div>';
+  return visible + '<div class="show-more-wrap"><details class="show-more-details"><summary><span>Conteúdo adicional</span> <span class="show-more-count">(' + (rows.length - limit) + ')</span></summary><div class="show-more-grid ' + gridClass + '">' + remaining + '</div></details></div>';
 }
 function cards(rows, kind) {
   if (!rows?.length) {
@@ -1145,7 +1145,7 @@ function renderPhysicalBookSearch() {
     : '<p class="muted">Nenhum livro encontrado. Experimente buscar por outro título, autoria ou categoria.</p>';
   const status = $("#bookSearchStatus");
   if (status) status.textContent = term
-    ? filtered.length + (filtered.length === 1 ? " livro encontrado." : " livros encontrados.")
+    ? filtered.length + (filtered.length === 1 ? " livro encontrado." : " livros encontrados.") + " Os resultados aparecem logo abaixo da busca."
     : rows.length + (rows.length === 1 ? " livro disponível no acervo. Consulte a disponibilidade para empréstimo presencial." : " livros disponíveis no acervo. Consulte a disponibilidade para empréstimo presencial.");
 }
 function renderDigitalLibrarySearch() {
@@ -2178,7 +2178,7 @@ function runGlobalSearch() {
   });
 
   if (status) status.textContent = results.length
-    ? results.length + (results.length === 1 ? " resultado encontrado." : " resultados encontrados.") + (results.length > 30 ? " Exibindo os 30 primeiros." : "")
+    ? results.length + (results.length === 1 ? " resultado encontrado." : " resultados encontrados.") + (results.length > 30 ? " Exibindo os 30 primeiros." : "") + " Os resultados aparecem logo abaixo da busca."
     : "Nenhum resultado encontrado. Experimente outros termos.";
   target.innerHTML = results.length
     ? results.slice(0, 30).map(item => `<article class="content-card">
