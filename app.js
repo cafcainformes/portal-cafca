@@ -1321,6 +1321,14 @@ function renderPortalAdmin(rows = []) {
   if (blogTarget) blogTarget.innerHTML = blogPosts.length ? blogPosts.map(row =>
     '<article class="manage-item"><div class="notification-meta"><span class="tag">' + esc(row.management || "Sem categoria") + '</span><span class="notification-state ' + (row.status === "publicado" ? "is-published" : "is-draft") + '">' + (row.status === "publicado" ? "Publicado" : "Rascunho") + '</span></div><strong>' + esc(row.title || "Sem título") + '</strong><p>' + esc(row.summary || "") + '</p><small>' + esc(row.author_name || "Autoria não informada") + '</small><div class="manage-actions"><button type="button" data-blog-toggle="' + esc(row.id) + '" data-status="' + esc(row.status) + '">' + (row.status === "publicado" ? "Retirar do Blog" : "Publicar") + '</button><button type="button" class="danger" data-blog-delete="' + esc(row.id) + '">Excluir</button></div></article>'
   ).join("") : '<p class="muted">Nenhuma publicação cadastrada.</p>';
+  const submissions = ordered.filter(x => x.section === "blog_submissions");
+  const submissionsTarget = $("#manageBlogSubmissions");
+  if (submissionsTarget) submissionsTarget.innerHTML = submissions.length ? submissions.map(row => {
+    const meta = row.extra_links && typeof row.extra_links === "object" ? row.extra_links : {};
+    const statusLabel = row.status === "pendente" ? "Aguardando avaliação" : row.status === "recusado" ? "Recusado" : row.status;
+    return '<article class="manage-item blog-submission-item"><div class="notification-meta"><span class="tag">' + esc(row.management || "Sem categoria") + '</span><span class="notification-state ' + (row.status === "pendente" ? "is-draft" : "is-published") + '">' + esc(statusLabel) + '</span></div><strong>' + esc(row.title || "Texto sem título") + '</strong><p>' + esc(row.summary || "") + '</p><p><b>Autoria:</b> ' + esc(row.author_name || "Não informada") + '</p><p><b>E-mail de contato:</b> ' + esc(meta.author_email || "Não informado") + '</p><details class="card-details"><summary>Ler texto enviado</summary><div class="blog-submission-preview">' + esc(row.content || "").replace(/\n/g,"<br>") + '</div>' + (safeHttpUrl(row.source_url) ? '<p><a href="' + esc(safeHttpUrl(row.source_url)) + '" target="_blank" rel="noopener noreferrer">Abrir referência ↗</a></p>' : '') + '</details>' +
+    (row.status === "pendente" ? '<details class="card-details blog-review-editor"><summary>Editar e preparar publicação</summary><form data-blog-review="' + esc(row.id) + '"><label>Título<input name="title" maxlength="220" required value="' + esc(row.title || "") + '"></label><label>Resumo<textarea name="summary" rows="3" maxlength="1000" required>' + esc(row.summary || "") + '</textarea></label><div class="form-grid"><label>Autoria<input name="author_name" maxlength="160" required value="' + esc(row.author_name || "") + '"></label><label>Categoria<select name="management" required>' + ["Filosofia","Universidade","Movimento estudantil","Cultura","Produção estudantil","CAFCA"].map(cat => '<option' + (row.management === cat ? ' selected' : '') + '>' + cat + '</option>').join("") + '</select></label></div><label>Link complementar<input name="source_url" type="url" value="' + esc(row.source_url || "") + '"></label><label>Texto revisado<textarea name="content" rows="12" maxlength="50000" required>' + esc(row.content || "") + '</textarea></label><button type="submit" class="btn btn-primary">Salvar e publicar no Blog</button></form></details><div class="manage-actions"><button type="button" class="danger" data-blog-submission-reject="' + esc(row.id) + '">Recusar envio</button><button type="button" class="danger" data-blog-submission-delete="' + esc(row.id) + '">Excluir</button></div>' : '<div class="manage-actions"><button type="button" class="danger" data-blog-submission-delete="' + esc(row.id) + '">Excluir registro</button></div>') + '</article>';
+  }).join("") : '<p class="muted">Nenhum texto enviado pela comunidade até o momento.</p>';
   const freshers = ordered.filter(x => x.section === "calouros").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
   const minutes = ordered.filter(x => x.section === "atas_assembleias").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
   const managementComms = ordered.filter(x => x.section === "comunicacao_gestao").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
@@ -3690,6 +3698,56 @@ async function insertForm(id, table, transform = {}) {
 insertForm("#eventForm", "events");
 insertForm("#newsForm", "news");
 
+
+function setupBlogSubmissionForm() {
+  const form = $("#blogSubmissionForm");
+  if (!form || form.dataset.ready) return;
+  form.dataset.ready = "true";
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const status = $("#blogSubmissionStatus");
+    const button = form.querySelector('button[type="submit"]');
+    const imageRaw = ""; // Submissões de texto não exigem imagem.
+    const sourceRaw = String(data.get("source_url") || "").trim();
+    const payload = {
+      website: String(data.get("website") || "").trim(),
+      title: String(data.get("title") || "").trim(),
+      summary: String(data.get("summary") || "").trim(),
+      content: String(data.get("content") || "").trim(),
+      author_name: String(data.get("author_name") || "").trim(),
+      author_email: String(data.get("author_email") || "").trim(),
+      category: String(data.get("category") || "").trim(),
+      source_url: sourceRaw ? safeHttpUrl(sourceRaw) : "",
+      consent: data.get("consent") === "on"
+    };
+    if (!payload.title || !payload.summary || payload.content.length < 10 ||
+        !payload.author_name || !payload.author_email || !payload.category || !payload.consent) {
+      status.textContent = "Confira os campos obrigatórios e confirme a autorização de envio.";
+      return;
+    }
+    if (sourceRaw && !payload.source_url) {
+      status.textContent = "Confira o link complementar. Use um endereço iniciado em http:// ou https://.";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "Enviando seu texto para avaliação editorial...";
+    try {
+      const {data:result,error} = await db.functions.invoke("submit-cafca-public-form", {
+        body:{type:"blog_submission",data:payload}
+      });
+      if (error) throw error;
+      if (!result?.success) throw new Error(result?.error || "Não foi possível registrar a submissão.");
+      form.reset();
+      status.textContent = "Texto recebido! A equipe do CAFCA fará a avaliação editorial. Seu texto não será publicado sem aprovação.";
+    } catch(error) {
+      console.error("Erro ao enviar texto ao Blog:",error);
+      status.textContent = error?.context?.json?.error || "Não foi possível enviar o texto. Tente novamente mais tarde.";
+    } finally { button.disabled = false; }
+  });
+}
+setupBlogSubmissionForm();
+
 function setupBlogAdminForm() {
   const form = $("#blogPostForm");
   if (!form || form.dataset.ready) return;
@@ -3729,6 +3787,53 @@ function setupBlogAdminForm() {
       console.error("Erro ao salvar artigo do Blog:", error);
       status.textContent = "Não foi possível salvar: " + (error.message || "tente novamente.");
     } finally { button.disabled = false; }
+  });
+  $("#manageBlogSubmissions")?.addEventListener("submit", async event => {
+    const form = event.target.closest("[data-blog-review]");
+    if (!form) return;
+    event.preventDefault();
+    const data = new FormData(form);
+    const title = String(data.get("title") || "").trim();
+    const summary = String(data.get("summary") || "").trim();
+    const content = String(data.get("content") || "").trim();
+    const author_name = String(data.get("author_name") || "").trim();
+    const management = String(data.get("management") || "").trim();
+    const sourceRaw = String(data.get("source_url") || "").trim();
+    const source_url = sourceRaw ? safeHttpUrl(sourceRaw) : null;
+    if (!title || !summary || content.length < 10 || !author_name || !management || (sourceRaw && !source_url)) {
+      alert("Confira os campos do texto antes de publicar.");
+      return;
+    }
+    if (!confirm("Publicar este texto no Blog do CAFCA? O e-mail do autor será removido dos dados públicos.")) return;
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const {error} = await db.from("portal_conteudos").update({
+        section:"noticias", title, summary, content, author_name, management, source_url,
+        extra_links:{}, status:"publicado", published_at:new Date().toISOString()
+      }).eq("id",form.dataset.blogReview).eq("section","blog_submissions").eq("status","pendente");
+      if (error) throw error;
+      await loadPublic(); await loadAdmin();
+    } catch(error) {
+      alert("Não foi possível publicar o texto: " + (error.message || "tente novamente."));
+      button.disabled = false;
+    }
+  });
+  $("#manageBlogSubmissions")?.addEventListener("click", async event => {
+    const reject = event.target.closest("[data-blog-submission-reject]");
+    const remove = event.target.closest("[data-blog-submission-delete]");
+    const id = reject?.dataset.blogSubmissionReject || remove?.dataset.blogSubmissionDelete;
+    if (!id) return;
+    if (remove && !confirm("Excluir definitivamente esta submissão?")) return;
+    if (reject && !confirm("Marcar este texto como recusado?")) return;
+    try {
+      const query = remove
+        ? db.from("portal_conteudos").delete().eq("id",id).eq("section","blog_submissions")
+        : db.from("portal_conteudos").update({status:"recusado"}).eq("id",id).eq("section","blog_submissions").eq("status","pendente");
+      const {error}=await query;
+      if (error) throw error;
+      await loadAdmin();
+    } catch(error) { alert("Não foi possível atualizar a submissão: " + (error.message || "tente novamente.")); }
   });
   $("#manageBlogPosts")?.addEventListener("click", async event => {
     const toggle = event.target.closest("[data-blog-toggle]");
