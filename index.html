@@ -331,7 +331,7 @@
         <div class="cafca-form-trap" aria-hidden="true"><label>Deixe este campo vazio<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
         <div class="form-grid">
           <label>Seu nome<input name="author_name" maxlength="150" required></label>
-          <label>E-mail para contato<input name="author_email" type="email" maxlength="254" required></label>
+          <label>E-mail para contato<input name="author_email" type="email" autocomplete="email" maxlength="254" required></label>
           <label>Categoria<select name="category" required><option value="">Selecione</option><option>Filosofia</option><option>Universidade</option><option>Movimento estudantil</option><option>Cultura</option><option>Produção estudantil</option><option>CAFCA</option></select></label>
           <label>Link complementar (opcional)<input name="source_url" type="url" placeholder="Link para publicação, pesquisa ou referência"></label>
         </div>
@@ -339,9 +339,9 @@
         <label>Apresentação breve<textarea name="summary" rows="3" maxlength="1000" required placeholder="Conte em poucas linhas sobre o que é o texto."></textarea></label>
         <label>Texto completo<textarea name="content" rows="12" maxlength="30000" required placeholder="Compartilhe seu texto..."></textarea></label>
         <label class="blog-consent"><input type="checkbox" name="consent" required> Confirmo que sou autor(a) do texto ou tenho autorização para enviá-lo e concordo com a avaliação editorial pelo CAFCA. A publicação só ocorrerá após aprovação.</label>
-        <p class="fineprint">Seu e-mail será utilizado apenas para contato sobre a submissão e não será exibido no Blog. O envio não garante publicação; a equipe poderá entrar em contato para ajustes.</p>
+        <p class="fineprint" id="blogSubmissionPrivacy">O e-mail será utilizado apenas para contato sobre a submissão e não será exibido no Blog. O envio não garante publicação; a equipe poderá entrar em contato para ajustes.</p>
         <button type="submit" class="btn btn-primary">Enviar para avaliação editorial</button>
-        <p id="blogSubmissionStatus" class="status" role="status" aria-live="polite"></p>
+        <p id="blogSubmissionStatus" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
       </form>
     </div>
   </details>
@@ -672,7 +672,7 @@
         <input name="author_name" maxlength="150" required>
       </label>
       <label>E-mail
-        <input name="author_email" type="email" maxlength="254" required>
+        <input name="author_email" type="email" autocomplete="email" maxlength="254" required>
       </label>
       <label>Curso / vínculo
         <input name="course" maxlength="150" placeholder="Ex.: Filosofia — graduação">
@@ -697,9 +697,9 @@
     <label>Texto ou link para acessar a produção
       <textarea name="content" rows="8" maxlength="30000" required></textarea>
     </label>
-    <p class="fineprint">Se sua produção precisar de uma imagem de apresentação, a gestão poderá incluí-la depois da avaliação e antes da publicação.</p>
+    <p class="fineprint" id="studentWorkPrivacy">O e-mail será utilizado para contato sobre a avaliação da produção. Se ela precisar de uma imagem de apresentação, a gestão poderá incluí-la depois da avaliação e antes da publicação.</p>
     <button type="submit" class="btn btn-primary">Enviar para avaliação</button>
-    <p id="studentWorkStatus" class="status" aria-live="polite"></p>
+    <p id="studentWorkStatus" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
   </form>
 </section><section class="section" id="memoria">
   <div class="section-title">
@@ -770,7 +770,7 @@
 
       <label>E-mail para retorno
         <input name="email" type="email" autocomplete="email"
-          maxlength="254" required placeholder="seuemail@exemplo.com">
+          maxlength="254" required placeholder="seuemail@exemplo.com" aria-describedby="requestEmailHelp">
       </label>
 
       <label>Telefone / WhatsApp (opcional)
@@ -795,12 +795,12 @@
         placeholder="Explique sua ideia, solicitação ou demanda com o máximo de detalhes que considerar necessário. Se houver alguma situação que precise de encaminhamento, conte o que aconteceu e como o CAFCA pode ajudar."></textarea>
     </label>
 
-    <p class="fineprint">
-      Seu e-mail será utilizado para que a gestão do CAFCA possa responder à sua mensagem. O telefone é opcional.
+    <p class="fineprint" id="requestEmailHelp">
+      O e-mail é necessário para que a gestão possa responder. O telefone é opcional.
     </p>
 
     <button type="submit" class="btn btn-primary">Enviar mensagem</button>
-    <p id="requestStatus" class="status" aria-live="polite"></p>
+    <p id="requestStatus" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
   </form>
 </section><section class="section occurrence" id="ocorrencia">
   <div class="occurrence-copy">
@@ -834,12 +834,12 @@
 
       <label>E-mail seguro para retorno (opcional)
         <input name="email" type="email" autocomplete="email"
-          maxlength="254" placeholder="E-mail pelo qual podemos entrar em contato">
+          maxlength="254" placeholder="E-mail pelo qual podemos entrar em contato" aria-describedby="occurrenceContactHelp">
       </label>
 
       <label>Telefone / WhatsApp seguro (opcional)
         <input name="phone" type="tel" autocomplete="tel"
-          maxlength="30" placeholder="(31) 99999-9999">
+          maxlength="30" placeholder="(31) 99999-9999" aria-describedby="occurrenceContactHelp">
       </label>
 
       <label>Categoria
@@ -864,8 +864,8 @@
         placeholder="Conte o que aconteceu, quando ocorreu, onde aconteceu e quais informações considera importantes para que a gestão compreenda a situação. Você também pode informar que tipo de acolhimento ou encaminhamento espera."></textarea>
     </label>
 
-    <p class="fineprint">
-      Você não precisa informar seu nome. Caso queira receber um retorno, indique pelo menos um contato seguro: e-mail ou telefone.
+    <p class="fineprint" id="occurrenceContactHelp">
+      O relato pode ser enviado sem nome e sem contato. Se desejar receber retorno, informe pelo menos um contato seguro: e-mail ou telefone. Preencha apenas os dados necessários.
     </p>
 
     <label class="consent">
@@ -874,7 +874,7 @@
     </label>
 
     <button type="submit" class="btn btn-danger">Registrar ocorrência</button>
-    <p id="occurrenceStatus" class="status" aria-live="polite"></p>
+    <p id="occurrenceStatus" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
   </form>
 </section>
 
