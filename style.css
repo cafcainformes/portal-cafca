@@ -2521,3 +2521,31 @@ fieldset.shirt-question { border:1px solid var(--line); padding:12px; }
   color: var(--muted);
   font-size: .88em;
 }
+
+/* Correção definitiva: uma diretoria por linha em todos os tamanhos */
+section#gestoes #gestao-atual #currentBoardCards,
+#gestao-atual #currentBoardCards.board-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 14px !important;
+}
+section#gestoes #gestao-atual #currentBoardCards > .board-card {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  grid-column: 1 / -1 !important;
+  box-sizing: border-box !important;
+}
+section#gestoes #gestao-atual #currentBoardCards .board-members {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+}
+section#gestoes #gestao-atual #currentBoardCards .board-members li {
+  display: list-item !important;
+  width: 100% !important;
+}
