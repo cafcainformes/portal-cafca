@@ -2116,3 +2116,24 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 @media(max-width:650px) {
   #oportunidades .opportunity-tools { grid-template-columns: 1fr; }
 }
+
+
+/* Blog: resultados e busca acessível */
+#blog .blog-search-status {
+  max-width: 1080px;
+  min-height: 18px;
+  margin: -12px auto 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#blog .blog-tools .search:focus-visible {
+  outline: 3px solid #80633f66;
+  outline-offset: 3px;
+}
+#blog .blog-card h3 a:focus-visible,
+#blog .blog-read-button:focus-visible {
+  outline: 3px solid #80633f66;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+#blog .blog-empty { padding: 22px 0; }
