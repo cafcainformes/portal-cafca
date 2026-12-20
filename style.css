@@ -1811,3 +1811,44 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   #vida-graduacao .student-hub-card:hover { transform: none; }
 }
 
+/* Biblioteca: duas formas de consulta com busca clara e responsiva */
+#biblioteca > .section-title { align-items: end; gap: 18px; }
+#biblioteca > .section-title .search,
+#biblioteca > input.search {
+  width: min(100%,390px); min-height: 46px; margin: 0;
+  border: 1px solid #d8d0c4; border-radius: 4px; background: #fff;
+  box-shadow: 0 3px 12px rgba(47,39,29,.025);
+}
+#biblioteca > .library-search-status {
+  margin: 9px 0 18px; color: #71695e; font-size: 12px; line-height: 1.5;
+}
+#biblioteca #books, #biblioteca #digitalLibrary { align-items: stretch; gap: 14px; }
+#biblioteca #books .book-compact-card,
+#biblioteca #digitalLibrary .digital-book-compact-card {
+  height: 100%; padding: 20px; border: 1px solid #e3dcd1;
+  border-top: 3px solid #80633f; border-radius: 4px;
+  box-shadow: 0 4px 15px rgba(47,39,29,.035);
+}
+#biblioteca #books .book-compact-card h3,
+#biblioteca #digitalLibrary .digital-book-compact-card h3 {
+  margin: 12px 0 8px; font: 22px/1.25 Georgia,serif;
+}
+#biblioteca #books .book-compact-card .book-author { color: #5f5a54; font-size: 13px; }
+#biblioteca #books .book-compact-card .book-status { margin-top: 12px; font-size: 12px; font-weight: 700; }
+#biblioteca #books .card-details,
+#biblioteca #digitalLibrary .card-details { margin-top: 14px; padding-top: 11px; border-top: 1px solid #e9e3da; }
+#biblioteca #digitalLibrary .digital-book-compact-card { border-top-color: #a71920; }
+#biblioteca #digitalLibrary .digital-book-compact-card .card-details-content img {
+  display: block; width: auto; max-width: min(100%,190px); max-height: 250px;
+  object-fit: contain; margin: 12px auto;
+}
+#biblioteca .section-title[style*="margin-top"] {
+  margin-top: 48px !important; padding-top: 30px; border-top: 1px solid #ded7cc;
+}
+@media(max-width:700px) {
+  #biblioteca > .section-title { align-items: stretch; }
+  #biblioteca > .section-title .search, #biblioteca > input.search {
+    width: 100%; max-width: none; box-sizing: border-box;
+  }
+}
+
