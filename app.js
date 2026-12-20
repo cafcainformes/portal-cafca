@@ -1233,14 +1233,7 @@ async function loadPortalPublic() {
     let rows = (data || []).filter(x => x.section === section);
     if (["calouros", "contatos_fafich", "atas_assembleias", "comunicacao_gestao"].includes(section)) rows.sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0) || new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
     if (section === "memoria") {
-      const term = String($("#memorySearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
-      const filtered = term ? rows.filter(x =>
-        [x.title, x.summary, x.content, x.management, x.semester, x.extra_links?.record_type]
-          .some(value => String(value || "").toLocaleLowerCase("pt-BR").includes(term))
-      ) : rows;
-      el.innerHTML = filtered.length
-        ? renderWithShowMore(filtered, item => portalCards([item]), "registros")
-        : '<p class="muted">Nenhum registro encontrado na Memória do CAFCA.</p>';
+      renderMemorySearch();
     } else if (section === "biblioteca_digital") {
       renderDigitalLibrarySearch();
     } else {
@@ -1255,18 +1248,24 @@ async function loadPortalPublic() {
   }
 }
 
-$("#memorySearch")?.addEventListener("input", event => {
-  const term = String(event.currentTarget.value || "").trim().toLocaleLowerCase("pt-BR");
+function renderMemorySearch() {
+  const term = normalizeLibrarySearch($("#memorySearch")?.value);
   const rows = (window.portalContentRows || []).filter(x => x.section === "memoria");
   const filtered = term ? rows.filter(x =>
-    [x.title, x.summary, x.content, x.management, x.semester, x.extra_links?.record_type]
-      .some(value => String(value || "").toLocaleLowerCase("pt-BR").includes(term))
+    [x.title, x.summary, x.content, x.management, x.semester, x.extra_links?.record_type,
+     x.extra_links?.record_date]
+      .some(value => normalizeLibrarySearch(value).includes(term))
   ) : rows;
   const target = $("#portalMemoria");
   if (target) target.innerHTML = filtered.length
     ? renderWithShowMore(filtered, item => portalCards([item]), "registros")
-    : '<p class="muted">Nenhum registro encontrado na Memória do CAFCA.</p>';
-});
+    : '<p class="muted">Nenhum registro encontrado. Experimente buscar por outro nome, período ou assunto.</p>';
+  const status = $("#memorySearchStatus");
+  if (status) status.textContent = term
+    ? filtered.length + (filtered.length === 1 ? " registro encontrado." : " registros encontrados.")
+    : rows.length + (rows.length === 1 ? " registro histórico disponível." : " registros históricos disponíveis.");
+}
+$("#memorySearch")?.addEventListener("input", renderMemorySearch);
 
 $("#digitalBookSearch")?.addEventListener("input", renderDigitalLibrarySearch);
 function setupStudentWorkForm() {
@@ -1833,11 +1832,15 @@ function renderPortalAdmin(rows = []) {
 function renderPublicManagements(rows) {
   const target = $("#publicManagements");
   if (!target) return;
-  const term = String($("#managementSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
+  const term = normalizeLibrarySearch($("#managementSearch")?.value);
   const filtered = (rows || []).filter(row => !term || [
     row.name, row.term_label, row.start_year, row.end_year, row.members,
     row.political_presentation
-  ].some(value => String(value || "").toLocaleLowerCase("pt-BR").includes(term)));
+  ].some(value => normalizeLibrarySearch(value).includes(term)));
+  const status = $("#managementSearchStatus");
+  if (status) status.textContent = term
+    ? filtered.length + (filtered.length === 1 ? " gestão encontrada." : " gestões encontradas.")
+    : (rows || []).length + ((rows || []).length === 1 ? " gestão registrada no histórico." : " gestões registradas no histórico.");
   target.innerHTML = filtered.length
     ? renderWithShowMore(filtered, row => {
         const docs = Array.isArray(row.documents) ? row.documents : [];
