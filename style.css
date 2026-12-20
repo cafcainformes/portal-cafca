@@ -2306,3 +2306,38 @@ button, a, summary, input, select, textarea { -webkit-tap-highlight-color: trans
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
 }
+
+
+/* Diálogos e textos auxiliares: leitura e interação acessíveis */
+.blog-dialog-close {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.blog-byline,
+.blog-archive-heading span,
+.blog-permalink-label {
+  color: #625b51;
+}
+.blog-category,
+.blog-article-topline a {
+  color: #6b292c;
+}
+dialog {
+  max-height: min(88vh, 900px);
+  overflow: auto;
+}
+dialog:focus-visible {
+  outline: 3px solid #171717;
+  outline-offset: 4px;
+}
+@media (max-width: 650px) {
+  dialog {
+    width: calc(100vw - 24px);
+    max-width: none;
+    max-height: calc(100dvh - 24px);
+    margin: 12px auto;
+  }
+  .blog-article-shell { padding: 18px; }
+}
