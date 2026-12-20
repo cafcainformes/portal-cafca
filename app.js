@@ -1147,6 +1147,17 @@ function portalCards(rows) {
       const pdfUrl = safeHttpUrl(meta.pdf_url);
       return `<article class="content-card compact-info-card portal-record-card">${type ? `<span class="tag">${esc(type)}</span>` : ""}${x.title ? `<h3>${esc(x.title)}</h3>` : ""}${date ? `<p class="fineprint">Data: ${date}</p>` : ""}${x.summary ? `<p class="portal-preview">${esc(x.summary)}</p>` : ""}<details class="card-details portal-more"><summary>Ver mais</summary><div class="card-details-content">${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${pdfUrl ? `<p><a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer">Abrir PDF ↗</a></p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link / Google Drive ↗</a></p>` : ""}</div></details></article>`;
     }
+    if (x.section === "producao") {
+      const workType = meta.work_type || "Produção estudantil";
+      const details = Boolean(x.content || link);
+      return `<article class="content-card production-card">
+        <span class="tag">${esc(workType)}</span>
+        <h3>${esc(x.title || "Produção sem título")}</h3>
+        ${x.summary ? `<p class="production-summary">${esc(x.summary)}</p>` : ""}
+        <p class="production-byline">${x.author_name ? "Por " + esc(x.author_name) : "Autoria não informada"}${meta.course ? " · " + esc(meta.course) : ""}</p>
+        ${details ? `<details class="card-details portal-more"><summary>Conhecer a produção</summary><div class="card-details-content">${x.content ? `<p style="white-space:pre-wrap">${esc(x.content)}</p>` : ""}${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Acessar trabalho ou material ↗</a></p>` : ""}</div></details>` : ""}
+      </article>`;
+    }
     if (x.section === "ufmg") {
       const type = meta.record_type || "Informação UFMG";
       const hasMore = Boolean(x.content || x.summary || link || img);
@@ -1232,7 +1243,9 @@ async function loadPortalPublic() {
     if (!el) continue;
     let rows = (data || []).filter(x => x.section === section);
     if (["calouros", "contatos_fafich", "atas_assembleias", "comunicacao_gestao"].includes(section)) rows.sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0) || new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
-    if (section === "memoria") {
+    if (section === "producao") {
+      renderStudentProductionSearch();
+    } else if (section === "memoria") {
       renderMemorySearch();
     } else if (section === "biblioteca_digital") {
       renderDigitalLibrarySearch();
@@ -1247,6 +1260,29 @@ async function loadPortalPublic() {
     }
   }
 }
+
+function renderStudentProductionSearch() {
+  const term = normalizeLibrarySearch($("#productionSearch")?.value);
+  const type = $("#productionType")?.value || "";
+  const rows = (window.portalContentRows || []).filter(x => x.section === "producao");
+  const filtered = rows.filter(x => {
+    const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
+    const matchesType = !type || meta.work_type === type;
+    const matchesTerm = !term || [x.title, x.summary, x.content, x.author_name, meta.course, meta.work_type]
+      .some(value => normalizeLibrarySearch(value).includes(term));
+    return matchesType && matchesTerm;
+  });
+  const target = $("#portalProducao");
+  if (target) target.innerHTML = filtered.length
+    ? renderWithShowMore(filtered, item => portalCards([item]), "produções")
+    : '<p class="muted">Nenhuma produção encontrada com essa busca. Experimente outro termo ou formato.</p>';
+  const status = $("#productionSearchStatus");
+  if (status) status.textContent = term || type
+    ? filtered.length + (filtered.length === 1 ? " produção encontrada." : " produções encontradas.")
+    : rows.length + (rows.length === 1 ? " produção publicada." : " produções publicadas.");
+}
+$("#productionSearch")?.addEventListener("input", renderStudentProductionSearch);
+$("#productionType")?.addEventListener("change", renderStudentProductionSearch);
 
 function renderMemorySearch() {
   const term = normalizeLibrarySearch($("#memorySearch")?.value);
