@@ -1852,3 +1852,120 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   }
 }
 
+/* Memória institucional: acervo documental com destaque para a consulta */
+#memoria {
+  background: #f8f6f1;
+  border-top: 1px solid #e6dfd4;
+  border-bottom: 1px solid #e6dfd4;
+}
+#memoria > .section-title,
+#gestoes > .section-title {
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ded7cc;
+}
+#memoria .memory-toolbar,
+#gestoes .memory-toolbar {
+  max-width: 1040px;
+  margin: 20px auto 18px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(260px,390px);
+  align-items: center;
+  gap: 10px 22px;
+}
+#memoria .memory-toolbar .fineprint,
+#gestoes .memory-toolbar .fineprint {
+  max-width: 680px;
+  line-height: 1.65;
+}
+#memoria .memory-toolbar .search,
+#gestoes .memory-toolbar .search {
+  width: 100%;
+  min-height: 45px;
+  border: 1px solid #d8d0c4;
+  border-radius: 4px;
+  background: #fff;
+}
+.memory-search-status {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #766e63;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#portalMemoria,
+#publicManagements {
+  max-width: 1040px;
+  margin: 0 auto;
+  align-items: stretch;
+  gap: 15px;
+}
+#portalMemoria .memory-card,
+#publicManagements .management-history-card {
+  padding: 18px;
+  border: 1px solid #e2dbd0;
+  border-top: 3px solid #80633f;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 4px 15px rgba(47,39,29,.035);
+}
+#portalMemoria .memory-image-open img {
+  height: 118px;
+  object-fit: contain;
+  background: #f2efe9;
+}
+#publicManagements .management-history-card .memory-image-open img {
+  height: 145px;
+  object-fit: contain;
+  background: #f2efe9;
+}
+#portalMemoria .memory-card h3,
+#publicManagements .management-history-card h3 {
+  font: 21px/1.25 Georgia,serif;
+}
+#portalMemoria .memory-card .memory-summary {
+  color: #5f5a54;
+  font-size: 13px;
+  line-height: 1.6;
+}
+#portalMemoria .memory-card .tag,
+#publicManagements .management-history-card .management-history-years {
+  align-self: flex-start;
+}
+#gestoes {
+  background: #f1eee7;
+}
+#gestoes > .fineprint {
+  max-width: 1040px;
+  margin: 18px auto;
+  line-height: 1.7;
+}
+#publicManagements .management-history-card {
+  border-top-color: #a71920;
+}
+#portalMemoria .memory-details,
+#publicManagements .management-history-card .card-details {
+  border-top: 1px solid #e9e3da;
+}
+#portalMemoria .memory-details summary,
+#publicManagements .management-history-card .card-details summary {
+  color: #762126;
+  font-weight: 750;
+}
+@media(max-width:760px) {
+  #memoria .memory-toolbar,
+  #gestoes .memory-toolbar {
+    grid-template-columns: 1fr;
+  }
+  #memoria .memory-toolbar .search,
+  #gestoes .memory-toolbar .search { max-width: none; }
+}
+@media(max-width:650px) {
+  #portalMemoria .memory-card,
+  #publicManagements .management-history-card { padding: 15px; }
+  #portalMemoria .memory-image-open img { height: 105px; }
+  #publicManagements .management-history-card .memory-image-open img { height: 125px; }
+}
+
