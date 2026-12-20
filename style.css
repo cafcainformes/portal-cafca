@@ -2480,3 +2480,12 @@ fieldset.shirt-question { border:1px solid var(--line); padding:12px; }
 @media(max-width:600px){.shirt-builder-heading{align-items:flex-start}.shirt-block-controls{align-items:flex-start;flex-direction:column}.shirt-block-controls>div{flex-wrap:wrap}}
 
 .current-board-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 10px}.current-board-editor-heading h3{margin:0}.current-board-editor{display:grid;gap:14px;margin:12px 0 20px}.current-board-editor-card{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fff;display:grid;gap:12px}.current-board-editor-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.current-board-editor-card label{margin:0}.current-board-editor-card .manage-actions{display:flex;gap:6px;flex-wrap:wrap}.current-board-editor-card .manage-actions button{padding:7px 10px}@media(max-width:650px){.current-board-editor-heading,.current-board-editor-card-head{align-items:stretch;flex-direction:column}}
+
+
+/* Navegação unificada das gestões do CAFCA */
+.management-view-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+.management-view-tabs button{border:1px solid var(--line,#d8d2c7);background:transparent;color:inherit;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.management-view-tabs button.active{background:var(--ink,#25231f);color:#fff;border-color:var(--ink,#25231f)}
+.management-view-panel,.management-subpanel{display:none}
+.management-view-panel.active,.management-subpanel.active{display:block}
+.admin-management-view-tabs{margin-top:20px}
