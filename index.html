@@ -246,46 +246,9 @@
   </div>
 </section>
 <section class="section cafca-board" id="gestao-atual">
-  <div class="section-title">
-    <div><p class="eyebrow">CAFCA · GESTÃO 2026/2027</p><h2>Gestão Lélia Gonzalez</h2></div>
-    <p>Uma gestão construída por estudantes, com diferentes frentes de atuação e compromisso com a vida acadêmica, a participação e a defesa da universidade pública.</p>
-  </div>
-  <div class="board-intro">
-    <p><strong>Gestão Lélia Gonzalez · 2026/2027</strong></p>
-    <p>Pluralidade, democracia, acolhimento e construção coletiva orientam o trabalho desta gestão do Centro Acadêmico de Filosofia da UFMG.</p>
-  </div>
-  <div class="board-grid">
-    <article class="board-card board-coordination">
-      <span class="board-role">Coordenação Geral</span>
-      <h3>Bianca Luiza</h3><h3>Juliana Correa</h3>
-    </article>
-    <article class="board-card">
-      <span class="board-role">Secretaria Geral</span>
-      <h3>Azrael</h3><p>Secretário-Geral</p>
-      <h3>Lucas Ryan</h3><p>1º Secretário</p>
-      <h3>Vitor Moisés</h3><p>2º Secretário</p>
-    </article>
-    <article class="board-card">
-      <span class="board-role">Diretoria Financeira</span>
-      <h3>Guilherme</h3>
-    </article>
-    <article class="board-card">
-      <span class="board-role">Diretoria de Cultura</span>
-      <h3>Mateus Silva</h3><h3>Mateus Drumond</h3><h3>Davi</h3>
-    </article>
-    <article class="board-card">
-      <span class="board-role">Acessibilidade e Inclusão</span>
-      <h3>Nataniel</h3>
-    </article>
-    <article class="board-card">
-      <span class="board-role">Diretoria de Mulheres</span>
-      <h3>Natali Cândido</h3>
-    </article>
-    <article class="board-card">
-      <span class="board-role">Diretoria de Negritude</span>
-      <h3>Kayke</h3><h3>Maria Eduarda</h3>
-    </article>
-  </div>
+  <div class="section-title"><div><p class="eyebrow">CAFCA · GESTÃO 2026/2027</p><h2 id="currentBoardHeading">Gestão Lélia Gonzalez</h2></div><p id="currentBoardDescription">Uma gestão construída por estudantes, com diferentes frentes de atuação e compromisso com a vida acadêmica, a participação e a defesa da universidade pública.</p></div>
+  <div class="board-intro"><p><strong id="currentBoardIntroTitle">Gestão Lélia Gonzalez · 2026/2027</strong></p><p id="currentBoardIntroText">Pluralidade, democracia, acolhimento e construção coletiva orientam o trabalho desta gestão do Centro Acadêmico de Filosofia da UFMG.</p></div>
+  <div class="board-grid" id="currentBoardCards" aria-live="polite"></div>
   <p class="board-footnote">A composição e as frentes de trabalho podem ser consultadas junto à gestão pelos <a href="#participar">canais oficiais do CAFCA</a>.</p>
 </section>
 <section class="section notice-section" id="avisos">
@@ -991,6 +954,7 @@
     <button type="button" role="tab" id="admin-tab-tab-portal" aria-controls="tab-portal" aria-selected="false" tabindex="-1">Conteúdos do portal</button>
     <button type="button" role="tab" id="admin-tab-tab-student-works" aria-controls="tab-student-works" aria-selected="false" tabindex="-1">Produção Estudantil</button>
     <button type="button" role="tab" id="admin-tab-tab-management-history" aria-controls="tab-management-history" aria-selected="false" tabindex="-1">Gestões do CAFCA</button>
+    <button type="button" role="tab" id="admin-tab-tab-current-management" aria-controls="tab-current-management" aria-selected="false" tabindex="-1">Gestão atual</button>
     <button type="button" role="tab" id="admin-tab-tab-digital-library" aria-controls="tab-digital-library" aria-selected="false" tabindex="-1">Biblioteca Digital</button>
      <button type="button" role="tab" id="admin-tab-tab-freshers" aria-controls="tab-freshers" aria-selected="false" tabindex="-1">Espaço dos calouros</button>
      <button type="button" role="tab" id="admin-tab-tab-fafich-contacts" aria-controls="tab-fafich-contacts" aria-selected="false" tabindex="-1">Contatos institucionais FAFICH</button>
@@ -1200,6 +1164,18 @@
   </div>
 </div>
 
+  <div id="tab-current-management" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-current-management" tabindex="0">
+    <h3>Composição da gestão atual</h3><p class="fineprint">Edite a apresentação, crie diretorias e organize os integrantes. Cadastre uma pessoa por linha no formato <strong>Nome | função</strong>. A ordem dos blocos define a ordem dos cards no site.</p>
+    <form id="currentManagementForm" class="form-card">
+      <div class="form-grid"><label>Nome da gestão<input name="name" maxlength="120" required></label><label>Período<input name="period" maxlength="40" required placeholder="2026/2027"></label></div>
+      <label>Descrição ao lado do título<textarea name="description" rows="2" maxlength="1000"></textarea></label>
+      <label>Título do quadro de apresentação<input name="intro_title" maxlength="160"></label>
+      <label>Texto de apresentação<textarea name="intro_text" rows="3" maxlength="1200"></textarea></label>
+      <div class="current-board-editor-heading"><div><h3>Diretorias e integrantes</h3><p class="fineprint">Adicione quantos cards precisar e reorganize-os.</p></div><button type="button" id="addCurrentBoardCard" class="btn btn-outline">＋ Adicionar diretoria</button></div>
+      <div id="currentBoardEditor" class="current-board-editor"></div>
+      <button type="submit" class="btn btn-primary">Salvar composição da gestão</button><p id="currentManagementStatus" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
   <div id="tab-freshers" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-freshers" tabindex="0">
     <h3>Espaço dos calouros</h3>
     <p class="fineprint">Área exclusiva para a gestão cadastrar e atualizar as boas-vindas, orientações e materiais destinados às pessoas que estão chegando à Filosofia. Apenas o título é obrigatório; campos vazios não aparecem no site.</p>
