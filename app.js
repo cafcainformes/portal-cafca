@@ -1094,6 +1094,42 @@ $("#blogArticleDialog")?.addEventListener("click", event => {
   if (event.target === event.currentTarget || event.target.closest("[data-blog-close]")) event.currentTarget.close();
 });
 
+function normalizeLibrarySearch(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
+}
+function renderPhysicalBookSearch() {
+  const term = normalizeLibrarySearch($("#bookSearch")?.value);
+  const rows = window.bookRows || [];
+  const filtered = term ? rows.filter(book =>
+    [book.title, book.author, book.category, book.publisher]
+      .some(value => normalizeLibrarySearch(value).includes(term))
+  ) : rows;
+  const target = $("#books");
+  if (target) target.innerHTML = filtered.length
+    ? renderWithShowMore(filtered, book => cards([book], "book"), "livros")
+    : '<p class="muted">Nenhum livro encontrado. Experimente buscar por outro título, autoria ou categoria.</p>';
+  const status = $("#bookSearchStatus");
+  if (status) status.textContent = term
+    ? filtered.length + (filtered.length === 1 ? " livro encontrado." : " livros encontrados.")
+    : rows.length + (rows.length === 1 ? " livro disponível no acervo. Consulte a disponibilidade para empréstimo presencial." : " livros disponíveis no acervo. Consulte a disponibilidade para empréstimo presencial.");
+}
+function renderDigitalLibrarySearch() {
+  const term = normalizeLibrarySearch($("#digitalBookSearch")?.value);
+  const rows = (window.portalContentRows || []).filter(item => item.section === "biblioteca_digital");
+  const filtered = term ? rows.filter(book =>
+    [book.title, book.author_name, book.management, book.summary, book.content]
+      .some(value => normalizeLibrarySearch(value).includes(term))
+  ) : rows;
+  const target = $("#digitalLibrary");
+  if (target) target.innerHTML = filtered.length
+    ? renderWithShowMore(filtered, book => portalCards([book]), "materiais")
+    : '<p class="muted">Nenhum material encontrado. Experimente buscar por outro título, autoria ou área.</p>';
+  const status = $("#digitalBookSearchStatus");
+  if (status) status.textContent = term
+    ? filtered.length + (filtered.length === 1 ? " material encontrado." : " materiais encontrados.")
+    : rows.length + (rows.length === 1 ? " material disponível para consulta." : " materiais disponíveis para consulta.");
+}
+
 function safeHttpUrl(value) {
   try {
     const url = new URL(String(value || ""));
@@ -1206,14 +1242,7 @@ async function loadPortalPublic() {
         ? renderWithShowMore(filtered, item => portalCards([item]), "registros")
         : '<p class="muted">Nenhum registro encontrado na Memória do CAFCA.</p>';
     } else if (section === "biblioteca_digital") {
-      const search = $("#digitalBookSearch");
-      const term = String(search?.value || "").trim().toLocaleLowerCase("pt-BR");
-      const filtered = term
-        ? rows.filter(x => String(x.title || "").toLocaleLowerCase("pt-BR").includes(term))
-        : rows;
-      el.innerHTML = filtered.length
-        ? renderWithShowMore(filtered, book => portalCards([book]), "livros")
-        : '<p class="muted">Nenhum livro encontrado com esse título.</p>';
+      renderDigitalLibrarySearch();
     } else {
       const label = ({
         producao: "produções", ufmg: "informações", memoria: "registros",
@@ -1239,24 +1268,7 @@ $("#memorySearch")?.addEventListener("input", event => {
     : '<p class="muted">Nenhum registro encontrado na Memória do CAFCA.</p>';
 });
 
-$("#digitalBookSearch")?.addEventListener("input", async event => {
-  const term = String(event.currentTarget.value || "").trim().toLocaleLowerCase("pt-BR");
-  const { data, error } = await db.from("portal_conteudos").select("*")
-    .eq("section", "biblioteca_digital")
-    .eq("status", "publicado")
-    .order("published_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false });
-  if (error) {
-    console.error("Erro ao buscar livros digitais:", error);
-    return;
-  }
-  const filtered = (data || []).filter(x =>
-    String(x.title || "").toLocaleLowerCase("pt-BR").includes(term)
-  );
-  $("#digitalLibrary").innerHTML = filtered.length
-    ? renderWithShowMore(filtered, book => portalCards([book]), "livros")
-    : '<p class="muted">Nenhum livro encontrado com esse título.</p>';
-});
+$("#digitalBookSearch")?.addEventListener("input", renderDigitalLibrarySearch);
 function setupStudentWorkForm() {
   const form = $("#studentWorkForm");
   if (!form || form.dataset.ready) return;
@@ -1919,7 +1931,7 @@ async function loadPublic() {
         $(target).innerHTML = renderWithShowMore(data || [], item => cards([item], kind), label);
       } else if (kind === "book") {
         window.bookRows = data || [];
-        $(target).innerHTML = renderWithShowMore(window.bookRows, book => cards([book], "book"), "livros");
+        renderPhysicalBookSearch();
       } else {
         window.documentRows = data || [];
         renderPublicDocuments();
@@ -2058,19 +2070,7 @@ $("#globalSearch")?.addEventListener("input",runGlobalSearch);
 // PESQUISA DA BIBLIOTECA
 // ============================================
 
-$("#bookSearch").addEventListener("input", () => {
-  const q = $("#bookSearch").value.toLowerCase();
-
-  const filtered = (window.bookRows || []).filter(x =>
-    (
-      (x.title || "") + " " +
-      (x.author || "") + " " +
-      (x.category || "")
-    ).toLowerCase().includes(q)
-  );
-
-  $("#books").innerHTML = renderWithShowMore(filtered, book => cards([book], "book"), "livros");
-});
+$("#bookSearch")?.addEventListener("input", renderPhysicalBookSearch);
 
 // ============================================
 // ABRIR SOLICITAÇÃO DE EMPRÉSTIMO
