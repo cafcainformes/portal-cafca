@@ -2455,3 +2455,26 @@ fieldset.shirt-question { border:1px solid var(--line); padding:12px; }
 .shirt-order-item dt { font-weight:800; }
 .shirt-order-item dd { margin:0; white-space:pre-wrap; }
 @media(max-width:650px) { .shirt-images { grid-template-columns:1fr; } .shirt-admin-columns { grid-template-columns:1fr; } .shirt-order-item dl { grid-template-columns:1fr; } }
+
+
+/* Editor visual sequencial do formulário de blusas */
+.shirt-builder-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 12px}
+.shirt-builder-heading h3{margin:0 0 5px}
+.shirt-builder-actions{display:flex;gap:8px;flex-wrap:wrap}
+.shirt-builder-actions button,.shirt-block-controls button{padding:9px 12px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer}
+.shirt-form-blocks{display:grid;gap:12px}
+.shirt-builder-block{padding:15px;border:1px solid var(--line);border-radius:6px;background:#fff;display:grid;gap:12px}
+.shirt-block-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.shirt-block-controls>div{display:flex;gap:5px}
+.shirt-block-controls button{padding:5px 9px;font-size:12px}
+.shirt-block-controls button:disabled{opacity:.35;cursor:not-allowed}
+.shirt-builder-block label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.shirt-builder-block input[type=text],.shirt-builder-block textarea,.shirt-builder-block select{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:4px;font:inherit}
+.shirt-block-preview{display:block;max-width:100%;max-height:300px;object-fit:contain;background:#f5f2ed;border-radius:4px}
+.shirt-block-no-image,.shirt-builder-empty{padding:20px;text-align:center;background:#f5f2ed;color:var(--muted);border:1px dashed var(--line)}
+.shirt-block-required{display:flex!important;align-items:center;gap:8px}
+.shirt-block-required input{width:auto}
+.shirt-form-image{margin:18px 0;text-align:center}
+.shirt-form-image img{max-width:100%;max-height:520px;object-fit:contain;border-radius:5px}
+.shirt-form-image figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+@media(max-width:600px){.shirt-builder-heading{align-items:flex-start}.shirt-block-controls{align-items:flex-start;flex-direction:column}.shirt-block-controls>div{flex-wrap:wrap}}
