@@ -2098,8 +2098,10 @@ function runGlobalSearch() {
   if (!input || !target) return;
 
   const term = normalizeSearchText(input.value.trim());
+  const status = $("#globalSearchStatus");
   if (!term) {
     target.innerHTML = "";
+    if (status) status.textContent = "Digite um termo para pesquisar no portal.";
     return;
   }
 
@@ -2118,7 +2120,8 @@ function runGlobalSearch() {
   addRows(window.eventRows, "Agenda", "#agenda", ["title", "description", "location", "event_date"]);
   addRows(window.newsRows, "Notícias e comunicados", "#noticias", ["title", "content", "category"]);
   addRows(window.bookRows, "Biblioteca", "#biblioteca", ["title", "author", "publisher", "category", "status"]);
-  addRows(window.documentRows, "Documentos", "#documentos", ["title", "description"]);
+  addRows(window.documentRows, "Documentos", "#documentos", ["title", "description", "content", "category", "document_type"]);
+  addRows(window.blogPostRows, "Blog do CAFCA", "#blog", ["title", "summary", "content", "author_name", "management"]);
   const sectionInfo = {
     producao: ["Produção estudantil", "#producao"],
     biblioteca_digital: ["Biblioteca Digital", "#biblioteca"],
@@ -2136,8 +2139,18 @@ function runGlobalSearch() {
     addRows([row], info[0], info[1], [
       "title", "summary", "content", "source_url", "author_name", "semester", "management"
     ]);
+    if (row.section === "oportunidades") {
+      const meta = row.extra_links && typeof row.extra_links === "object" ? row.extra_links : {};
+      addRows([{...row, ...meta}], info[0], info[1], [
+        "title", "summary", "content", "source_url", "author_name", "semester", "management",
+        "opportunity_type", "organization", "deadline", "mode", "pay", "hours", "location"
+      ]);
+    }
   });
 
+  if (status) status.textContent = results.length
+    ? results.length + (results.length === 1 ? " resultado encontrado." : " resultados encontrados.") + (results.length > 30 ? " Exibindo os 30 primeiros." : "")
+    : "Nenhum resultado encontrado. Experimente outros termos.";
   target.innerHTML = results.length
     ? results.slice(0, 30).map(item => `<article class="content-card">
         <span class="tag">${esc(item.name)}</span>
