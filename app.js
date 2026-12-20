@@ -3198,12 +3198,88 @@ $("#manageLoans").addEventListener("click", async e => {
 
 // Filtros e exportação confidencial de ocorrências
 let occurrenceRows = []; let filteredOccurrenceRows = [];
+const OCCURRENCE_STATUSES = [
+  ["received", "Recebido"],
+  ["in_analysis", "Em análise"],
+  ["referred", "Encaminhado"],
+  ["resolved", "Resolvido"],
+  ["archived", "Arquivado"]
+];
+
+function occurrenceStatusLabel(value) {
+  return OCCURRENCE_STATUSES.find(([key]) => key === value)?.[1] || value || "Recebido";
+}
+
 function renderOccurrenceRecords(rows) {
   filteredOccurrenceRows = rows || [];
   const target = $("#manageOccurrences");
   $("#occurrenceCount").textContent = filteredOccurrenceRows.length + " ocorrência(s) encontrada(s).";
-  target.innerHTML = filteredOccurrenceRows.length ? filteredOccurrenceRows.map(x => '<article class="manage-item"><strong>' + esc(x.category || "Ocorrência") + '</strong><p><b>Data:</b> ' + esc(date(x.created_at)) + '</p>' + (x.status ? '<p><b>Situação:</b> ' + esc(x.status) + '</p>' : "") + (x.name ? '<p><b>Nome:</b> ' + esc(x.name) + '</p>' : "") + (x.email ? '<p><b>E-mail:</b> ' + esc(x.email) + '</p>' : "") + (x.phone ? '<p><b>Telefone:</b> ' + esc(x.phone) + '</p>' : "") + (x.location ? '<p><b>Local:</b> ' + esc(x.location) + '</p>' : "") + '<p style="white-space:pre-wrap">' + esc(x.description || "") + '</p>' + (x.admin_notes ? '<p><b>Notas administrativas:</b> ' + esc(x.admin_notes) + '</p>' : "") + (x.private_notes ? '<p><b>Notas privadas:</b> ' + esc(x.private_notes) + '</p>' : "") + (x.attachment_url ? '<p><a href="' + esc(safeHttpUrl(x.attachment_url)) + '" target="_blank" rel="noopener noreferrer">Abrir anexo ↗</a></p>' : "") + '<div class="manage-actions"><button type="button" class="danger" data-delete="' + esc(x.id) + '" data-table="occurrences">Excluir</button></div></article>').join("") : '<p class="muted">Nenhuma ocorrência corresponde aos filtros.</p>';
-  target.querySelectorAll("[data-delete]").forEach(b => b.onclick = () => removeRow("occurrences", b.dataset.delete));
+  target.innerHTML = filteredOccurrenceRows.length ? filteredOccurrenceRows.map(x => {
+    const statusValue = x.status || "received";
+    const statusOptions = OCCURRENCE_STATUSES.map(([value, label]) =>
+      '<option value="' + value + '"' + (statusValue === value ? " selected" : "") + '>' + label + '</option>'
+    ).join("");
+    return `
+      <article class="manage-item occurrence-record">
+        <strong>${esc(x.category || "Ocorrência")}</strong>
+        <p><b>Recebido em:</b> ${esc(date(x.created_at))}</p>
+        <p><b>Situação:</b> ${esc(occurrenceStatusLabel(statusValue))}</p>
+        ${x.name ? '<p><b>Nome:</b> ' + esc(x.name) + '</p>' : ""}
+        ${x.email ? '<p><b>E-mail:</b> ' + esc(x.email) + '</p>' : ""}
+        ${x.phone ? '<p><b>Telefone:</b> ' + esc(x.phone) + '</p>' : ""}
+        ${x.location ? '<p><b>Local:</b> ' + esc(x.location) + '</p>' : ""}
+        <p class="occurrence-description" style="white-space:pre-wrap">${esc(x.description || "")}</p>
+        ${x.attachment_url ? '<p><a href="' + esc(safeHttpUrl(x.attachment_url)) + '" target="_blank" rel="noopener noreferrer">Abrir anexo ↗</a></p>' : ""}
+        <details class="occurrence-followup">
+          <summary>Registrar acompanhamento interno</summary>
+          <label>Situação
+            <select data-occurrence-status="${esc(x.id)}">${statusOptions}</select>
+          </label>
+          <label>Encaminhamento / providências
+            <textarea rows="3" maxlength="5000" data-occurrence-admin-notes="${esc(x.id)}" placeholder="Registre apenas as providências necessárias.">${esc(x.admin_notes || "")}</textarea>
+          </label>
+          <label>Notas internas restritas
+            <textarea rows="3" maxlength="5000" data-occurrence-private-notes="${esc(x.id)}" placeholder="Anotações de acesso estritamente administrativo.">${esc(x.private_notes || "")}</textarea>
+          </label>
+          <button type="button" data-occurrence-save="${esc(x.id)}">Salvar acompanhamento</button>
+        </details>
+        <div class="manage-actions">
+          <button type="button" class="danger" data-delete="${esc(x.id)}" data-table="occurrences">Excluir ocorrência</button>
+        </div>
+      </article>
+    `;
+  }).join("") : '<p class="muted">Nenhuma ocorrência corresponde aos filtros.</p>';
+
+  target.querySelectorAll("[data-occurrence-save]").forEach(button => {
+    button.addEventListener("click", async () => {
+      const id = button.dataset.occurrenceSave;
+      const status = target.querySelector('[data-occurrence-status="' + id + '"]').value;
+      const adminNotes = target.querySelector('[data-occurrence-admin-notes="' + id + '"]').value.trim();
+      const privateNotes = target.querySelector('[data-occurrence-private-notes="' + id + '"]').value.trim();
+      button.disabled = true;
+      button.textContent = "Salvando...";
+      const { error } = await db.from("occurrences").update({
+        status,
+        admin_notes: adminNotes || null,
+        private_notes: privateNotes || null
+      }).eq("id", id);
+      if (error) {
+        console.error("Erro ao salvar acompanhamento da ocorrência:", error);
+        alert("Não foi possível salvar o acompanhamento. Verifique sua sessão administrativa e tente novamente.");
+        button.disabled = false;
+        button.textContent = "Salvar acompanhamento";
+        return;
+      }
+      occurrenceRows = occurrenceRows.map(row => row.id === id
+        ? { ...row, status, admin_notes: adminNotes || null, private_notes: privateNotes || null }
+        : row
+      );
+      applyOccurrenceFilters();
+    });
+  });
+  target.querySelectorAll("[data-delete]").forEach(button => {
+    button.onclick = () => removeRow("occurrences", button.dataset.delete);
+  });
 }
 function applyOccurrenceFilters() {
   const cat=$("#occurrenceFilterCategory").value, st=$("#occurrenceFilterStatus").value, from=$("#occurrenceFilterFrom").value, to=$("#occurrenceFilterTo").value;
