@@ -1322,3 +1322,87 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 .blog-review-editor form { display:grid; gap:14px; padding-top:14px; }
 .blog-review-editor textarea { width:100%; box-sizing:border-box; }
 .blog-submission-item { border-left:3px solid #b69a70; }
+
+
+/* Navegação principal: categorias claras e menus suspensos no desktop */
+@media (min-width: 901px) {
+  .topbar { gap: 18px; }
+  .topbar nav { gap: 5px; flex-wrap: nowrap; }
+  .topbar nav .nav-group {
+    display: block;
+    position: relative;
+  }
+  .topbar nav .nav-group-label {
+    display: block;
+    padding: 10px 9px;
+    color: #f5f2ed;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 750;
+  }
+  .topbar nav .nav-group-label::-webkit-details-marker { display: none; }
+  .topbar nav .nav-group-label::after {
+    content: "⌄";
+    margin-left: 6px;
+    color: #d7b7a8;
+  }
+  .topbar nav .nav-group[open] .nav-group-label,
+  .topbar nav .nav-group-label:hover {
+    color: #ef8589;
+  }
+  .topbar nav .nav-group > a {
+    display: block;
+    min-width: 205px;
+    padding: 10px 14px;
+    color: #292929;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .topbar nav .nav-group > a:hover {
+    background: #f5f2ed;
+    color: var(--terra);
+  }
+  .topbar nav .nav-group[open] {
+    background: #292929;
+  }
+  .topbar nav .nav-group[open] > a {
+    position: relative;
+    z-index: 2;
+    background: #fff;
+  }
+  .topbar nav .nav-group[open] > a:last-child {
+    border-radius: 0 0 5px 5px;
+  }
+  .topbar nav .nav-group[open] > a:first-of-type {
+    margin-top: 2px;
+  }
+  .topbar nav .nav-group[open] {
+    border-radius: 5px 5px 0 0;
+  }
+}
+.quick-access-heading { max-width: 760px; }
+.quick-access-intro {
+  max-width: 650px;
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.quick-access-card {
+  min-height: 166px;
+  justify-content: flex-start;
+}
+.quick-access-secondary {
+  row-gap: 12px;
+}
+@media (max-width: 900px) {
+  .topbar nav .nav-group { display: grid; }
+  .topbar nav .nav-group-label { display: block; }
+  .topbar nav .nav-group > a { padding-left: 14px; }
+}
+@media (max-width: 650px) {
+  .quick-access-card { min-height: 0; }
+  .quick-access-intro { font-size: 13px; }
+}
