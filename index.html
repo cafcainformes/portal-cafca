@@ -474,7 +474,14 @@
   <div id="teacherContacts" class="card-grid">
     <p class="muted">Carregando contatos…</p>
   </div>
-</section><section class="section sand" id="oportunidades"><div class="section-title"><div><p class="eyebrow">CAMINHOS E POSSIBILIDADES</p><h2>Oportunidades</h2></div><p>Estágios, empregos, bolsas, pesquisa, extensão e formação.</p></div><div id="portalOpportunities" class="card-grid"><p class="muted">Carregando oportunidades…</p></div></section><section class="section sand" id="biblioteca">
+</section><section class="section sand" id="oportunidades"><div class="section-title"><div><p class="eyebrow">CAMINHOS E POSSIBILIDADES</p><h2>Oportunidades</h2></div><p>Estágios, empregos, bolsas, pesquisa, extensão e formação.</p></div><div class="opportunity-tools">
+  <input id="opportunitySearch" class="search" type="search" placeholder="Buscar bolsa, estágio, pesquisa, instituição..." aria-label="Buscar oportunidades">
+  <select id="opportunityType" class="search" aria-label="Filtrar oportunidades por modalidade">
+    <option value="">Todas as modalidades</option>
+  </select>
+</div>
+<p id="opportunitySearchStatus" class="fineprint" aria-live="polite"></p>
+<div id="portalOpportunities" class="card-grid" aria-live="polite"><p class="muted">Carregando oportunidades…</p></div></section><section class="section sand" id="biblioteca">
   <div class="section-title">
     <div>
       <p class="eyebrow">LEITURA E PARTILHA</p>
