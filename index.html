@@ -77,7 +77,6 @@
       <summary class="nav-group-label">O CAFCA</summary><div class="nav-dropdown">
       <a href="#quem-somos">Quem somos</a>
       <a href="#organizacao-cafca">Como nos organizamos</a>
-      <a href="#gestao-atual">Gestão Lélia Gonzalez</a>
       <a href="#gestoes">Gestões do CAFCA</a>
       <a href="#memoria">Memória institucional</a>
       <a href="#transparencia-cafca">Transparência</a>
@@ -245,12 +244,7 @@
     <a href="#gestoes">Acesse o histórico das gestões e seus registros</a>
   </div>
 </section>
-<section class="section cafca-board" id="gestao-atual">
-  <div class="section-title"><div><p class="eyebrow">CAFCA · GESTÃO 2026/2027</p><h2 id="currentBoardHeading">Gestão Lélia Gonzalez</h2></div><p id="currentBoardDescription">Uma gestão construída por estudantes, com diferentes frentes de atuação e compromisso com a vida acadêmica, a participação e a defesa da universidade pública.</p></div>
-  <div class="board-intro"><p><strong id="currentBoardIntroTitle">Gestão Lélia Gonzalez · 2026/2027</strong></p><p id="currentBoardIntroText">Pluralidade, democracia, acolhimento e construção coletiva orientam o trabalho desta gestão do Centro Acadêmico de Filosofia da UFMG.</p></div>
-  <div class="board-grid" id="currentBoardCards" aria-live="polite"></div>
-  <p class="board-footnote">A composição e as frentes de trabalho podem ser consultadas junto à gestão pelos <a href="#participar">canais oficiais do CAFCA</a>.</p>
-</section>
+
 <section class="section notice-section" id="avisos">
   <div class="section-title">
     <div><p class="eyebrow">INFORMES DO CENTRO ACADÊMICO</p><h2>Avisos e notificações</h2></div>
@@ -686,9 +680,24 @@
   <div id="portalMemoria" class="card-grid">
     <p class="muted">Carregando memória do CAFCA…</p>
   </div>
-</section><section class="section sand" id="gestoes">
+</section><section class="section sand managements-section" id="gestoes">
   <div class="section-title">
     <div><p class="eyebrow">MEMÓRIA INSTITUCIONAL</p><h2>Gestões do CAFCA</h2></div>
+    <p>Conheça a gestão que está construindo o CAFCA hoje e os registros das gerações de estudantes que vieram antes.</p>
+  </div>
+  <div class="management-view-tabs" role="tablist" aria-label="Gestões do CAFCA">
+    <button type="button" role="tab" aria-selected="true" class="active" data-management-view="gestao-atual">Gestão atual</button>
+    <button type="button" role="tab" aria-selected="false" data-management-view="managementHistoryPublic">Histórico das gestões</button>
+  </div>
+  <div class="management-view-panel active cafca-board" id="gestao-atual">
+  <div class="section-title"><div><p class="eyebrow">CAFCA · GESTÃO 2026/2027</p><h2 id="currentBoardHeading">Gestão Lélia Gonzalez</h2></div><p id="currentBoardDescription">Uma gestão construída por estudantes, com diferentes frentes de atuação e compromisso com a vida acadêmica, a participação e a defesa da universidade pública.</p></div>
+  <div class="board-intro"><p><strong id="currentBoardIntroTitle">Gestão Lélia Gonzalez · 2026/2027</strong></p><p id="currentBoardIntroText">Pluralidade, democracia, acolhimento e construção coletiva orientam o trabalho desta gestão do Centro Acadêmico de Filosofia da UFMG.</p></div>
+  <div class="board-grid" id="currentBoardCards" aria-live="polite"></div>
+  <p class="board-footnote">A composição e as frentes de trabalho podem ser consultadas junto à gestão pelos <a href="#participar">canais oficiais do CAFCA</a>.</p>
+</div>
+  <div class="management-view-panel" id="managementHistoryPublic">
+  <div class="section-title">
+    <div><p class="eyebrow">MEMÓRIA INSTITUCIONAL</p><h2>Histórico das gestões</h2></div>
     <p>Conheça as pessoas, as propostas, as lutas e as realizações que construíram a história do nosso Centro Acadêmico.</p>
   </div>
   <p class="fineprint">Uma iniciativa da Gestão Lélia Gonzalez (2026–2027), em reconhecimento às gerações de estudantes que construíram a história do CAFCA. Um compromisso com a preservação da nossa memória, o respeito às gestões anteriores e a continuidade das lutas e conquistas do Centro Acadêmico.</p>
@@ -698,6 +707,7 @@
     <p id="managementSearchStatus" class="memory-search-status" aria-live="polite">O histórico é ampliado continuamente com a colaboração de estudantes e ex-estudantes.</p>
   </div>
   <div id="publicManagements" class="management-history-grid"><p class="muted">Carregando histórico das gestões…</p></div>
+</div>
 </section><section class="section" id="participar">
   <div class="section-title">
     <div>
@@ -946,7 +956,6 @@
 
   <div class="admin-tabs" role="tablist" aria-label="Seções administrativas">
     <button type="button" role="tab" id="admin-tab-tab-overview" aria-controls="tab-overview" aria-selected="true" tabindex="0" class="active">Visão geral</button>
-    <button type="button" role="tab" id="admin-tab-tab-current-management" aria-controls="tab-current-management" aria-selected="false" tabindex="-1">Gestão atual</button>
     <button type="button" role="tab" id="admin-tab-tab-notifications" aria-controls="tab-notifications" aria-selected="false" tabindex="-1">Central de Notificações</button>
     <button type="button" role="tab" id="admin-tab-tab-events" aria-controls="tab-events" aria-selected="false" tabindex="-1">Agenda</button>
     <button type="button" role="tab" id="admin-tab-tab-news" aria-controls="tab-news" aria-selected="false" tabindex="-1">Notícias e comunicados</button>
@@ -1137,7 +1146,25 @@
 
 
 <div id="tab-management-history" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-management-history" tabindex="0">
-  <h3>Acervo histórico das gestões</h3>
+  <div class="management-view-tabs admin-management-view-tabs" role="tablist" aria-label="Gerenciamento das gestões">
+    <button type="button" role="tab" aria-selected="true" class="active" data-admin-management-view="managementCurrentEditor">Gestão atual</button>
+    <button type="button" role="tab" aria-selected="false" data-admin-management-view="managementHistoryEditor">Histórico das gestões</button>
+  </div>
+  <div class="management-subpanel active" id="managementCurrentEditor">
+    <h3>Gestão atual</h3>
+    <p class="fineprint">Edite a apresentação, crie diretorias e organize os integrantes. Cadastre uma pessoa por linha no formato <strong>Nome | função</strong>. A ordem dos blocos define a ordem dos cards no site.</p>
+    <form id="currentManagementForm" class="form-card">
+      <div class="form-grid"><label>Nome da gestão<input name="name" maxlength="120" required></label><label>Período<input name="period" maxlength="40" required placeholder="2026/2027"></label></div>
+      <label>Descrição ao lado do título<textarea name="description" rows="2" maxlength="1000"></textarea></label>
+      <label>Título do quadro de apresentação<input name="intro_title" maxlength="160"></label>
+      <label>Texto de apresentação<textarea name="intro_text" rows="3" maxlength="1200"></textarea></label>
+      <div class="current-board-editor-heading"><div><h3>Diretorias e integrantes</h3><p class="fineprint">Adicione quantos cards precisar e reorganize-os.</p></div><button type="button" id="addCurrentBoardCard" class="btn btn-outline">＋ Adicionar diretoria</button></div>
+      <div id="currentBoardEditor" class="current-board-editor"></div>
+      <button type="submit" class="btn btn-primary">Salvar composição da gestão</button><p id="currentManagementStatus" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <div class="management-subpanel" id="managementHistoryEditor">
+  <h3>Histórico das gestões</h3>
   <p class="fineprint">Cadastre cada gestão, organize a ordem de exibição e publique somente quando as informações estiverem revisadas. Os campos podem ser completados aos poucos.</p>
   <div class="admin-columns">
     <form id="managementHistoryForm" class="form-card">
@@ -1164,18 +1191,6 @@
   </div>
 </div>
 
-  <div id="tab-current-management" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-current-management" tabindex="0">
-    <h3>Composição da gestão atual</h3><p class="fineprint">Edite a apresentação, crie diretorias e organize os integrantes. Cadastre uma pessoa por linha no formato <strong>Nome | função</strong>. A ordem dos blocos define a ordem dos cards no site.</p>
-    <form id="currentManagementForm" class="form-card">
-      <div class="form-grid"><label>Nome da gestão<input name="name" maxlength="120" required></label><label>Período<input name="period" maxlength="40" required placeholder="2026/2027"></label></div>
-      <label>Descrição ao lado do título<textarea name="description" rows="2" maxlength="1000"></textarea></label>
-      <label>Título do quadro de apresentação<input name="intro_title" maxlength="160"></label>
-      <label>Texto de apresentação<textarea name="intro_text" rows="3" maxlength="1200"></textarea></label>
-      <div class="current-board-editor-heading"><div><h3>Diretorias e integrantes</h3><p class="fineprint">Adicione quantos cards precisar e reorganize-os.</p></div><button type="button" id="addCurrentBoardCard" class="btn btn-outline">＋ Adicionar diretoria</button></div>
-      <div id="currentBoardEditor" class="current-board-editor"></div>
-      <button type="submit" class="btn btn-primary">Salvar composição da gestão</button><p id="currentManagementStatus" class="status" role="status" aria-live="polite"></p>
-    </form>
-  </div>
   <div id="tab-freshers" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-freshers" tabindex="0">
     <h3>Espaço dos calouros</h3>
     <p class="fineprint">Área exclusiva para a gestão cadastrar e atualizar as boas-vindas, orientações e materiais destinados às pessoas que estão chegando à Filosofia. Apenas o título é obrigatório; campos vazios não aparecem no site.</p>
