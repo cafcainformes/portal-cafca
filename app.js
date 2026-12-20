@@ -231,20 +231,33 @@ async function uploadContentImage(file) {
 // MENU E NAVEGAÇÃO
 // ============================================
 
-$("#menuToggle").onclick = () => {
-  const nav = $("#mainNav");
-  const button = $("#menuToggle");
-  const isOpen = nav.classList.toggle("open");
-  button.setAttribute("aria-expanded", String(isOpen));
-  button.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+const mainNav = $("#mainNav");
+const menuToggle = $("#menuToggle");
+
+function closeMainNav({ returnFocus = false } = {}) {
+  mainNav.classList.remove("open");
+  mainNav.querySelectorAll("details.nav-group[open]").forEach(group => group.removeAttribute("open"));
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute("aria-label", "Abrir menu");
+  menuToggle.textContent = "☰";
+  if (returnFocus) menuToggle.focus();
+}
+
+menuToggle.onclick = () => {
+  const isOpen = mainNav.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+  menuToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+  menuToggle.textContent = isOpen ? "×" : "☰";
 };
 
-$("#mainNav").querySelectorAll("a[href^='#']").forEach(link => {
-  link.addEventListener("click", () => {
-    $("#mainNav").classList.remove("open");
-    $("#menuToggle").setAttribute("aria-expanded", "false");
-    $("#menuToggle").setAttribute("aria-label", "Abrir menu");
-  });
+mainNav.querySelectorAll("a[href^='#']").forEach(link => {
+  link.addEventListener("click", () => closeMainNav());
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && mainNav.classList.contains("open")) {
+    closeMainNav({ returnFocus: true });
+  }
 });
 
 $("#openLogin").onclick = () => {
