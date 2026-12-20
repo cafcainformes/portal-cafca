@@ -1367,12 +1367,9 @@
           <label>Fechamento dos pedidos<input name="closes_at" type="datetime-local" required></label>
         </div>
         <label>Informações de preços, pagamento e condições<textarea name="price_info" rows="5" placeholder="Valores, pedido mínimo, condições de pagamento..."></textarea></label>
-        <label>Imagens dos modelos, tamanhos e cores<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-        <div id="shirtCampaignImages" class="shirt-admin-images"></div>
-        <label>Perguntas personalizadas
-          <textarea name="questions" rows="8" placeholder="Turno | select | Manhã, Noite&#10;Modelo | checkbox | Filosofia, φιλοσοφία&#10;Tamanho | select | PP, P, M, G, GG, XG&#10;Cor | select | Preto, Branco, Azul-marinho"></textarea>
-        </label>
-        <p class="fineprint">Uma pergunta por linha, no formato: Pergunta | tipo | opções separadas por vírgula. Tipos: text, select ou checkbox. Nome e telefone já são solicitados automaticamente.</p>
+        <div class="shirt-builder-heading"><div><h3>Monte seu formulário</h3><p class="fineprint">Adicione imagens e perguntas na ordem em que deseja apresentá-las aos estudantes.</p></div><div class="shirt-builder-actions"><button type="button" id="shirtAddQuestion">＋ Adicionar pergunta</button><button type="button" id="shirtAddImage">＋ Adicionar imagem</button></div></div>
+        <div id="shirtFormBlocks" class="shirt-form-blocks"></div>
+        <p class="fineprint">Você pode alternar imagens e perguntas livremente. Nome completo, telefone e e-mail já aparecem no formulário público.</p>
         <label class="shirt-publish-toggle"><input name="published" type="checkbox"> Deixar a campanha visível no site</label>
         <button type="submit" class="btn btn-primary">Salvar campanha</button>
         <p id="shirtCampaignAdminStatus" class="status" aria-live="polite"></p>
