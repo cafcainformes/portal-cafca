@@ -4084,12 +4084,24 @@ $("#documentForm").onsubmit = async e => {
   const button = form.querySelector('button[type="submit"]');
   const f = new FormData(form);
   const file = f.get("file");
+  const allowedDocumentTypes = new Set(["application/pdf","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.ms-excel","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","application/vnd.ms-powerpoint","application/vnd.openxmlformats-officedocument.presentationml.presentation","text/plain","text/csv"]);
   const rawDriveUrl = String(f.get("drive_url") || "").trim();
   const drive_url = rawDriveUrl ? safeHttpUrl(rawDriveUrl) : null;
 
   if (rawDriveUrl && !drive_url) {
     alert("O link do Google Drive deve começar com http:// ou https://.");
     return;
+  }
+
+  if (file?.size) {
+    if (!allowedDocumentTypes.has(file.type)) {
+      alert("Formato não permitido. Envie PDF, Word, Excel, PowerPoint, TXT ou CSV.");
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      alert("O arquivo deve ter no máximo 25 MB.");
+      return;
+    }
   }
 
   button.disabled = true;
