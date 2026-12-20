@@ -1075,7 +1075,7 @@ function loadBlogFromRows(rows) {
   openBlogFromHash();
 }
 function openBlogFromHash() {
-  const match = location.hash.match(/^#blog\/[^-]*-([0-9a-f-]{36})$/i) || location.hash.match(/^#blog\/.*?([0-9a-f]{8}-[0-9a-f-]{27})$/i);
+  const match = location.hash.match(/^#blog\/.*-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
   if (!match) return;
   const row = (window.blogPostRows || []).find(item => String(item.id) === match[1]);
   if (row) openBlogArticle(row.id,false);
