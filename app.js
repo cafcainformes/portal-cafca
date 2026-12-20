@@ -994,7 +994,7 @@ function blogCard(row, featured=false) {
 function renderBlogPosts(rows) {
   const target = $("#blogPosts"), featuredTarget = $("#blogFeatured"), empty = $("#blogEmpty");
   if (!target || !featuredTarget) return;
-  const search = String($("#blogSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
+  const search = normalizeLibrarySearch($("#blogSearch")?.value);
   const category = String($("#blogCategory")?.value || "");
   const categories = [...new Set((window.blogPostRows || []).map(row => row.management).filter(Boolean))].sort((a,b) => a.localeCompare(b,"pt-BR"));
   const select = $("#blogCategory");
@@ -1005,17 +1005,23 @@ function renderBlogPosts(rows) {
   }
   const activeCategory = String($("#blogCategory")?.value || category);
   const filtered = rows.filter(row => {
-    const haystack = [row.title,row.summary,row.content,row.author_name,row.management].join(" ").toLocaleLowerCase("pt-BR");
+    const haystack = normalizeLibrarySearch([row.title,row.summary,row.content,row.author_name,row.management].join(" "));
     return (!search || haystack.includes(search)) && (!activeCategory || row.management === activeCategory);
   });
   featuredTarget.innerHTML = "";
   target.innerHTML = "";
   if (!filtered.length) {
     if (empty) empty.hidden = false;
+    const status = $("#blogSearchStatus");
+    if (status) status.textContent = "Nenhuma publicação encontrada.";
     target.hidden = true;
     return;
   }
   if (empty) empty.hidden = true;
+  const status = $("#blogSearchStatus");
+  if (status) status.textContent = (search || activeCategory)
+    ? filtered.length + (filtered.length === 1 ? " publicação encontrada." : " publicações encontradas.")
+    : filtered.length + (filtered.length === 1 ? " publicação no Blog." : " publicações no Blog.");
   target.hidden = false;
   if (!search && !activeCategory) {
     featuredTarget.innerHTML = blogCard(filtered[0],true);
