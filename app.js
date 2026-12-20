@@ -2312,12 +2312,6 @@ async function publicForm(id, table, required, statusId) {
       return;
     }
 
-    if (isOccurrence && !payload.email && !payload.phone) {
-      status.textContent =
-        "Informe um e-mail ou telefone para que o CAFCA possa entrar em contato, se necessário.";
-      return;
-    }
-
     if (button) button.disabled = true;
     status.textContent = "Enviando sua mensagem...";
 
