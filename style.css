@@ -2084,3 +2084,35 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 @media(max-width:650px) {
   #producao .production-tools { grid-template-columns: 1fr; }
 }
+
+
+/* Oportunidades: busca e filtros */
+#oportunidades .opportunity-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(210px, .7fr);
+  gap: 12px;
+  margin: 24px 0 8px;
+}
+#oportunidades .opportunity-tools .search { min-width: 0; width: 100%; }
+#oportunidades #opportunitySearchStatus { min-height: 18px; margin: 8px 0 16px; }
+#oportunidades .content-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+#oportunidades .content-card h3 { margin: 0; }
+#oportunidades .content-card > p { margin: 0; }
+#oportunidades .content-card .card-details { width: 100%; margin-top: auto; }
+#oportunidades .content-card .card-details summary {
+  color: var(--terra);
+  font-size: 13px;
+  font-weight: 750;
+}
+#oportunidades :focus-visible {
+  outline: 3px solid #a7192055;
+  outline-offset: 3px;
+}
+@media(max-width:650px) {
+  #oportunidades .opportunity-tools { grid-template-columns: 1fr; }
+}
