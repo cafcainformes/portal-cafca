@@ -2258,3 +2258,51 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   #transparencia-cafca .transparency-grid { grid-template-columns: 1fr; }
   #transparencia-cafca .transparency-card { min-height: 0; }
 }
+
+
+/* Acessibilidade: foco visível, alvos de toque e leitura em dispositivos móveis */
+:focus-visible {
+  outline: 3px solid #171717 !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #f0c078;
+}
+:target { scroll-margin-top: 100px; }
+button, a, summary, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+@media (max-width: 900px) {
+  html { scroll-padding-top: 96px; }
+  .admin-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scroll-snap-type: x proximity;
+    padding: 3px 2px 10px;
+  }
+  .admin-tabs button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 650px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select, textarea {
+    font-size: 16px !important;
+  }
+  .form-card input:not([type="checkbox"]):not([type="radio"]),
+  .form-card select,
+  .form-card textarea,
+  .login-card input:not([type="checkbox"]) {
+    min-height: 44px;
+  }
+  .form-card textarea { min-height: 110px; }
+  .btn, .menu, .install-app-button, .top-admin {
+    min-height: 44px;
+  }
+  .admin-tabs button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+}
