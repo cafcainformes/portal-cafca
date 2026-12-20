@@ -536,7 +536,16 @@
     <p>Um espaço para compartilhar trabalhos, pesquisas, ensaios, resenhas e reflexões filosóficas produzidas por estudantes da graduação.</p>
   </div>
 
-  <div id="portalProducao" class="card-grid">
+  <div class="production-tools">
+    <input id="productionSearch" class="search" type="search" placeholder="Buscar por título, autoria ou tema..." aria-label="Buscar produções estudantis">
+    <select id="productionType" class="search" aria-label="Filtrar por tipo de produção">
+      <option value="">Todos os formatos</option>
+      <option>Trabalho acadêmico</option><option>Pesquisa</option><option>Ensaio</option>
+      <option>Resenha</option><option>Reflexão filosófica</option><option>Outro</option>
+    </select>
+  </div>
+  <p id="productionSearchStatus" class="fineprint" aria-live="polite"></p>
+  <div id="portalProducao" class="card-grid" aria-live="polite">
     <p class="muted">Carregando produções estudantis…</p>
   </div>
 
