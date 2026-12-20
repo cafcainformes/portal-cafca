@@ -940,11 +940,11 @@
   <a href="#inicio">Voltar ao início ↑</a>
 </footer>
 
-<dialog id="loginDialog">
+<dialog id="loginDialog" aria-labelledby="loginDialogTitle">
   <form id="loginForm" class="login-card">
     <button type="button" id="closeLogin" class="close" aria-label="Fechar">×</button>
     <p class="eyebrow">ÁREA RESTRITA</p>
-    <h2>Administração do portal</h2>
+    <h2 id="loginDialogTitle">Administração do portal</h2>
 
     <label>E-mail
       <input name="email" type="email" autocomplete="username" required>
@@ -960,7 +960,7 @@
     </label>
 
     <button class="btn btn-primary">Entrar</button>
-    <p id="loginStatus" class="status"></p>
+    <p id="loginStatus" class="status" role="status" aria-live="polite"></p>
     <button type="button" id="forgotPassword" class="text-button">Esqueci minha senha</button>
   </form>
 </dialog>
