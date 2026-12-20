@@ -575,8 +575,31 @@ button, input, select, textarea { max-width: 100%; }
 
 
 /* Expansão uniforme das listas públicas do portal */
-.show-more-details[open] > summary { font-size: 0; }
-.show-more-details[open] > summary::after { content: "− Ver menos"; font-size: 13px; }
+.show-more-details > summary {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 18px;
+}
+.show-more-details > summary:focus-visible {
+  outline: 3px solid var(--terra);
+  outline-offset: 3px;
+}
+.show-more-details > summary .show-more-count {
+  font-weight: 600;
+}
+.show-more-details > summary::after {
+  content: "+";
+  margin-left: 2px;
+  font-weight: 800;
+}
+.show-more-details[open] > summary::after {
+  content: "−";
+}
 .show-more-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .show-more-grid.card-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 
