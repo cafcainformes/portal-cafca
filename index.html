@@ -260,6 +260,29 @@
   <div class="blog-archive-heading"><h3>Mais leituras</h3><span>ARTIGOS E REFLEXÕES</span></div>
   <div id="blogPosts" class="blog-grid" aria-live="polite"><p class="muted">Carregando publicações…</p></div>
   <p id="blogEmpty" class="muted blog-empty" hidden>Nenhuma publicação encontrada com esses filtros.</p>
+  <details class="blog-submit-details">
+    <summary>Quer publicar um texto no Blog do CAFCA?</summary>
+    <div class="blog-submit-content">
+      <h3>Compartilhe suas ideias com a comunidade</h3>
+      <p>Recebemos ensaios, reflexões, artigos, relatos de pesquisa, resenhas e textos sobre Filosofia, universidade, cultura e movimento estudantil. Todas as contribuições passam por avaliação editorial antes de qualquer publicação.</p>
+      <form id="blogSubmissionForm" class="form-card">
+        <div class="cafca-form-trap" aria-hidden="true"><label>Deixe este campo vazio<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+        <div class="form-grid">
+          <label>Seu nome<input name="author_name" maxlength="150" required></label>
+          <label>E-mail para contato<input name="author_email" type="email" maxlength="254" required></label>
+          <label>Categoria<select name="category" required><option value="">Selecione</option><option>Filosofia</option><option>Universidade</option><option>Movimento estudantil</option><option>Cultura</option><option>Produção estudantil</option><option>CAFCA</option></select></label>
+          <label>Link complementar (opcional)<input name="source_url" type="url" placeholder="Link para publicação, pesquisa ou referência"></label>
+        </div>
+        <label>Título do texto<input name="title" maxlength="220" required></label>
+        <label>Apresentação breve<textarea name="summary" rows="3" maxlength="1000" required placeholder="Conte em poucas linhas sobre o que é o texto."></textarea></label>
+        <label>Texto completo<textarea name="content" rows="12" maxlength="30000" required placeholder="Compartilhe seu texto..."></textarea></label>
+        <label class="blog-consent"><input type="checkbox" name="consent" required> Confirmo que sou autor(a) do texto ou tenho autorização para enviá-lo e concordo com a avaliação editorial pelo CAFCA. A publicação só ocorrerá após aprovação.</label>
+        <p class="fineprint">Seu e-mail será utilizado apenas para contato sobre a submissão e não será exibido no Blog. O envio não garante publicação; a equipe poderá entrar em contato para ajustes.</p>
+        <button type="submit" class="btn btn-primary">Enviar para avaliação editorial</button>
+        <p id="blogSubmissionStatus" class="status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </details>
 </section>
 <dialog id="blogArticleDialog" class="blog-article-dialog" aria-labelledby="blogArticleTitle">
   <div class="blog-article-shell"><button type="button" class="blog-dialog-close" data-blog-close aria-label="Fechar artigo">×</button><div id="blogArticleContent"></div></div>
@@ -996,7 +1019,7 @@
         <p class="fineprint">Se desmarcar, o texto ficará salvo como rascunho e não aparecerá publicamente.</p>
         <button type="submit" class="btn btn-primary">Salvar publicação</button><p id="blogPostStatus" class="status" role="status"></p>
       </form>
-      <div><h3>Publicações do Blog</h3><p class="fineprint">Gerencie artigos, altere entre rascunho e publicado ou exclua registros.</p><div id="manageBlogPosts" class="manage-list"></div></div>
+      <div><h3>Publicações do Blog</h3><p class="fineprint">Gerencie artigos, altere entre rascunho e publicado ou exclua registros.</p><div id="manageBlogPosts" class="manage-list"></div><h3 style="margin-top:30px;">Textos enviados pela comunidade</h3><p class="fineprint">Leia as contribuições, faça os ajustes editoriais necessários e só então publique. Os e-mails ficam visíveis apenas no painel.</p><div id="manageBlogSubmissions" class="manage-list"></div></div>
     </div>
   </div>
   <div id="tab-books" class="admin-tab">
