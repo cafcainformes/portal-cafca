@@ -317,7 +317,7 @@ adminTabButtons.forEach((button, index) => {
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
     });
-    document.querySelectorAll(".admin-tab").forEach(panel => {
+    document.querySelectorAll(".admin-area > .admin-tab").forEach(panel => {
       const selected = panel.id === button.getAttribute("aria-controls");
       panel.classList.toggle("active", selected);
     });
@@ -333,6 +333,25 @@ adminTabButtons.forEach((button, index) => {
     event.preventDefault();
     adminTabButtons[next].focus();
     adminTabButtons[next].click();
+  });
+});
+
+
+document.querySelectorAll(".management-view-tabs").forEach(tablist => {
+  tablist.addEventListener("click", event => {
+    const button = event.target.closest("button[data-management-view],button[data-admin-management-view]");
+    if (!button || !tablist.contains(button)) return;
+    const admin = button.hasAttribute("data-admin-management-view");
+    const targetId = button.getAttribute(admin ? "data-admin-management-view" : "data-management-view");
+    tablist.querySelectorAll("button").forEach(tab => {
+      const selected = tab === button;
+      tab.classList.toggle("active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+    });
+    const container = tablist.parentElement;
+    container.querySelectorAll(admin ? ".management-subpanel" : ".management-view-panel").forEach(panel => {
+      panel.classList.toggle("active", panel.id === targetId);
+    });
   });
 });
 
