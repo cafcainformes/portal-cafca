@@ -959,7 +959,7 @@ document.addEventListener("keydown", event => {
 
 // NOVAS SEÇÕES DO PORTAL CAFCA
 const portalSections = {
-  producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
+  noticias: "#blogPosts", producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
   ufmg: "#portalUfmg", memoria: "#portalMemoria",
   calouros: "#portalCalouros", oportunidades: "#portalOpportunities", contatos_fafich: "#portalFafichContacts", atas_assembleias: "#portalMinutes", comunicacao_gestao: "#portalManagementComms"
 };
@@ -968,6 +968,70 @@ const portalSectionNames = {
   ufmg: "Informações UFMG", memoria: "Memória do CAFCA",
   calouros: "Espaço dos calouros", oportunidades: "Oportunidades", contatos_fafich: "Contatos institucionais da FAFICH", atas_assembleias: "Atas e assembleias", comunicacao_gestao: "Comunicação da gestão"
 };
+
+function renderBlogPosts(rows) {
+  const target = $("#blogPosts");
+  if (!target) return;
+  const search = String($("#blogSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
+  const category = String($("#blogCategory")?.value || "");
+  const categories = [...new Set(rows.map(row => row.management).filter(Boolean))].sort((a,b) => a.localeCompare(b,"pt-BR"));
+  const select = $("#blogCategory");
+  if (select) {
+    const current = select.value;
+    select.innerHTML = '<option value="">Todas as categorias</option>' + categories.map(item => '<option value="' + esc(item) + '">' + esc(item) + '</option>').join("");
+    select.value = categories.includes(current) ? current : "";
+  }
+  const activeCategory = String($("#blogCategory")?.value || category);
+  const filtered = rows.filter(row => {
+    const haystack = [row.title,row.summary,row.content,row.author_name,row.management].join(" ").toLocaleLowerCase("pt-BR");
+    return (!search || haystack.includes(search)) && (!activeCategory || row.management === activeCategory);
+  });
+  if (!filtered.length) {
+    target.innerHTML = '<p class="muted">Ainda não há publicações nesta categoria. Em breve, novas ideias estarão por aqui.</p>';
+    return;
+  }
+  target.innerHTML = filtered.map((row,index) => {
+    const image = safeHttpUrl(row.image_url);
+    const stamp = row.published_at || row.created_at;
+    const dateLabel = stamp ? new Date(stamp).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : "";
+    return '<article class="blog-card ' + (index === 0 && !search && !activeCategory ? "blog-card-featured" : "") + '">' +
+      (image ? '<img class="blog-card-image" src="' + esc(image) + '" alt="" loading="lazy">' : '<div class="blog-card-placeholder">CAFCA · IDEIAS EM CIRCULAÇÃO</div>') +
+      '<div class="blog-card-body"><span class="blog-category">' + esc(row.management || "Blog do CAFCA") + '</span>' +
+      '<h3>' + esc(row.title || "Publicação sem título") + '</h3>' +
+      (row.summary ? '<p class="blog-card-summary">' + esc(row.summary) + '</p>' : '') +
+      '<p class="blog-byline">' + (row.author_name ? 'Por ' + esc(row.author_name) : '') + (dateLabel ? (row.author_name ? ' · ' : '') + esc(dateLabel) : '') + '</p>' +
+      '<button type="button" class="text-button blog-read-button" data-blog-open="' + esc(row.id) + '">Ler artigo ↗</button></div></article>';
+  }).join("");
+  target.querySelectorAll("[data-blog-open]").forEach(button => button.addEventListener("click", () => openBlogArticle(button.dataset.blogOpen)));
+}
+function openBlogArticle(id) {
+  const row = (window.blogPostRows || []).find(item => String(item.id) === String(id));
+  const dialog = $("#blogArticleDialog"), target = $("#blogArticleContent");
+  if (!row || !dialog || !target) return;
+  const image = safeHttpUrl(row.image_url), source = safeHttpUrl(row.source_url);
+  const stamp = row.published_at || row.created_at;
+  const dateLabel = stamp ? new Date(stamp).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : "";
+  target.innerHTML = '<span class="blog-category">' + esc(row.management || "Blog do CAFCA") + '</span>' +
+    '<h2 id="blogArticleTitle">' + esc(row.title) + '</h2>' +
+    (row.summary ? '<p class="blog-article-lead">' + esc(row.summary) + '</p>' : '') +
+    '<p class="blog-byline">' + (row.author_name ? 'Por ' + esc(row.author_name) : '') + (dateLabel ? (row.author_name ? ' · ' : '') + esc(dateLabel) : '') + '</p>' +
+    (image ? '<img class="blog-article-cover" src="' + esc(image) + '" alt="">' : '') +
+    '<div class="blog-article-text">' + esc(row.content || "").replace(/\n/g,"<br>") + '</div>' +
+    (source ? '<p class="blog-source"><a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Acessar referência complementar ↗</a></p>' : '');
+  dialog.showModal();
+}
+function loadBlogFromRows(rows) {
+  const published = rows.filter(row => row.section === "noticias" && row.status === "publicado")
+    .sort((a,b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
+  window.blogPostRows = published;
+  renderBlogPosts(published);
+}
+$("#blogSearch")?.addEventListener("input", () => renderBlogPosts(window.blogPostRows || []));
+$("#blogCategory")?.addEventListener("change", () => renderBlogPosts(window.blogPostRows || []));
+$("#blogArticleDialog")?.addEventListener("click", event => {
+  if (event.target === event.currentTarget || event.target.closest("[data-blog-close]")) event.currentTarget.close();
+});
+
 function safeHttpUrl(value) {
   try {
     const url = new URL(String(value || ""));
@@ -1064,6 +1128,7 @@ async function loadPortalPublic() {
     return;
   }
   window.portalContentRows = data || [];
+  loadBlogFromRows(data || []);
   for (const [section, sel] of Object.entries(portalSections)) {
     const el = $(sel);
     if (!el) continue;
@@ -1189,6 +1254,11 @@ function renderPortalAdmin(rows = []) {
   });
   const labels = { pendente:"Pendente de avaliação", aprovado:"Aprovado — aguardando publicação", publicado:"Publicado", recusado:"Recusado" };
   const digitalBooks = ordered.filter(x => x.section === "biblioteca_digital");
+  const blogPosts = ordered.filter(x => x.section === "noticias");
+  const blogTarget = $("#manageBlogPosts");
+  if (blogTarget) blogTarget.innerHTML = blogPosts.length ? blogPosts.map(row =>
+    '<article class="manage-item"><div class="notification-meta"><span class="tag">' + esc(row.management || "Sem categoria") + '</span><span class="notification-state ' + (row.status === "publicado" ? "is-published" : "is-draft") + '">' + (row.status === "publicado" ? "Publicado" : "Rascunho") + '</span></div><strong>' + esc(row.title || "Sem título") + '</strong><p>' + esc(row.summary || "") + '</p><small>' + esc(row.author_name || "Autoria não informada") + '</small><div class="manage-actions"><button type="button" data-blog-toggle="' + esc(row.id) + '" data-status="' + esc(row.status) + '">' + (row.status === "publicado" ? "Retirar do Blog" : "Publicar") + '</button><button type="button" class="danger" data-blog-delete="' + esc(row.id) + '">Excluir</button></div></article>'
+  ).join("") : '<p class="muted">Nenhuma publicação cadastrada.</p>';
   const freshers = ordered.filter(x => x.section === "calouros").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
   const minutes = ordered.filter(x => x.section === "atas_assembleias").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
   const managementComms = ordered.filter(x => x.section === "comunicacao_gestao").sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0));
@@ -3557,6 +3627,70 @@ async function insertForm(id, table, transform = {}) {
 
 insertForm("#eventForm", "events");
 insertForm("#newsForm", "news");
+
+function setupBlogAdminForm() {
+  const form = $("#blogPostForm");
+  if (!form || form.dataset.ready) return;
+  form.dataset.ready = "true";
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const title = String(data.get("title") || "").trim();
+    const summary = String(data.get("summary") || "").trim();
+    const content = String(data.get("content") || "").trim();
+    const author_name = String(data.get("author_name") || "").trim();
+    const management = String(data.get("management") || "").trim();
+    const imageRaw = String(data.get("image_url") || "").trim();
+    const sourceRaw = String(data.get("source_url") || "").trim();
+    const image_url = imageRaw ? safeHttpUrl(imageRaw) : null;
+    const source_url = sourceRaw ? safeHttpUrl(sourceRaw) : null;
+    const status = $("#blogPostStatus");
+    if (!title || !summary || !content || !author_name || !management) {
+      status.textContent = "Preencha título, resumo, autoria, categoria e texto completo."; return;
+    }
+    if ((imageRaw && !image_url) || (sourceRaw && !source_url)) {
+      status.textContent = "Confira os links: use endereços iniciados em http:// ou https://."; return;
+    }
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true; status.textContent = "Salvando publicação...";
+    try {
+      const publish = data.get("publish_now") === "on";
+      const { error } = await db.from("portal_conteudos").insert({
+        section:"noticias", title, summary, content, author_name, management, image_url, source_url,
+        status: publish ? "publicado" : "pendente", published_at: publish ? new Date().toISOString() : null
+      });
+      if (error) throw error;
+      form.reset();
+      status.textContent = publish ? "Artigo publicado no Blog do CAFCA." : "Rascunho salvo no painel administrativo.";
+      await loadPublic(); await loadAdmin();
+    } catch (error) {
+      console.error("Erro ao salvar artigo do Blog:", error);
+      status.textContent = "Não foi possível salvar: " + (error.message || "tente novamente.");
+    } finally { button.disabled = false; }
+  });
+  $("#manageBlogPosts")?.addEventListener("click", async event => {
+    const toggle = event.target.closest("[data-blog-toggle]");
+    const remove = event.target.closest("[data-blog-delete]");
+    const id = toggle?.dataset.blogToggle || remove?.dataset.blogDelete;
+    if (!id) return;
+    if (remove && !confirm("Excluir definitivamente esta publicação do Blog?")) return;
+    try {
+      const query = remove
+        ? db.from("portal_conteudos").delete().eq("id", id).eq("section", "noticias")
+        : db.from("portal_conteudos").update({
+            status: toggle.dataset.status === "publicado" ? "pendente" : "publicado",
+            published_at: toggle.dataset.status === "publicado" ? null : new Date().toISOString()
+          }).eq("id", id).eq("section", "noticias");
+      const { error } = await query;
+      if (error) throw error;
+      await loadPublic(); await loadAdmin();
+    } catch (error) {
+      alert("Não foi possível atualizar a publicação: " + (error.message || "tente novamente."));
+    }
+  });
+}
+
+setupBlogAdminForm();
 insertForm("#bookForm", "books");
 
 // ============================================
