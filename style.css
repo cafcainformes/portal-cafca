@@ -2219,3 +2219,42 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 @media(max-width:520px) {
   #gestao-atual .board-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Transparência: caminhos de consulta */
+#transparencia-cafca .transparency-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px; margin-top: 26px;
+}
+#transparencia-cafca .transparency-card {
+  display: flex; flex-direction: column; align-items: flex-start;
+  min-height: 220px; padding: 22px; border: 1px solid var(--line);
+  border-radius: 5px; background: var(--surface, #fff);
+}
+#transparencia-cafca .transparency-index {
+  color: var(--terra); font-size: 10px; font-weight: 850; letter-spacing: .1em;
+}
+#transparencia-cafca .transparency-card h3 {
+  margin: 14px 0 8px; font: 22px/1.25 Georgia, serif;
+}
+#transparencia-cafca .transparency-card p {
+  margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65;
+}
+#transparencia-cafca .transparency-card a {
+  margin-top: auto; padding-top: 18px; color: var(--terra);
+  font-size: 12px; font-weight: 750; text-underline-offset: 3px;
+}
+#transparencia-cafca .transparency-note {
+  max-width: 900px; margin: 22px 0 8px; color: var(--muted);
+  font-size: 12px; line-height: 1.65;
+}
+#transparencia-cafca .transparency-contact-link {
+  color: var(--terra); font-size: 13px; font-weight: 750;
+}
+#transparencia-cafca a:focus-visible {
+  outline: 3px solid #a7192055; outline-offset: 4px;
+}
+@media(max-width:760px) {
+  #transparencia-cafca .transparency-grid { grid-template-columns: 1fr; }
+  #transparencia-cafca .transparency-card { min-height: 0; }
+}
