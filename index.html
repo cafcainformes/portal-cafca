@@ -191,8 +191,8 @@
     <div class="portal-search-control" style="display:block!important;width:100%!important;max-width:580px!important;min-width:0!important;margin:0 auto!important;text-align:left!important;">
       <label for="globalSearch" style="display:none!important;">Buscar em todo o portal</label>
       <input id="globalSearch" class="search" type="search" placeholder="Buscar atas, documentos, livros, notícias..." aria-label="Buscar em todo o portal" style="display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;font-size:16px!important;padding:15px 17px!important;">
-      <p id="globalSearchStatus" class="fineprint" aria-live="polite">Digite um termo para pesquisar no portal.</p>
-      <div id="globalSearchResults" class="card-grid" aria-live="polite" style="width:100%;text-align:left;"></div>
+      <p id="globalSearchStatus" class="fineprint" role="status" aria-live="polite" aria-atomic="true">Digite um termo para pesquisar no portal.</p>
+      <div id="globalSearchResults" class="card-grid" style="width:100%;text-align:left;"></div>
     </div>
   </div>
 </section><section class="intro section" id="quem-somos">
@@ -565,7 +565,7 @@
       <h2>Biblioteca do CAFCA</h2>
     </div>
     <input id="bookSearch" class="search" type="search" placeholder="Buscar por título, autoria ou categoria" aria-label="Buscar no acervo físico por título, autoria ou categoria">
-   <p id="bookSearchStatus" class="library-search-status" aria-live="polite">Consulte os livros disponíveis para empréstimo presencial.</p>
+   <p id="bookSearchStatus" class="library-search-status" role="status" aria-live="polite" aria-atomic="true">Consulte os livros disponíveis para empréstimo presencial.</p>
   </div>
   <div id="books" class="card-grid">
     <p class="muted">Carregando acervo…</p>
