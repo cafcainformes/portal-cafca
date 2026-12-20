@@ -1243,7 +1243,9 @@ async function loadPortalPublic() {
     if (!el) continue;
     let rows = (data || []).filter(x => x.section === section);
     if (["calouros", "contatos_fafich", "atas_assembleias", "comunicacao_gestao"].includes(section)) rows.sort((a,b) => Number(a.extra_links?.display_order ?? 0) - Number(b.extra_links?.display_order ?? 0) || new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
-    if (section === "producao") {
+    if (section === "oportunidades") {
+      renderOpportunitySearch();
+    } else if (section === "producao") {
       renderStudentProductionSearch();
     } else if (section === "memoria") {
       renderMemorySearch();
@@ -1260,6 +1262,41 @@ async function loadPortalPublic() {
     }
   }
 }
+
+function renderOpportunitySearch() {
+  const term = normalizeLibrarySearch($("#opportunitySearch")?.value);
+  const type = $("#opportunityType")?.value || "";
+  const rows = (window.portalContentRows || []).filter(x => x.section === "oportunidades");
+  const select = $("#opportunityType");
+  if (select && !select.dataset.optionsReady) {
+    const types = [...new Set(rows.map(x => x.extra_links?.opportunity_type).filter(Boolean))].sort((a,b) => a.localeCompare(b,"pt-BR"));
+    types.forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      select.append(option);
+    });
+    select.dataset.optionsReady = "true";
+  }
+  const filtered = rows.filter(x => {
+    const meta = x.extra_links && typeof x.extra_links === "object" ? x.extra_links : {};
+    const matchesType = !type || meta.opportunity_type === type;
+    const matchesTerm = !term || [x.title, x.summary, x.content, x.management, meta.opportunity_type,
+      meta.organization, meta.deadline, meta.mode, meta.pay, meta.hours, meta.location]
+      .some(value => normalizeLibrarySearch(value).includes(term));
+    return matchesType && matchesTerm;
+  });
+  const target = $("#portalOpportunities");
+  if (target) target.innerHTML = filtered.length
+    ? renderWithShowMore(filtered, item => portalCards([item]), "oportunidades")
+    : '<p class="muted">Nenhuma oportunidade encontrada. Experimente outro termo ou modalidade.</p>';
+  const status = $("#opportunitySearchStatus");
+  if (status) status.textContent = term || type
+    ? filtered.length + (filtered.length === 1 ? " oportunidade encontrada." : " oportunidades encontradas.")
+    : rows.length + (rows.length === 1 ? " oportunidade publicada." : " oportunidades publicadas.");
+}
+$("#opportunitySearch")?.addEventListener("input", renderOpportunitySearch);
+$("#opportunityType")?.addEventListener("change", renderOpportunitySearch);
 
 function renderStudentProductionSearch() {
   const term = normalizeLibrarySearch($("#productionSearch")?.value);
