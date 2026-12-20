@@ -975,31 +975,31 @@
     <button id="logout" class="btn btn-outline">Sair</button>
   </div>
 
-  <div class="admin-tabs">
-    <button data-tab="tab-overview" class="active">Visão geral</button>
-    <button data-tab="tab-notifications">Central de Notificações</button>
-    <button data-tab="tab-events">Agenda</button>
-    <button data-tab="tab-news">Notícias e comunicados</button>
-    <button data-tab="tab-blog">Blog do CAFCA</button>
-    <button data-tab="tab-books">Biblioteca</button>
-    <button data-tab="tab-portal">Conteúdos do portal</button>
-    <button data-tab="tab-student-works">Produção Estudantil</button>
-    <button data-tab="tab-management-history">Gestões do CAFCA</button>
-    <button data-tab="tab-digital-library">Biblioteca Digital</button>
-     <button data-tab="tab-freshers">Espaço dos calouros</button>
-     <button data-tab="tab-fafich-contacts">Contatos institucionais FAFICH</button>
-    <button data-tab="tab-minutes">Atas e assembleias</button>
-    <button data-tab="tab-management-comms">Comunicação da gestão</button>
-    <button data-tab="tab-docs">Documentos</button>
-    <button data-tab="tab-requests">Mensagens</button>
-    <button data-tab="tab-occurrences">Ocorrências privadas</button>
-    <button data-tab="tab-loans">Empréstimos</button>
-    <button data-tab="tab-customize">Personalizar site</button>
-    <button data-tab="tab-academic-contacts">Contatos e atendimento</button>
+  <div class="admin-tabs" role="tablist" aria-label="Seções administrativas">
+    <button type="button" role="tab" id="admin-tab-tab-overview" aria-controls="tab-overview" aria-selected="true" tabindex="0" class="active">Visão geral</button>
+    <button type="button" role="tab" id="admin-tab-tab-notifications" aria-controls="tab-notifications" aria-selected="false" tabindex="-1">Central de Notificações</button>
+    <button type="button" role="tab" id="admin-tab-tab-events" aria-controls="tab-events" aria-selected="false" tabindex="-1">Agenda</button>
+    <button type="button" role="tab" id="admin-tab-tab-news" aria-controls="tab-news" aria-selected="false" tabindex="-1">Notícias e comunicados</button>
+    <button type="button" role="tab" id="admin-tab-tab-blog" aria-controls="tab-blog" aria-selected="false" tabindex="-1">Blog do CAFCA</button>
+    <button type="button" role="tab" id="admin-tab-tab-books" aria-controls="tab-books" aria-selected="false" tabindex="-1">Biblioteca</button>
+    <button type="button" role="tab" id="admin-tab-tab-portal" aria-controls="tab-portal" aria-selected="false" tabindex="-1">Conteúdos do portal</button>
+    <button type="button" role="tab" id="admin-tab-tab-student-works" aria-controls="tab-student-works" aria-selected="false" tabindex="-1">Produção Estudantil</button>
+    <button type="button" role="tab" id="admin-tab-tab-management-history" aria-controls="tab-management-history" aria-selected="false" tabindex="-1">Gestões do CAFCA</button>
+    <button type="button" role="tab" id="admin-tab-tab-digital-library" aria-controls="tab-digital-library" aria-selected="false" tabindex="-1">Biblioteca Digital</button>
+     <button type="button" role="tab" id="admin-tab-tab-freshers" aria-controls="tab-freshers" aria-selected="false" tabindex="-1">Espaço dos calouros</button>
+     <button type="button" role="tab" id="admin-tab-tab-fafich-contacts" aria-controls="tab-fafich-contacts" aria-selected="false" tabindex="-1">Contatos institucionais FAFICH</button>
+    <button type="button" role="tab" id="admin-tab-tab-minutes" aria-controls="tab-minutes" aria-selected="false" tabindex="-1">Atas e assembleias</button>
+    <button type="button" role="tab" id="admin-tab-tab-management-comms" aria-controls="tab-management-comms" aria-selected="false" tabindex="-1">Comunicação da gestão</button>
+    <button type="button" role="tab" id="admin-tab-tab-docs" aria-controls="tab-docs" aria-selected="false" tabindex="-1">Documentos</button>
+    <button type="button" role="tab" id="admin-tab-tab-requests" aria-controls="tab-requests" aria-selected="false" tabindex="-1">Mensagens</button>
+    <button type="button" role="tab" id="admin-tab-tab-occurrences" aria-controls="tab-occurrences" aria-selected="false" tabindex="-1">Ocorrências privadas</button>
+    <button type="button" role="tab" id="admin-tab-tab-loans" aria-controls="tab-loans" aria-selected="false" tabindex="-1">Empréstimos</button>
+    <button type="button" role="tab" id="admin-tab-tab-customize" aria-controls="tab-customize" aria-selected="false" tabindex="-1">Personalizar site</button>
+    <button type="button" role="tab" id="admin-tab-tab-academic-contacts" aria-controls="tab-academic-contacts" aria-selected="false" tabindex="-1">Contatos e atendimento</button>
   </div>
 
   
-  <div id="tab-notifications" class="admin-tab">
+  <div id="tab-notifications" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-notifications" tabindex="0">
     <h3>Central de Notificações</h3>
     <p class="fineprint">Cadastre avisos públicos do CAFCA, salve rascunhos ou publique na página inicial. Depois de publicado, o aviso também pode ser enviado como notificação push aos dispositivos que autorizaram o recebimento.</p>
     <div class="admin-columns">
@@ -1021,9 +1021,9 @@
     </div>
   </div>
 
-<div id="tab-overview" class="admin-tab active"><h3>Visão geral do portal</h3><p class="fineprint">Acompanhamento dos conteúdos cadastrados e orientações para continuidade administrativa.</p><div id="adminDashboardStats" class="admin-stats"></div><div class="admin-security-note"><h3>Segurança e continuidade</h3><ul><li>Mantenha contas administrativas individuais e revise os acessos a cada transição de gestão.</li><li>Ative autenticação em dois fatores nas contas administrativas.</li><li>Não compartilhe senhas; remova acessos de quem não precisa mais deles.</li><li>Faça cópias periódicas dos documentos e confira se os arquivos podem ser recuperados.</li><li>Trate ocorrências como dados confidenciais e compartilhe somente quando necessário.</li></ul></div></div>
+<div id="tab-overview" class="admin-tab active" role="tabpanel" aria-labelledby="admin-tab-tab-overview" tabindex="0"><h3>Visão geral do portal</h3><p class="fineprint">Acompanhamento dos conteúdos cadastrados e orientações para continuidade administrativa.</p><div id="adminDashboardStats" class="admin-stats"></div><div class="admin-security-note"><h3>Segurança e continuidade</h3><ul><li>Mantenha contas administrativas individuais e revise os acessos a cada transição de gestão.</li><li>Ative autenticação em dois fatores nas contas administrativas.</li><li>Não compartilhe senhas; remova acessos de quem não precisa mais deles.</li><li>Faça cópias periódicas dos documentos e confira se os arquivos podem ser recuperados.</li><li>Trate ocorrências como dados confidenciais e compartilhe somente quando necessário.</li></ul></div></div>
   
-  <div id="tab-events" class="admin-tab">
+  <div id="tab-events" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-events" tabindex="0">
     <div class="admin-columns">
       <form id="eventForm" class="form-card">
         <h3>Publicar atividade</h3>
@@ -1079,7 +1079,7 @@
     </div>
   </div>
 
-  <div id="tab-news" class="admin-tab">
+  <div id="tab-news" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-news" tabindex="0">
     <div class="admin-columns">
       <form id="newsForm" class="form-card">
         <h3>Publicar notícia ou comunicado</h3>
@@ -1099,7 +1099,7 @@
     </div>
   </div>
 
-<div id="tab-blog" class="admin-tab">
+<div id="tab-blog" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-blog" tabindex="0">
     <div class="admin-columns">
       <form id="blogPostForm" class="form-card">
         <h3>Escrever uma publicação</h3>
@@ -1119,7 +1119,7 @@
       <div><h3>Publicações do Blog</h3><p class="fineprint">Gerencie artigos, altere entre rascunho e publicado ou exclua registros.</p><div id="manageBlogPosts" class="manage-list"></div><h3 style="margin-top:30px;">Textos enviados pela comunidade</h3><p class="fineprint">Leia as contribuições, faça os ajustes editoriais necessários e só então publique. Os e-mails ficam visíveis apenas no painel.</p><div id="manageBlogSubmissions" class="manage-list"></div></div>
     </div>
   </div>
-  <div id="tab-books" class="admin-tab">
+  <div id="tab-books" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-books" tabindex="0">
     <div class="admin-columns">
       <form id="bookForm" class="form-card">
         <h3>Cadastrar exemplar</h3>
@@ -1142,13 +1142,13 @@
     </div>
   </div>
 
-  <div id="tab-digital-library" class="admin-tab">
+  <div id="tab-digital-library" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-digital-library" tabindex="0">
     <h3>Biblioteca Digital do CAFCA</h3>
     <p class="fineprint">Cadastre livros e materiais digitais. Somente o título é obrigatório; os demais campos são opcionais.</p>
     <div id="manageDigitalLibrary"></div>
   </div>
 
-  <div id="tab-portal" class="admin-tab">
+  <div id="tab-portal" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-portal" tabindex="0">
     <h3>Conteúdos das demais seções</h3>
     <p class="fineprint">Gerencie conteúdos das seções Informações UFMG, Memória do CAFCA, Espaço dos calouros e Oportunidades.</p>
     <div id="managePortalContents" class="manage-list">
@@ -1156,7 +1156,7 @@
     </div>
   </div>
 
-  <div id="tab-student-works" class="admin-tab">
+  <div id="tab-student-works" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-student-works" tabindex="0">
     <h3>Produção Estudantil</h3>
     <p class="fineprint">Espaço exclusivo para acompanhar, avaliar e publicar trabalhos enviados por estudantes. Os envios são organizados por situação; nenhuma produção é publicada automaticamente.</p>
     <div id="manageStudentWorks" class="manage-list">
@@ -1165,7 +1165,7 @@
   </div>
 
 
-<div id="tab-management-history" class="admin-tab">
+<div id="tab-management-history" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-management-history" tabindex="0">
   <h3>Acervo histórico das gestões</h3>
   <p class="fineprint">Cadastre cada gestão, organize a ordem de exibição e publique somente quando as informações estiverem revisadas. Os campos podem ser completados aos poucos.</p>
   <div class="admin-columns">
@@ -1193,7 +1193,7 @@
   </div>
 </div>
 
-  <div id="tab-freshers" class="admin-tab">
+  <div id="tab-freshers" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-freshers" tabindex="0">
     <h3>Espaço dos calouros</h3>
     <p class="fineprint">Área exclusiva para a gestão cadastrar e atualizar as boas-vindas, orientações e materiais destinados às pessoas que estão chegando à Filosofia. Apenas o título é obrigatório; campos vazios não aparecem no site.</p>
     <div class="admin-columns" style="margin:28px 0;">
@@ -1216,7 +1216,7 @@
     </div>
   </div>
 
-  <div id="tab-fafich-contacts" class="admin-tab">
+  <div id="tab-fafich-contacts" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-fafich-contacts" tabindex="0">
     <h3>Contatos institucionais da FAFICH</h3>
     <p class="fineprint">Cadastre setores e serviços da Faculdade. O nome do setor é obrigatório; os demais campos são opcionais.</p>
     <div class="admin-columns">
@@ -1238,7 +1238,7 @@
     </div>
   </div>
 
-  <div id="tab-minutes" class="admin-tab">
+  <div id="tab-minutes" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-minutes" tabindex="0">
     <h3>Atas e assembleias</h3>
     <p class="fineprint">Todos os campos são opcionais. Você pode publicar um registro com PDF, link do Google Drive, descrição, data, título ou apenas algumas dessas informações. PDFs de até 20 MB.</p>
     <div class="admin-columns">
@@ -1258,7 +1258,7 @@
     </div>
   </div>
 
-  <div id="tab-management-comms" class="admin-tab">
+  <div id="tab-management-comms" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-management-comms" tabindex="0">
     <h3>Comunicação da gestão</h3>
     <p class="fineprint">Todos os campos são opcionais. Publique com PDF, link do Google Drive, descrição, data, título ou apenas algumas dessas informações. PDFs de até 20 MB.</p>
     <div class="admin-columns">
@@ -1278,7 +1278,7 @@
     </div>
   </div>
 
-  <div id="tab-docs" class="admin-tab">
+  <div id="tab-docs" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-docs" tabindex="0">
     <div class="admin-columns">
       <form id="documentForm" class="form-card">
         <h3>Adicionar documento</h3>
@@ -1298,12 +1298,12 @@
     </div>
   </div>
 
-  <div id="tab-requests" class="admin-tab">
+  <div id="tab-requests" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-requests" tabindex="0">
     <h3>Mensagens recebidas</h3>
     <div id="manageRequests" class="manage-list"></div>
   </div>
 
-  <div id="tab-occurrences" class="admin-tab">
+  <div id="tab-occurrences" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-occurrences" tabindex="0">
     <h3>Ocorrências — acesso restrito</h3>
     <p class="fineprint">
       Conteúdo confidencial. Acesso limitado a contas administrativas autorizadas. Evite compartilhar relatos fora dos encaminhamentos necessários.
@@ -1313,7 +1313,7 @@
     <div class="occurrence-tools"><div class="form-grid"><label>Categoria<select id="occurrenceFilterCategory"><option value="">Todas as categorias</option></select></label><label>Situação<select id="occurrenceFilterStatus"><option value="">Todas as situações</option></select></label><label>De<input id="occurrenceFilterFrom" type="date"></label><label>Até<input id="occurrenceFilterTo" type="date"></label></div><div class="manage-actions"><button type="button" id="occurrenceFilterClear">Limpar filtros</button><button type="button" id="occurrenceExportCsv">Baixar CSV</button><button type="button" id="occurrenceExportPdf">Imprimir / salvar PDF</button></div><p id="occurrenceCount" class="fineprint"></p><p class="fineprint">Os arquivos exportados podem conter dados pessoais e relatos confidenciais. Guarde-os em local protegido.</p></div><div id="manageOccurrences" class="manage-list"></div>
   </div>
 
-  <div id="tab-loans" class="admin-tab">
+  <div id="tab-loans" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-loans" tabindex="0">
     <h3>Reservas e empréstimos</h3>
     <p class="fineprint">
       Controle de movimentações do acervo. O registro é administrativo; combine retirada e devolução presencialmente.
@@ -1321,7 +1321,7 @@
     <div id="manageLoans" class="manage-list"></div>
   </div>
 
-  <div id="tab-academic-contacts" class="admin-tab">
+  <div id="tab-academic-contacts" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-academic-contacts" tabindex="0">
     <div class="admin-columns">
       <form id="teacherContactsForm" class="form-card">
         <h3>E-mails dos professores e do Colegiado</h3>
@@ -1347,7 +1347,7 @@
     </div>
   </div>
 
-  <div id="tab-customize" class="admin-tab">
+  <div id="tab-customize" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-customize" tabindex="0">
     <h3>Personalizar o portal CAFCA</h3>
     <p class="muted">
       Edite os textos, títulos, subtítulos e imagem principal do site.
