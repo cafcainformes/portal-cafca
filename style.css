@@ -1147,3 +1147,57 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+
+/* Canais oficiais de contato do CAFCA */
+.cafca-official-contacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 22px;
+}
+.cafca-official-contact {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--terra);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+.cafca-official-contact:hover { border-color: var(--terra); }
+.cafca-contact-label {
+  color: var(--terra);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.cafca-official-contact strong {
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.cafca-official-contact > span:last-child {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.footer-official-contacts {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.footer-official-contacts a {
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+@media (max-width: 650px) {
+  .cafca-official-contacts { grid-template-columns: 1fr; gap: 10px; }
+  .cafca-official-contact { padding: 16px; }
+  .footer-official-contacts span[aria-hidden="true"] { display: none; }
+  .footer-official-contacts a { overflow-wrap: anywhere; }
+}
