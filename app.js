@@ -969,12 +969,34 @@ const portalSectionNames = {
   calouros: "Espaço dos calouros", oportunidades: "Oportunidades", contatos_fafich: "Contatos institucionais da FAFICH", atas_assembleias: "Atas e assembleias", comunicacao_gestao: "Comunicação da gestão"
 };
 
+function blogSlug(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()
+    .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,72) || "artigo";
+}
+function blogPermalink(row) {
+  return location.origin + location.pathname + "#blog/" + blogSlug(row.title) + "-" + String(row.id);
+}
+function blogDate(row) {
+  const stamp = row.published_at || row.created_at;
+  return stamp ? new Date(stamp).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : "";
+}
+function blogCard(row, featured=false) {
+  const image = safeHttpUrl(row.image_url);
+  const href = blogPermalink(row);
+  return '<article class="blog-card ' + (featured ? "blog-card-featured" : "") + '">' +
+    (image ? '<a class="blog-card-image-link" href="' + esc(href) + '" data-blog-open="' + esc(row.id) + '"><img class="blog-card-image" src="' + esc(image) + '" alt="" loading="lazy"></a>' : '<a class="blog-card-placeholder" href="' + esc(href) + '" data-blog-open="' + esc(row.id) + '">CAFCA · IDEIAS EM CIRCULAÇÃO</a>') +
+    '<div class="blog-card-body"><span class="blog-category">' + esc(row.management || "Blog do CAFCA") + '</span>' +
+    '<h3><a href="' + esc(href) + '" data-blog-open="' + esc(row.id) + '">' + esc(row.title || "Publicação sem título") + '</a></h3>' +
+    (row.summary ? '<p class="blog-card-summary">' + esc(row.summary) + '</p>' : '') +
+    '<p class="blog-byline">' + (row.author_name ? 'Por ' + esc(row.author_name) : '') + (blogDate(row) ? (row.author_name ? ' · ' : '') + esc(blogDate(row)) : '') + '</p>' +
+    '<a class="text-button blog-read-button" href="' + esc(href) + '" data-blog-open="' + esc(row.id) + '">Ler artigo ↗</a></div></article>';
+}
 function renderBlogPosts(rows) {
-  const target = $("#blogPosts");
-  if (!target) return;
+  const target = $("#blogPosts"), featuredTarget = $("#blogFeatured"), empty = $("#blogEmpty");
+  if (!target || !featuredTarget) return;
   const search = String($("#blogSearch")?.value || "").trim().toLocaleLowerCase("pt-BR");
   const category = String($("#blogCategory")?.value || "");
-  const categories = [...new Set(rows.map(row => row.management).filter(Boolean))].sort((a,b) => a.localeCompare(b,"pt-BR"));
+  const categories = [...new Set((window.blogPostRows || []).map(row => row.management).filter(Boolean))].sort((a,b) => a.localeCompare(b,"pt-BR"));
   const select = $("#blogCategory");
   if (select) {
     const current = select.value;
@@ -986,46 +1008,86 @@ function renderBlogPosts(rows) {
     const haystack = [row.title,row.summary,row.content,row.author_name,row.management].join(" ").toLocaleLowerCase("pt-BR");
     return (!search || haystack.includes(search)) && (!activeCategory || row.management === activeCategory);
   });
+  featuredTarget.innerHTML = "";
+  target.innerHTML = "";
   if (!filtered.length) {
-    target.innerHTML = '<p class="muted">Ainda não há publicações nesta categoria. Em breve, novas ideias estarão por aqui.</p>';
+    if (empty) empty.hidden = false;
+    target.hidden = true;
     return;
   }
-  target.innerHTML = filtered.map((row,index) => {
-    const image = safeHttpUrl(row.image_url);
-    const stamp = row.published_at || row.created_at;
-    const dateLabel = stamp ? new Date(stamp).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : "";
-    return '<article class="blog-card ' + (index === 0 && !search && !activeCategory ? "blog-card-featured" : "") + '">' +
-      (image ? '<img class="blog-card-image" src="' + esc(image) + '" alt="" loading="lazy">' : '<div class="blog-card-placeholder">CAFCA · IDEIAS EM CIRCULAÇÃO</div>') +
-      '<div class="blog-card-body"><span class="blog-category">' + esc(row.management || "Blog do CAFCA") + '</span>' +
-      '<h3>' + esc(row.title || "Publicação sem título") + '</h3>' +
-      (row.summary ? '<p class="blog-card-summary">' + esc(row.summary) + '</p>' : '') +
-      '<p class="blog-byline">' + (row.author_name ? 'Por ' + esc(row.author_name) : '') + (dateLabel ? (row.author_name ? ' · ' : '') + esc(dateLabel) : '') + '</p>' +
-      '<button type="button" class="text-button blog-read-button" data-blog-open="' + esc(row.id) + '">Ler artigo ↗</button></div></article>';
-  }).join("");
-  target.querySelectorAll("[data-blog-open]").forEach(button => button.addEventListener("click", () => openBlogArticle(button.dataset.blogOpen)));
+  if (empty) empty.hidden = true;
+  target.hidden = false;
+  if (!search && !activeCategory) {
+    featuredTarget.innerHTML = blogCard(filtered[0],true);
+    target.innerHTML = filtered.slice(1).map(row => blogCard(row)).join("");
+  } else {
+    target.innerHTML = filtered.map(row => blogCard(row)).join("");
+  }
+  document.querySelectorAll("[data-blog-open]").forEach(link => {
+    if (link.dataset.blogBound) return;
+    link.dataset.blogBound = "true";
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      openBlogArticle(link.dataset.blogOpen,true);
+    });
+  });
 }
-function openBlogArticle(id) {
+function openBlogArticle(id, updateUrl=false) {
   const row = (window.blogPostRows || []).find(item => String(item.id) === String(id));
   const dialog = $("#blogArticleDialog"), target = $("#blogArticleContent");
   if (!row || !dialog || !target) return;
   const image = safeHttpUrl(row.image_url), source = safeHttpUrl(row.source_url);
-  const stamp = row.published_at || row.created_at;
-  const dateLabel = stamp ? new Date(stamp).toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"}) : "";
-  target.innerHTML = '<span class="blog-category">' + esc(row.management || "Blog do CAFCA") + '</span>' +
+  const href = blogPermalink(row);
+  const paragraphs = String(row.content || "").split(/\n{2,}/).map(part => '<p>' + esc(part).replace(/\n/g,"<br>") + '</p>').join("");
+  target.innerHTML = '<div class="blog-article-topline"><span class="blog-category">' + esc(row.management || "Blog do CAFCA") + '</span><a href="#blog" data-blog-back>Voltar ao Blog</a></div>' +
     '<h2 id="blogArticleTitle">' + esc(row.title) + '</h2>' +
     (row.summary ? '<p class="blog-article-lead">' + esc(row.summary) + '</p>' : '') +
-    '<p class="blog-byline">' + (row.author_name ? 'Por ' + esc(row.author_name) : '') + (dateLabel ? (row.author_name ? ' · ' : '') + esc(dateLabel) : '') + '</p>' +
+    '<p class="blog-byline">' + (row.author_name ? 'Por ' + esc(row.author_name) : '') + (blogDate(row) ? (row.author_name ? ' · ' : '') + esc(blogDate(row)) : '') + '</p>' +
     (image ? '<img class="blog-article-cover" src="' + esc(image) + '" alt="">' : '') +
-    '<div class="blog-article-text">' + esc(row.content || "").replace(/\n/g,"<br>") + '</div>' +
-    (source ? '<p class="blog-source"><a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Acessar referência complementar ↗</a></p>' : '');
-  dialog.showModal();
+    '<div class="blog-article-text">' + paragraphs + '</div>' +
+    (source ? '<p class="blog-source"><a href="' + esc(source) + '" target="_blank" rel="noopener noreferrer">Acessar referência complementar ↗</a></p>' : '') +
+    '<div class="blog-share-row"><button type="button" class="btn btn-outline" data-blog-share>Compartilhar artigo</button><span class="blog-permalink-label">Link permanente desta publicação</span></div>';
+  if (updateUrl && location.hash !== new URL(href).hash) history.pushState({blogArticle:String(row.id)}, "", href);
+  if (!dialog.open) dialog.showModal();
+  target.querySelector("[data-blog-back]")?.addEventListener("click", event => {
+    event.preventDefault();
+    history.pushState({}, "", location.pathname + location.search + "#blog");
+    dialog.close();
+  });
+  target.querySelector("[data-blog-share]")?.addEventListener("click", async () => {
+    const shareData = {title:row.title,text:row.summary || "Leia no Blog do CAFCA",url:href};
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else { await navigator.clipboard.writeText(href); alert("Link do artigo copiado!"); }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        try { await navigator.clipboard.writeText(href); alert("Link do artigo copiado!"); }
+        catch { alert("Copie o endereço desta página para compartilhar o artigo."); }
+      }
+    }
+  });
 }
 function loadBlogFromRows(rows) {
   const published = rows.filter(row => row.section === "noticias" && row.status === "publicado")
     .sort((a,b) => new Date(b.published_at || b.created_at || 0) - new Date(a.published_at || a.created_at || 0));
   window.blogPostRows = published;
   renderBlogPosts(published);
+  openBlogFromHash();
 }
+function openBlogFromHash() {
+  const match = location.hash.match(/^#blog\/[^-]*-([0-9a-f-]{36})$/i) || location.hash.match(/^#blog\/.*?([0-9a-f]{8}-[0-9a-f-]{27})$/i);
+  if (!match) return;
+  const row = (window.blogPostRows || []).find(item => String(item.id) === match[1]);
+  if (row) openBlogArticle(row.id,false);
+}
+window.addEventListener("popstate", () => {
+  if (location.hash.startsWith("#blog/")) openBlogFromHash();
+  else $("#blogArticleDialog")?.close();
+});
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#blog/")) openBlogFromHash();
+  else if (location.hash === "#blog") $("#blogArticleDialog")?.close();
+})
 $("#blogSearch")?.addEventListener("input", () => renderBlogPosts(window.blogPostRows || []));
 $("#blogCategory")?.addEventListener("change", () => renderBlogPosts(window.blogPostRows || []));
 $("#blogArticleDialog")?.addEventListener("click", event => {
