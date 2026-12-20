@@ -3353,6 +3353,7 @@ async function loadAdminNotifications() {
       <p style="white-space:pre-wrap">${esc(row.message)}</p>
       ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Abrir link ↗</a></p>` : ""}
       <small>Criado em ${esc(date(row.created_at))}${row.expires_at ? " · Validade: " + esc(date(row.expires_at)) : ""}</small>
+      ${row.push_last_attempt_at ? `<p class="fineprint">Último envio push: ${esc(date(row.push_last_attempt_at))} · ${Number(row.push_sent_count || 0)} enviados · ${Number(row.push_failed_count || 0)} falhas · ${Number(row.push_total_count || 0)} dispositivos considerados.</p>` : ""}
       <div class="manage-actions">
         <button type="button" data-notification-toggle="${esc(row.id)}" data-published="${row.published ? "true" : "false"}">${row.published ? "Retirar do portal" : "Publicar"}</button>${row.published ? `<button type="button" data-notification-send="${esc(row.id)}">Enviar notificação push</button>` : ""}
         <button type="button" class="danger" data-notification-delete="${esc(row.id)}">Excluir</button>
@@ -3391,9 +3392,8 @@ async function loadAdminNotifications() {
         button.textContent = "Enviar notificação push";
         return;
       }
-      alert(`Envio concluído. Enviadas: ${data.sent}. Falhas: ${data.failed}. Dispositivos inscritos: ${data.total}.`);
-      button.disabled = false;
-      button.textContent = "Enviar novamente";
+      alert(`Envio concluído. Enviadas: ${data.sent}. Falhas: ${data.failed}. Dispositivos considerados: ${data.total}.${data.tracking_saved === false ? " O envio ocorreu, mas não foi possível salvar o histórico." : ""}`);
+      await loadAdminNotifications();
     });
   });
 
