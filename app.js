@@ -284,14 +284,32 @@ $("#closeLogin").onclick = () => {
   $("#loginDialog").close();
 };
 
-document.querySelectorAll(".admin-tabs button").forEach(button => {
-  button.onclick = () => {
-    document.querySelectorAll(".admin-tabs button,.admin-tab")
-      .forEach(element => element.classList.remove("active"));
-
-    button.classList.add("active");
-    $("#" + button.dataset.tab).classList.add("active");
-  };
+const adminTabButtons = [...document.querySelectorAll(".admin-tabs [role='tab']")];
+adminTabButtons.forEach((button, index) => {
+  button.addEventListener("click", () => {
+    adminTabButtons.forEach(tab => {
+      const selected = tab === button;
+      tab.classList.toggle("active", selected);
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    document.querySelectorAll(".admin-tab").forEach(panel => {
+      const selected = panel.id === button.getAttribute("aria-controls");
+      panel.classList.toggle("active", selected);
+    });
+  });
+  button.addEventListener("keydown", event => {
+    const current = adminTabButtons.indexOf(button);
+    let next = current;
+    if (event.key === "ArrowRight") next = (current + 1) % adminTabButtons.length;
+    else if (event.key === "ArrowLeft") next = (current - 1 + adminTabButtons.length) % adminTabButtons.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = adminTabButtons.length - 1;
+    else return;
+    event.preventDefault();
+    adminTabButtons[next].focus();
+    adminTabButtons[next].click();
+  });
 });
 
 // ============================================
