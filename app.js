@@ -959,7 +959,7 @@ document.addEventListener("keydown", event => {
 
 // NOVAS SEÇÕES DO PORTAL CAFCA
 const portalSections = {
-  noticias: "#blogPosts", producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
+  producao: "#portalProducao", biblioteca_digital: "#digitalLibrary",
   ufmg: "#portalUfmg", memoria: "#portalMemoria",
   calouros: "#portalCalouros", oportunidades: "#portalOpportunities", contatos_fafich: "#portalFafichContacts", atas_assembleias: "#portalMinutes", comunicacao_gestao: "#portalManagementComms"
 };
