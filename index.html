@@ -111,6 +111,7 @@
     </div></details>
     <details class="nav-group">
       <summary class="nav-group-label">Participação</summary><div class="nav-dropdown">
+      <a href="#pedidos-blusas" class="nav-highlight">👕 Pedidos de blusas do curso</a>
       <a href="#participar">Fale com o CAFCA</a>
       <a class="nav-alert" href="#ocorrencia">Registrar ocorrência</a>
     </div></details>
@@ -118,6 +119,11 @@
 </header>
 
 <main id="conteudo-principal">
+
+<section class="section shirt-orders-section" id="pedidos-blusas">
+  <div class="section-title"><div><p class="eyebrow">COMUNIDADE DA FILOSOFIA</p><h2 id="shirtCampaignTitle">Pedidos de blusas do curso</h2></div><p id="shirtCampaignPeriod">Acompanhe a abertura dos pedidos.</p></div>
+  <div id="shirtCampaignPublic" class="shirt-campaign-public"><p class="muted">Carregando informações dos pedidos…</p></div>
+</section>
 
 <section class="hero" id="inicio">
   <div class="hero-copy">
@@ -994,6 +1000,7 @@
     <button type="button" role="tab" id="admin-tab-tab-requests" aria-controls="tab-requests" aria-selected="false" tabindex="-1">Mensagens</button>
     <button type="button" role="tab" id="admin-tab-tab-occurrences" aria-controls="tab-occurrences" aria-selected="false" tabindex="-1">Ocorrências privadas</button>
     <button type="button" role="tab" id="admin-tab-tab-loans" aria-controls="tab-loans" aria-selected="false" tabindex="-1">Empréstimos</button>
+    <button type="button" role="tab" id="admin-tab-tab-shirts" aria-controls="tab-shirts" aria-selected="false" tabindex="-1">Pedidos de blusas</button>
     <button type="button" role="tab" id="admin-tab-tab-customize" aria-controls="tab-customize" aria-selected="false" tabindex="-1">Personalizar site</button>
     <button type="button" role="tab" id="admin-tab-tab-academic-contacts" aria-controls="tab-academic-contacts" aria-selected="false" tabindex="-1">Contatos e atendimento</button>
   </div>
@@ -1344,6 +1351,41 @@
         <button type="submit" class="btn btn-primary">Salvar horários</button>
         <p id="collegiateHoursStatus" class="status" aria-live="polite"></p>
       </form>
+    </div>
+  </div>
+
+  <div id="tab-shirts" class="admin-tab" role="tabpanel" aria-labelledby="admin-tab-tab-shirts" tabindex="0">
+    <h3>Pedidos de blusas do curso</h3>
+    <p class="fineprint">Configure a campanha, período de recebimento, texto, imagens e perguntas. Os pedidos ficam disponíveis somente para a administração.</p>
+    <div class="admin-columns shirt-admin-columns">
+      <form id="shirtCampaignForm" class="form-card">
+        <h3>Configurar campanha</h3>
+        <label>Título<input name="title" maxlength="180" required></label>
+        <label>Apresentação e orientações<textarea name="description" rows="5" maxlength="8000"></textarea></label>
+        <div class="form-grid">
+          <label>Abertura dos pedidos<input name="opens_at" type="datetime-local" required></label>
+          <label>Fechamento dos pedidos<input name="closes_at" type="datetime-local" required></label>
+        </div>
+        <label>Informações de preços, pagamento e condições<textarea name="price_info" rows="5" placeholder="Valores, pedido mínimo, condições de pagamento..."></textarea></label>
+        <label>Imagens dos modelos, tamanhos e cores<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <div id="shirtCampaignImages" class="shirt-admin-images"></div>
+        <label>Perguntas personalizadas
+          <textarea name="questions" rows="8" placeholder="Turno | select | Manhã, Noite&#10;Modelo | checkbox | Filosofia, φιλοσοφία&#10;Tamanho | select | PP, P, M, G, GG, XG&#10;Cor | select | Preto, Branco, Azul-marinho"></textarea>
+        </label>
+        <p class="fineprint">Uma pergunta por linha, no formato: Pergunta | tipo | opções separadas por vírgula. Tipos: text, select ou checkbox. Nome e telefone já são solicitados automaticamente.</p>
+        <label class="shirt-publish-toggle"><input name="published" type="checkbox"> Deixar a campanha visível no site</label>
+        <button type="submit" class="btn btn-primary">Salvar campanha</button>
+        <p id="shirtCampaignAdminStatus" class="status" aria-live="polite"></p>
+      </form>
+      <div>
+        <h3>Relatório de pedidos</h3>
+        <div class="shirt-report-tools">
+          <label>Filtrar pedidos<input id="shirtOrderSearch" type="search" placeholder="Nome, telefone ou resposta"></label>
+          <div class="manage-actions"><button type="button" id="shirtOrdersExportCsv">Baixar relatório CSV</button><button type="button" id="shirtOrdersPrint">Imprimir / salvar PDF</button></div>
+          <p id="shirtOrderCount" class="fineprint"></p>
+        </div>
+        <div id="manageShirtOrders" class="manage-list"><p class="muted">Carregando pedidos…</p></div>
+      </div>
     </div>
   </div>
 
