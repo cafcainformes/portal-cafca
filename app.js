@@ -57,6 +57,29 @@ function isValidDate(value) {
 
 let currentUser = null;
 let siteSettings = {};
+
+const defaultCurrentManagement={name:"Gestão Lélia Gonzalez",period:"2026/2027",description:"Uma gestão construída por estudantes, com diferentes frentes de atuação e compromisso com a vida acadêmica, a participação e a defesa da universidade pública.",intro_title:"Gestão Lélia Gonzalez · 2026/2027",intro_text:"Pluralidade, democracia, acolhimento e construção coletiva orientam o trabalho desta gestão do Centro Acadêmico de Filosofia da UFMG.",cards:[
+{role:"Coordenação Geral",members:[{name:"Bianca Luiza",title:""},{name:"Juliana Correa",title:""}]},
+{role:"Secretaria Geral",members:[{name:"Azrael",title:"Secretário-Geral"},{name:"Lucas Ryan",title:"1º Secretário"},{name:"Vitor Moisés",title:"2º Secretário"}]},
+{role:"Diretoria Financeira",members:[{name:"Guilherme",title:""}]},
+{role:"Diretoria de Cultura",members:[{name:"Mateus Silva",title:""},{name:"Mateus Drumond",title:""},{name:"Davi",title:""}]},
+{role:"Acessibilidade e Inclusão",members:[{name:"Nataniel",title:""}]},
+{role:"Diretoria de Mulheres",members:[{name:"Natali Cândido",title:""}]},
+{role:"Diretoria de Negritude",members:[{name:"Kayke",title:""},{name:"Maria Eduarda",title:""}]}
+]};
+function currentManagementData(){const saved=siteSettings.current_management;return saved&&Array.isArray(saved.cards)?{...defaultCurrentManagement,...saved,cards:saved.cards}:defaultCurrentManagement;}
+function renderCurrentManagement(data=currentManagementData()){
+const heading=$("#currentBoardHeading"),description=$("#currentBoardDescription"),it=$("#currentBoardIntroTitle"),ip=$("#currentBoardIntroText"),cards=$("#currentBoardCards"),eyebrow=document.querySelector("#gestao-atual .section-title .eyebrow");
+if(heading)heading.textContent=data.name||defaultCurrentManagement.name;if(eyebrow)eyebrow.textContent="CAFCA · GESTÃO "+(data.period||"2026/2027");if(description)description.textContent=data.description||"";if(it)it.textContent=data.intro_title||((data.name||"Gestão atual")+" · "+(data.period||""));if(ip)ip.textContent=data.intro_text||"";
+if(cards)cards.innerHTML=(data.cards||[]).map((card,i)=>'<article class="board-card '+(i===0?'board-coordination':'')+'"><span class="board-role">'+esc(card.role||"Diretoria")+'</span>'+((card.members||[]).map(person=>'<h3>'+esc(person.name||"")+'</h3>'+(person.title?'<p>'+esc(person.title)+'</p>':"")).join(""))+'</article>').join("");
+}
+function parseCurrentBoardMembers(value){return String(value||"").split("\\n").map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split("|");return{name:(p[0]||"").trim(),title:p.slice(1).join("|").trim()};}).filter(x=>x.name);}
+function renderCurrentBoardEditor(data=currentManagementData()){
+const target=$("#currentBoardEditor");if(!target)return;target.innerHTML=(data.cards||[]).map((card,i)=>'<article class="current-board-editor-card"><div class="current-board-editor-card-head"><strong>Card '+(i+1)+'</strong><div class="manage-actions"><button type="button" data-board-up="'+i+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" data-board-down="'+i+'" '+(i===data.cards.length-1?'disabled':'')+'>↓</button><button type="button" class="danger" data-board-remove="'+i+'">Excluir</button></div></div><label>Nome da diretoria / cargo<input data-board-role="'+i+'" maxlength="120" value="'+esc(card.role||"")+'" required></label><label>Integrantes (um por linha: Nome | função)<textarea data-board-members="'+i+'" rows="4" maxlength="5000">'+esc((card.members||[]).map(p=>p.name+(p.title?" | "+p.title:"")).join("\\n"))+'</textarea></label></article>').join("")||'<p class="muted">Nenhuma diretoria adicionada. Use o botão acima para criar o primeiro card.</p>';
+}
+function fillCurrentManagementEditor(data=currentManagementData()){const f=$("#currentManagementForm");if(!f)return;for(const k of ["name","period","description","intro_title","intro_text"])f.elements[k].value=data[k]||"";renderCurrentBoardEditor(data);}
+function collectCurrentManagementEditor(){const f=$("#currentManagementForm"),cards=[...$("#currentBoardEditor").querySelectorAll(".current-board-editor-card")].map(c=>({role:c.querySelector("[data-board-role]").value.trim(),members:parseCurrentBoardMembers(c.querySelector("[data-board-members]").value)}));return{name:f.elements.name.value.trim(),period:f.elements.period.value.trim(),description:f.elements.description.value.trim(),intro_title:f.elements.intro_title.value.trim(),intro_text:f.elements.intro_text.value.trim(),cards};}
+
 window.bookRows = [];
 
 const settingFields = [
@@ -406,6 +429,7 @@ function applySiteSettings(settings = {}) {
   }
 
   renderAcademicContacts(settings);
+  renderCurrentManagement(currentManagementData());
   applyCustomCopy(settings.text_overrides || {});
   const hero = $(".hero");
 
@@ -444,6 +468,7 @@ async function fillSettingsForm() {
 
   const settings = await loadSiteSettings();
   buildCustomCopyEditor();
+  fillCurrentManagementEditor(currentManagementData());
 
   for (const key of settingFields) {
     if (form.elements[key]) {
@@ -697,6 +722,11 @@ $("#siteSettingsForm").addEventListener("submit", async e => {
     button.disabled = false;
   }
 });
+
+
+$("#addCurrentBoardCard")?.addEventListener("click",()=>{const d=collectCurrentManagementEditor();d.cards.push({role:"Nova diretoria",members:[]});renderCurrentBoardEditor(d);});
+$("#currentBoardEditor")?.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=collectCurrentManagementEditor();if(b.hasAttribute("data-board-remove"))d.cards.splice(Number(b.dataset.boardRemove),1);else if(b.hasAttribute("data-board-up")){const i=Number(b.dataset.boardUp);if(i>0)[d.cards[i-1],d.cards[i]]=[d.cards[i],d.cards[i-1]];}else if(b.hasAttribute("data-board-down")){const i=Number(b.dataset.boardDown);if(i<d.cards.length-1)[d.cards[i+1],d.cards[i]]=[d.cards[i],d.cards[i+1]];}else return;renderCurrentBoardEditor(d);});
+$("#currentManagementForm")?.addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type="submit"]'),status=$("#currentManagementStatus"),d=collectCurrentManagementEditor();if(!d.name||!d.period){status.textContent="Informe o nome e o período da gestão.";return;}if(d.cards.some(c=>!c.role)){status.textContent="Preencha o nome de todas as diretorias.";return;}if(d.cards.some(c=>!c.members.length)){status.textContent="Adicione pelo menos uma pessoa em cada card ou exclua o card vazio.";return;}b.disabled=true;status.textContent="Salvando composição…";try{const settings={...siteSettings,current_management:d};const{error}=await db.from("site_settings").upsert({id:true,content:settings,updated_at:new Date().toISOString()},{onConflict:"id"});if(error)throw error;siteSettings=settings;applySiteSettings(settings);status.textContent="Composição da gestão salva e publicada no portal.";}catch(error){console.error("Erro ao salvar composição da gestão:",error);status.textContent="Não foi possível salvar: "+(error.message||"verifique as permissões.");}finally{b.disabled=false;}});
 
 // ============================================
 // CONTATOS DOCENTES E HORÁRIOS DO COLEGIADO
