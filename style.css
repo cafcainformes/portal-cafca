@@ -1700,3 +1700,114 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   #primeiros-dias .student-hub-card:hover { transform: none; }
 }
 
+/* Vida na graduação: atalhos essenciais e expansão progressiva */
+#vida-graduacao {
+  background: #fff;
+}
+#vida-graduacao > .section-title {
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e6e0d8;
+}
+#vida-graduacao > .student-hub-grid,
+#vida-graduacao > .student-hub-more {
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+}
+#vida-graduacao > .student-hub-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+#vida-graduacao > .student-hub-grid .student-hub-card {
+  min-height: 112px;
+  padding: 21px 23px;
+  border: 1px solid #e5ded4;
+  border-left: 4px solid #80633f;
+  border-radius: 4px;
+  box-shadow: 0 4px 15px rgba(47,39,29,.035);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+#vida-graduacao > .student-hub-grid .student-hub-card strong {
+  font-size: 21px;
+}
+#vida-graduacao > .student-hub-grid .student-hub-card span {
+  font-size: 13px;
+  line-height: 1.6;
+}
+#vida-graduacao > .student-hub-grid .student-hub-card::after {
+  content: "Acessar ↗";
+  margin-top: 3px;
+  color: #8a292c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+#vida-graduacao > .student-hub-grid .student-hub-card:hover {
+  transform: translateY(-2px);
+  border-color: #b9a78e;
+  border-left-color: #a71920;
+  box-shadow: 0 9px 22px rgba(47,39,29,.08);
+}
+#vida-graduacao > .student-hub-more {
+  margin-top: 17px;
+  padding-top: 15px;
+  border-top: 1px solid #e6e0d8;
+}
+#vida-graduacao > .student-hub-more > summary {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid #d8cfc2;
+  border-radius: 3px;
+  background: #faf8f4;
+  color: #762126;
+  font-size: 13px;
+  font-weight: 800;
+}
+#vida-graduacao > .student-hub-more .student-hub-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+#vida-graduacao > .student-hub-more .student-hub-card {
+  padding: 17px;
+  border-left-color: #b7a58c;
+}
+#datas-prazos .student-dates-links {
+  max-width: 980px;
+  margin: 0 auto;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 13px;
+}
+#datas-prazos .student-dates-links a {
+  min-height: 88px;
+  padding: 19px 21px;
+  border-color: #e1d9ce;
+  border-left-width: 3px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(47,39,29,.025);
+}
+#datas-prazos .student-dates-links strong {
+  font-size: 18px;
+}
+@media(max-width:650px) {
+  #vida-graduacao > .student-hub-grid,
+  #vida-graduacao > .student-hub-more .student-hub-grid,
+  #datas-prazos .student-dates-links {
+    grid-template-columns: 1fr;
+  }
+  #vida-graduacao > .student-hub-grid .student-hub-card {
+    min-height: 0;
+    padding: 18px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #vida-graduacao .student-hub-card { transition: none; }
+  #vida-graduacao .student-hub-card:hover { transform: none; }
+}
+
