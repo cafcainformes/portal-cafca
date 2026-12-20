@@ -2360,6 +2360,37 @@ button, a, summary, input, select, textarea { -webkit-tap-highlight-color: trans
 }
 
 
+/* Navegação acessível nas abas do painel administrativo */
+.admin-tabs [role="tab"] {
+  min-height: 44px;
+  border-bottom: 3px solid transparent;
+}
+.admin-tabs [role="tab"][aria-selected="true"] {
+  color: var(--terra);
+  border-bottom-color: var(--terra);
+}
+.admin-tabs [role="tab"]:focus-visible,
+.admin-tab[role="tabpanel"]:focus-visible {
+  outline: 3px solid var(--terra);
+  outline-offset: 3px;
+}
+.admin-tab[role="tabpanel"] {
+  scroll-margin-top: 24px;
+}
+@media (max-width: 900px) {
+  .admin-tabs[role="tablist"] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    padding: 3px 2px 8px;
+  }
+  .admin-tabs[role="tablist"] [role="tab"] {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
 /* Diálogos e textos auxiliares: leitura e interação acessíveis */
 .blog-dialog-close {
   width: 44px;
