@@ -1406,3 +1406,51 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   .quick-access-card { min-height: 0; }
   .quick-access-intro { font-size: 13px; }
 }
+
+
+/* Menus suspensos: painel agrupado, sem deslocar os demais itens da navegação */
+@media (min-width: 901px) {
+  .topbar nav { align-items: center; }
+  .topbar nav .nav-group { position: relative; display: block; }
+  .topbar nav .nav-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 40;
+    min-width: 230px;
+    padding: 6px 0;
+    background: #fff;
+    border: 1px solid #e2ddd7;
+    border-top: 2px solid var(--terra);
+    box-shadow: 0 12px 28px #0002;
+  }
+  .topbar nav .nav-group[open] .nav-dropdown { display: grid; }
+  .topbar nav .nav-group .nav-dropdown a {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 14px;
+    color: #292929;
+    background: #fff;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .topbar nav .nav-group .nav-dropdown a:hover {
+    color: var(--terra);
+    background: #f5f2ed;
+  }
+}
+@media (max-width: 900px) {
+  .topbar nav .nav-group .nav-dropdown {
+    display: grid;
+    width: 100%;
+    gap: 2px;
+    padding: 2px 0 0 10px;
+  }
+  .topbar nav .nav-group .nav-dropdown a {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px;
+  }
+}
