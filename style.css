@@ -1221,3 +1221,40 @@ footer { background: #171717; border-top: 3px solid #a71920; }
 .student-hub-more > summary::after { content: "  +"; font-size: 16px; }
 .student-hub-more[open] > summary::after { content: "  −"; }
 .student-hub-more .student-hub-grid { margin-top: 14px; }
+
+
+/* Blog do CAFCA */
+.blog-section { background:#fff; }
+.blog-heading { max-width:900px; margin:0 auto 28px; }
+.blog-intro { max-width:760px; color:#68645e; line-height:1.7; }
+.blog-tools { display:grid; grid-template-columns:minmax(0,2fr) minmax(180px,1fr); gap:12px; max-width:900px; margin:0 auto 26px; }
+.blog-tools .search { width:100%; min-width:0; box-sizing:border-box; }
+.blog-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.blog-card { overflow:hidden; border:1px solid #e6e0d8; border-radius:12px; background:#fff; display:flex; flex-direction:column; min-width:0; }
+.blog-card-featured { grid-column:span 2; }
+.blog-card-image { display:block; width:100%; height:210px; object-fit:cover; background:#f3f0e9; }
+.blog-card-featured .blog-card-image { height:270px; }
+.blog-card-placeholder { min-height:130px; display:grid; place-items:center; padding:20px; background:#f1eee7; color:#696256; letter-spacing:.12em; font-size:12px; }
+.blog-card-body { padding:20px; display:flex; flex:1; flex-direction:column; align-items:flex-start; }
+.blog-category { display:inline-block; color:#80633f; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.blog-card h3 { margin:10px 0; font-size:clamp(19px,2vw,24px); line-height:1.25; }
+.blog-card-summary { color:#625f59; line-height:1.6; }
+.blog-byline { margin-top:auto; padding-top:12px; color:#777168; font-size:12px; }
+.blog-read-button { margin-top:12px; font-weight:700; }
+.blog-article-dialog { width:min(900px,calc(100% - 28px)); max-width:900px; max-height:90vh; padding:0; border:0; border-radius:14px; overflow:auto; }
+.blog-article-dialog::backdrop { background:rgba(20,24,22,.72); }
+.blog-article-shell { position:relative; padding:clamp(24px,5vw,54px); }
+.blog-dialog-close { position:sticky; float:right; top:8px; border:0; border-radius:50%; width:38px; height:38px; background:#f0ede7; font-size:25px; cursor:pointer; }
+.blog-article-shell h2 { max-width:740px; margin:12px 0; font-size:clamp(28px,5vw,44px); line-height:1.12; }
+.blog-article-lead { color:#68645e; font-size:19px; line-height:1.55; }
+.blog-article-cover { display:block; width:100%; max-height:420px; object-fit:cover; border-radius:8px; margin:24px 0; }
+.blog-article-text { margin-top:28px; font-size:17px; line-height:1.85; overflow-wrap:anywhere; }
+.blog-source { margin-top:24px; }
+@media(max-width:760px) {
+  .blog-grid { grid-template-columns:1fr; }
+  .blog-card-featured { grid-column:auto; }
+  .blog-card-image,.blog-card-featured .blog-card-image { height:210px; }
+  .blog-tools { grid-template-columns:1fr; }
+  .blog-article-dialog { width:calc(100% - 16px); max-height:94vh; }
+  .blog-article-shell { padding:24px 18px; }
+}
