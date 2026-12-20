@@ -1201,3 +1201,23 @@ footer { background: #171717; border-top: 3px solid #a71920; }
   .footer-official-contacts span[aria-hidden="true"] { display: none; }
   .footer-official-contacts a { overflow-wrap: anywhere; }
 }
+
+
+/* Expansão progressiva do guia Primeiros dias na FAFICH */
+.student-hub-more {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.student-hub-more > summary {
+  width: fit-content;
+  color: var(--terra);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.student-hub-more > summary::-webkit-details-marker { display: none; }
+.student-hub-more > summary::after { content: "  +"; font-size: 16px; }
+.student-hub-more[open] > summary::after { content: "  −"; }
+.student-hub-more .student-hub-grid { margin-top: 14px; }
