@@ -2042,6 +2042,7 @@ function getDocumentType(document) {
   const text = ((document.title || "") + " " + (document.description || "")).toLocaleLowerCase("pt-BR");
   if (/\bata(s)?\b|assembleia|reunião|deliberaç/.test(text)) return "ata";
   if (/comunicado|comunicação|informe|nota pública|nota oficial/.test(text)) return "comunicado";
+  if (/prestação de contas|financeir|balanço|receita|despesa|orçamento|comprovante|extrato/.test(text)) return "financeiro";
   if (/edital|chamada pública|seleção/.test(text)) return "edital";
   return "outro";
 }
@@ -2055,7 +2056,7 @@ function renderPublicDocuments() {
   });
   const target = $("#documents");
   if (!target) return;
-  const labels = { ata: "Ata", comunicado: "Comunicado", edital: "Edital", outro: "Documento" };
+  const labels = { ata: "Ata", comunicado: "Comunicado", edital: "Edital", financeiro: "Prestação de contas", outro: "Documento" };
   target.innerHTML = rows.length ? renderWithShowMore(rows, x => {
     const title = esc(x.title || "Documento do CAFCA");
     const url = safeHttpUrl(x.file_url);
