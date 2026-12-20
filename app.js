@@ -3422,6 +3422,7 @@ async function loadAdminNotifications() {
         return;
       }
       await loadAdminNotifications();
+  await loadShirtCampaignAdmin();
       await loadPublicNotifications();
     });
   });
@@ -4149,3 +4150,195 @@ loadPublic();
 restoreAdminSession().catch(error => {
   console.error("Não foi possível restaurar a sessão administrativa:", error);
 });
+
+
+
+/* ============================================
+   PEDIDOS DE BLUSAS DO CURSO
+============================================ */
+let shirtCampaignCache = null;
+let shirtOrdersCache = [];
+let shirtCampaignImagesCache = [];
+
+function shirtDateInput(value) {
+  if (!value) return "";
+  const d = new Date(value);
+  const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0,16);
+}
+function shirtDateLabel(value) {
+  return value ? new Date(value).toLocaleString("pt-BR", {dateStyle:"short",timeStyle:"short"}) : "A definir";
+}
+function parseShirtQuestions(raw) {
+  return String(raw || "").split("\n").map(line => line.trim()).filter(Boolean).map(line => {
+    const [label, typeRaw="text", optionsRaw=""] = line.split("|");
+    const type = ["text","select","checkbox"].includes(typeRaw.trim().toLowerCase()) ? typeRaw.trim().toLowerCase() : "text";
+    return {label:label.trim(), type, options:optionsRaw.split(",").map(x=>x.trim()).filter(Boolean)};
+  }).filter(q=>q.label);
+}
+function shirtQuestionText(questions) {
+  return (questions || []).map(q => [q.label, q.type || "text", (q.options || []).join(", ")].join(" | ")).join("\n");
+}
+async function uploadShirtImage(file) {
+  if (!file || !["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("Use imagens JPG, PNG ou WEBP.");
+  if (file.size > 5*1024*1024) throw new Error("Cada imagem deve ter no máximo 5 MB.");
+  const ext = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+  const path = "pedidos-blusas/" + crypto.randomUUID() + "." + ext;
+  const {error} = await db.storage.from("imagens-cafca").upload(path,file,{upsert:false,cacheControl:"3600"});
+  if(error) throw error;
+  return db.storage.from("imagens-cafca").getPublicUrl(path).data.publicUrl;
+}
+function renderShirtCampaignPublic(campaign) {
+  const target=$("#shirtCampaignPublic");
+  if(!target) return;
+  if(!campaign || !campaign.published) {
+    $("#shirtCampaignTitle").textContent="Pedidos de blusas do curso";
+    $("#shirtCampaignPeriod").textContent="Acompanhe os próximos pedidos.";
+    target.innerHTML='<div class="shirt-closed-card"><h3>Não há pedidos abertos neste momento.</h3><p>Quando uma nova campanha for publicada, as informações aparecerão aqui.</p></div>';
+    return;
+  }
+  const now=Date.now(), opens=new Date(campaign.opens_at).getTime(), closes=new Date(campaign.closes_at).getTime();
+  const state=now<opens?"upcoming":now>=closes?"closed":"open";
+  $("#shirtCampaignTitle").textContent=campaign.title;
+  $("#shirtCampaignPeriod").textContent=state==="open" ? "Pedidos abertos até "+shirtDateLabel(campaign.closes_at) : state==="upcoming" ? "Abertura em "+shirtDateLabel(campaign.opens_at) : "Pedidos encerrados em "+shirtDateLabel(campaign.closes_at);
+  const images=Array.isArray(campaign.images)?campaign.images:[];
+  const imageHtml=images.map((url,i)=>'<a class="shirt-image" href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Imagem de modelo ou tabela de blusas '+(i+1)+'"></a>').join("");
+  const info=campaign.price_info ? '<div class="shirt-price-info">'+esc(campaign.price_info).replace(/\n/g,"<br>")+'</div>' : "";
+  const description=campaign.description ? '<p class="shirt-description">'+esc(campaign.description).replace(/\n/g,"<br>")+'</p>' : "";
+  if(state!=="open") {
+    target.innerHTML=(imageHtml?'<div class="shirt-images">'+imageHtml+'</div>':"")+description+info+
+      '<div class="shirt-closed-card"><h3>'+(state==="upcoming"?"Os pedidos ainda não foram abertos.":"O período de pedidos foi encerrado.")+'</h3><p>'+(state==="upcoming"?"A abertura está prevista para "+esc(shirtDateLabel(campaign.opens_at))+".":"Agradecemos o interesse! Acompanhe os canais do CAFCA para novas informações.")+'</p></div>';
+    return;
+  }
+  const questions=Array.isArray(campaign.questions)?campaign.questions:[];
+  const questionHtml=questions.map((q,i)=>{
+    const name="custom_"+i, label=esc(q.label);
+    if(q.type==="select") return '<label class="shirt-question">'+label+'<select name="'+name+'" required><option value="">Selecione</option>'+(q.options||[]).map(o=>'<option>'+esc(o)+'</option>').join("")+'</select></label>';
+    if(q.type==="checkbox") return '<fieldset class="shirt-question"><legend>'+label+'</legend>'+(q.options||[]).map(o=>'<label class="shirt-check"><input type="checkbox" name="'+name+'" value="'+esc(o)+'"> '+esc(o)+'</label>').join("")+'</fieldset>';
+    return '<label class="shirt-question">'+label+'<input name="'+name+'" maxlength="500" required></label>';
+  }).join("");
+  target.innerHTML=(imageHtml?'<div class="shirt-images">'+imageHtml+'</div>':"")+description+info+
+    '<form id="shirtPublicOrderForm" class="form-card shirt-order-form"><h3>Faça seu pedido</h3>'+
+    '<div class="form-grid"><label>Nome completo<input name="respondent_name" maxlength="150" autocomplete="name" required></label><label>Telefone / WhatsApp<input name="respondent_phone" maxlength="40" autocomplete="tel" required></label></div>'+
+    '<label>E-mail (opcional)<input name="respondent_email" type="email" maxlength="254" autocomplete="email"></label>'+questionHtml+
+    '<label class="shirt-consent"><input type="checkbox" name="consent" required> Confirmo que as informações do pedido estão corretas e autorizo o uso dos dados para organizar esta compra coletiva.</label>'+
+    '<button class="btn btn-primary" type="submit">Enviar pedido</button><p id="shirtPublicOrderStatus" class="status" role="status" aria-live="polite"></p></form>';
+  $("#shirtPublicOrderForm")?.addEventListener("submit",submitShirtOrder);
+}
+async function loadShirtCampaignPublic() {
+  const {data,error}=await db.from("shirt_order_campaigns").select("*").eq("id",true).maybeSingle();
+  if(error){console.error("Falha ao carregar campanha de blusas:",error);return;}
+  shirtCampaignCache=data||null; renderShirtCampaignPublic(shirtCampaignCache);
+}
+async function submitShirtOrder(event) {
+  event.preventDefault();
+  const form=event.currentTarget, button=form.querySelector('button[type="submit"]'), status=$("#shirtPublicOrderStatus");
+  const campaign=shirtCampaignCache, now=Date.now();
+  if(!campaign || !campaign.published || now<new Date(campaign.opens_at).getTime() || now>=new Date(campaign.closes_at).getTime()) {
+    status.textContent="O período de pedidos não está aberto. Atualize a página para conferir.";
+    return;
+  }
+  const data=new FormData(form), answers={};
+  (campaign.questions||[]).forEach((q,i)=>{
+    const key="custom_"+i;
+    answers[q.label]=q.type==="checkbox"?data.getAll(key):String(data.get(key)||"").trim();
+  });
+  if(Object.values(answers).some(v=>Array.isArray(v)&&!v.length)) {status.textContent="Selecione ao menos uma opção em cada pergunta de múltipla escolha.";return;}
+  button.disabled=true; status.textContent="Registrando seu pedido…";
+  try {
+    const {error}=await db.from("shirt_orders").insert({
+      campaign_id:true, respondent_name:String(data.get("respondent_name")||"").trim(),
+      respondent_email:String(data.get("respondent_email")||"").trim()||null,
+      respondent_phone:String(data.get("respondent_phone")||"").trim(),
+      answers
+    });
+    if(error) throw error;
+    form.reset(); status.textContent="Pedido registrado! Guarde as informações de tamanho e modelo que você selecionou.";
+  } catch(error) {
+    console.error("Erro ao registrar pedido de blusa:",error);
+    status.textContent="Não foi possível registrar o pedido. Confira os campos e tente novamente.";
+  } finally {button.disabled=false;}
+}
+function renderShirtOrders() {
+  const target=$("#manageShirtOrders"); if(!target)return;
+  const term=($("#shirtOrderSearch")?.value||"").toLocaleLowerCase("pt-BR");
+  const rows=shirtOrdersCache.filter(row=>JSON.stringify(row).toLocaleLowerCase("pt-BR").includes(term));
+  $("#shirtOrderCount").textContent=rows.length+" pedido(s) exibido(s) de "+shirtOrdersCache.length+" registrado(s).";
+  target.innerHTML=rows.length?rows.map((row,i)=>'<article class="manage-item shirt-order-item"><strong>'+esc(row.respondent_name)+'</strong><p>'+esc(row.respondent_phone||"Sem telefone")+' · '+esc(row.respondent_email||"Sem e-mail")+'</p><p>Recebido em '+esc(shirtDateLabel(row.created_at))+'</p><dl>'+Object.entries(row.answers||{}).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(Array.isArray(v)?v.join(", "):v)+'</dd>').join("")+'</dl></article>').join(""):'<p class="muted">Nenhum pedido encontrado.</p>';
+}
+async function loadShirtOrdersAdmin() {
+  const target=$("#manageShirtOrders"); if(!target)return;
+  const {data,error}=await db.from("shirt_orders").select("*").order("created_at",{ascending:false});
+  if(error){target.innerHTML='<p class="muted">Não foi possível carregar os pedidos. Verifique as permissões da conta administrativa.</p>';console.error(error);return;}
+  shirtOrdersCache=data||[];renderShirtOrders();
+}
+async function loadShirtCampaignAdmin() {
+  const form=$("#shirtCampaignForm"); if(!form)return;
+  const {data,error}=await db.from("shirt_order_campaigns").select("*").eq("id",true).maybeSingle();
+  if(error){$("#shirtCampaignAdminStatus").textContent="Não foi possível carregar a campanha.";return;}
+  shirtCampaignCache=data||null;
+  if(data){
+    form.elements.title.value=data.title||"Pedidos de blusas do curso";
+    form.elements.description.value=data.description||"";
+    form.elements.opens_at.value=shirtDateInput(data.opens_at);
+    form.elements.closes_at.value=shirtDateInput(data.closes_at);
+    form.elements.price_info.value=data.price_info||"";
+    form.elements.questions.value=shirtQuestionText(data.questions);
+    form.elements.published.checked=!!data.published;
+    shirtCampaignImagesCache=Array.isArray(data.images)?data.images:[];
+  } else {form.elements.title.value="Pedidos de blusas do curso";shirtCampaignImagesCache=[];}
+  renderShirtAdminImages();
+  renderShirtCampaignPublic(data);
+  await loadShirtOrdersAdmin();
+}
+function renderShirtAdminImages() {
+  const target=$("#shirtCampaignImages"); if(!target)return;
+  target.innerHTML=shirtCampaignImagesCache.map((url,i)=>'<div class="shirt-admin-image"><img src="'+esc(url)+'" alt="Imagem da campanha"><button type="button" data-shirt-image-remove="'+i+'">Remover</button></div>').join("");
+}
+$("#shirtCampaignImages")?.addEventListener("click",event=>{
+  const button=event.target.closest("[data-shirt-image-remove]");if(!button)return;
+  shirtCampaignImagesCache.splice(Number(button.dataset.shirtImageRemove),1);renderShirtAdminImages();
+});
+$("#shirtCampaignForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget, data=new FormData(form), button=form.querySelector('button[type="submit"]'), status=$("#shirtCampaignAdminStatus");
+  const opens=new Date(data.get("opens_at")), closes=new Date(data.get("closes_at"));
+  if(!Number.isFinite(opens.getTime())||!Number.isFinite(closes.getTime())||closes<=opens){status.textContent="A data de fechamento deve ser posterior à abertura.";return;}
+  button.disabled=true;status.textContent="Salvando campanha…";
+  try {
+    for(const file of data.getAll("images")) if(file?.size) shirtCampaignImagesCache.push(await uploadShirtImage(file));
+    const payload={
+      id:true,title:String(data.get("title")||"").trim(),
+      description:String(data.get("description")||"").trim(),
+      opens_at:opens.toISOString(),closes_at:closes.toISOString(),
+      price_info:String(data.get("price_info")||"").trim(),
+      questions:parseShirtQuestions(data.get("questions")),
+      images:shirtCampaignImagesCache,published:data.get("published")==="on",updated_at:new Date().toISOString()
+    };
+    const {error}=await db.from("shirt_order_campaigns").upsert(payload,{onConflict:"id"});
+    if(error)throw error;
+    shirtCampaignCache=payload;renderShirtCampaignPublic(payload);
+    status.textContent="Campanha salva. "+(payload.published?"Está publicada no portal.":"Está salva como rascunho.");
+    form.elements.images.value="";
+  } catch(error){console.error(error);status.textContent="Não foi possível salvar a campanha: "+(error.message||"verifique as permissões.");}
+  finally{button.disabled=false;}
+});
+$("#shirtOrderSearch")?.addEventListener("input",renderShirtOrders);
+function downloadShirtOrdersCsv() {
+  const rows=shirtOrdersCache, keys=[...new Set(rows.flatMap(r=>Object.keys(r.answers||{})))];
+  const header=["Data do pedido","Nome","Telefone","E-mail",...keys];
+  const csv=[header,...rows.map(r=>[shirtDateLabel(r.created_at),r.respondent_name,r.respondent_phone,r.respondent_email,...keys.map(k=>Array.isArray(r.answers?.[k])?r.answers[k].join("; "):r.answers?.[k]||"")])].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
+  const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="relatorio-pedidos-blusas-cafca.csv";a.click();URL.revokeObjectURL(url);
+}
+$("#shirtOrdersExportCsv")?.addEventListener("click",downloadShirtOrdersCsv);
+$("#shirtOrdersPrint")?.addEventListener("click",()=>{
+  const rows=shirtOrdersCache;
+  const win=window.open("","_blank");
+  if(!win){alert("Permita a abertura de janelas para imprimir o relatório.");return;}
+  const body=rows.map(r=>'<tr><td>'+esc(shirtDateLabel(r.created_at))+'</td><td>'+esc(r.respondent_name)+'</td><td>'+esc(r.respondent_phone)+'</td><td>'+esc(r.respondent_email)+'</td><td>'+esc(Object.entries(r.answers||{}).map(([k,v])=>k+": "+(Array.isArray(v)?v.join(", "):v)).join(" · "))+'</td></tr>').join("");
+  win.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Relatório de pedidos de blusas — CAFCA</title><style>body{font:12px Arial;padding:24px;color:#222}h1{font-size:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:7px;text-align:left;vertical-align:top}th{background:#eee}@media print{body{padding:0}}</style><h1>Relatório de pedidos de blusas — CAFCA</h1><p>Total de pedidos: '+rows.length+'</p><table><thead><tr><th>Data</th><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Respostas</th></tr></thead><tbody>'+body+'</tbody></table><script>window.onload=()=>window.print()<\/script></html>');
+  win.document.close();
+});
+
+loadShirtCampaignPublic();
