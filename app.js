@@ -522,7 +522,7 @@ async function fillSettingsForm() {
 
 function getCustomCopyTargets() {
   const roots = [...document.querySelectorAll("header, main, footer")];
-  const excluded = ".content-card,.manage-item,.card-grid,.document-row,dialog,#admin,.admin-area";
+  const excluded = ".content-card,.manage-item,.card-grid,.document-row,dialog,#admin,.admin-area,#currentBoardCards";
   const targets = [];
   roots.forEach(root => {
     root.querySelectorAll("label").forEach(label => {
