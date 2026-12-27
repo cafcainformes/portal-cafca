@@ -1,3 +1,4 @@
+/* CAFCA_MANAGEMENT_RENDER_V6: renderiza cada integrante como registro independente; deduplica por nome. */
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, VAPID_PUBLIC_KEY } from "./config.js";
 
