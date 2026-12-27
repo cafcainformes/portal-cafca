@@ -2549,3 +2549,42 @@ section#gestoes #gestao-atual #currentBoardCards .board-members li {
   display: list-item !important;
   width: 100% !important;
 }
+
+
+/* CAFCA: composição pública da gestão em coluna, sem agrupamento lateral */
+#currentBoardCards.board-grid {
+  display: flex !important;
+  flex-flow: column nowrap !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+#currentBoardCards.board-grid > article.board-card {
+  display: block !important;
+  position: relative !important;
+  float: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  grid-column: auto !important;
+}
+#currentBoardCards .board-members {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding-left: 20px !important;
+}
+#currentBoardCards .board-members > li {
+  display: list-item !important;
+  flex: none !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  white-space: normal !important;
+}
